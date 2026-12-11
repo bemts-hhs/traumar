@@ -1,3 +1,5 @@
+# traumar 1.3.0
+
 # traumar 1.2.7
 - Deprecated `%not_in%` in favor of the `base` R `%notin%` operator (available
   in `R 4.6.0`). Calls to `%not_in%` now produce a deprecation warning, and
