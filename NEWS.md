@@ -1,5 +1,21 @@
 # traumar 1.3.0
 
+## New Features
+
+- Added SEQIC indicator for antibiotic administration within 60 minutes for pediatric patients with open long bone fractures (#32).
+
+- Added SEQIC indicator for transfer of pediatric patients with neurotrauma or major multisystem trauma to a Pediatric Trauma Center (PTC) (#33).
+
+- Added SEQIC indicator for transfer of pediatric patients with major orthopedic trauma to a Pediatric Trauma Center (PTC) (#34).
+
+- Added SEQIC indicator for tranexamic acid (TXA) administration within 3 hours for pediatric patients with major trauma requiring transfusion (#35).
+
+- Added SEQIC indicator for documentation of a complete emergency department vital sign assessment (#36).
+
+- Added flexible age-group reporting support for pediatric quality indicators using configurable age group definitions.
+
+- Added Median Absolute Deviation (MAD)-based outlier detection to `is_it_normal()` (#30).
+
 # traumar 1.2.7
 - Deprecated `%not_in%` in favor of the `base` R `%notin%` operator (available
   in `R 4.6.0`). Calls to `%not_in%` now produce a deprecation warning, and

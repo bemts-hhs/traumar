@@ -7,3 +7,5 @@ docs
 .quarto
 .Renviron
 /.quarto/
+
+**/*.quarto_ipynb
