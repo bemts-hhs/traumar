@@ -497,17 +497,36 @@ is_it_normal <- function(
       dplyr::group_by(dplyr::across(dplyr::all_of(group_vars))) |>
       dplyr::summarize(
         variable = var_name,
-        mean = round(mean(.data[[var_name]], na.rm = TRUE), 3),
-        std_dev = round(sd(.data[[var_name]], na.rm = TRUE), 3),
         min = min(.data[[var_name]], na.rm = TRUE),
-        quantile_25 = quantile(.data[[var_name]], 0.25, na.rm = TRUE),
-        median = quantile(.data[[var_name]], 0.5, na.rm = TRUE),
-        quantile_75 = quantile(.data[[var_name]], 0.75, na.rm = TRUE),
+        quantile_10 = stats::quantile(
+          x = .data[[var_name]],
+          probs = 0.10,
+          na.rm = TRUE
+        ),
+        quantile_25 = stats::quantile(
+          x = .data[[var_name]],
+          probs = 0.25,
+          na.rm = TRUE
+        ),
+        median = stats::median(x = .data[[var_name]], na.rm = TRUE),
+        quantile_75 = stats::quantile(
+          x = .data[[var_name]],
+          probs = 0.75,
+          na.rm = TRUE
+        ),
+        quantile_90 = stats::quantile(
+          x = .data[[var_name]],
+          probs = 0.90,
+          na.rm = TRUE
+        ),
         max = max(.data[[var_name]], na.rm = TRUE),
+        mean = mean(.data[[var_name]], na.rm = TRUE),
+        std_dev = stats::sd(.data[[var_name]], na.rm = TRUE),
+        mad = stats::mad(x = .data[[var_name]], na.rm = TRUE),
         non_missings = sum(!is.na(.data[[var_name]])),
         missings = sum(is.na(.data[[var_name]])),
-        p_complete = round(mean(!is.na(.data[[var_name]])), 3),
-        p_missing = round(mean(is.na(.data[[var_name]])), 3),
+        p_complete = mean(!is.na(.data[[var_name]])),
+        p_missing = mean(is.na(.data[[var_name]])),
         n_obs = dplyr::n(),
         .groups = "drop"
       )
