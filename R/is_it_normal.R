@@ -520,6 +520,7 @@ is_it_normal <- function(
           na.rm = TRUE
         ),
         max = max(.data[[var_name]], na.rm = TRUE),
+        iqr = stats::IQR(x = .data[[var_name]], na.rm = TRUE),
         mean = mean(.data[[var_name]], na.rm = TRUE),
         std_dev = stats::sd(.data[[var_name]], na.rm = TRUE),
         mad = stats::mad(x = .data[[var_name]], na.rm = TRUE),
@@ -528,6 +529,20 @@ is_it_normal <- function(
         p_complete = mean(!is.na(.data[[var_name]])),
         p_missing = mean(is.na(.data[[var_name]])),
         n_obs = dplyr::n(),
+        lower_outlier_fence = quantile_25 - (1.5 * iqr),
+        upper_outlier_fence = quantile_75 + (1.5 * iqr),
+        n_lower_outliers = sum(
+          .data[[var_name]] < lower_outlier_fence,
+          na.rm = TRUE
+        ),
+        n_upper_outliers = sum(
+          .data[[var_name]] > upper_outlier_fence,
+          na.rm = TRUE
+        ),
+        n_outliers = n_lower_outliers +
+          n_upper_outliers,
+        prop_outliers = n_outliers /
+          p_complete,
         .groups = "drop"
       )
 
