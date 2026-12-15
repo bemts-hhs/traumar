@@ -2,19 +2,59 @@
 
 ## New Features
 
-- Added SEQIC indicator for antibiotic administration within 60 minutes for pediatric patients with open long bone fractures (#32).
+* Added SEQIC indicator for antibiotic administration within 60 minutes for pediatric patients with open long bone fractures (#32).
 
-- Added SEQIC indicator for transfer of pediatric patients with neurotrauma or major multisystem trauma to a Pediatric Trauma Center (PTC) (#33).
+* Added SEQIC indicator for transfer of pediatric patients with neurotrauma or major multisystem trauma to a Pediatric Trauma Center (PTC) (#33).
 
-- Added SEQIC indicator for transfer of pediatric patients with major orthopedic trauma to a Pediatric Trauma Center (PTC) (#34).
+* Added SEQIC indicator for transfer of pediatric patients with major orthopedic trauma to a Pediatric Trauma Center (PTC) (#34).
 
-- Added SEQIC indicator for tranexamic acid (TXA) administration within 3 hours for pediatric patients with major trauma requiring transfusion (#35).
+* Added SEQIC indicator for tranexamic acid (TXA) administration within 3 hours for pediatric patients with major trauma requiring transfusion (#35).
 
-- Added SEQIC indicator for documentation of a complete emergency department vital sign assessment (#36).
+* Added SEQIC indicator for documentation of a complete emergency department vital sign assessment (#36).
 
-- Added flexible age-group reporting support for pediatric quality indicators using configurable age group definitions.
+* Added flexible age-group reporting support for pediatric quality indicators using configurable age group definitions.
 
-- Added Median Absolute Deviation (MAD)-based outlier detection to `is_it_normal()` (#30).
+## Enhancements
+
+### `is_it_normal()`
+
+* Expanded grouped summary output from `is_it_normal()` to include 10th and 90th percentiles and Median Absolute Deviation (MAD), improving support for robust distributional assessment and outlier detection (#30).
+
+* Improved `is_it_normal()` reporting by retaining full precision for summary
+  statistics rather than applying internal rounding (#30).
+
+* Refactored plotting infrastructure by extracting nested plotting utilities into standalone internal helper functions, improving maintainability, consistency, and testability (#37, #38, #39, #40, #41, #42, #43).
+
+* Added new internal helpers:
+  - `is_valid_for_plotting()`
+  - `calculate_histogram_binwidth()`
+  - `make_density_plot()`
+  - `make_hist_plot()`
+  - `make_boxplot()`
+  - `make_qq_plot()`
+
+* Histogram generation now uses the Freedman-Diaconis rule for automatic bin width calculation through the new internal helper `calculate_histogram_binwidth()` (#38).
+
+* Standardized plotting helper interfaces by adopting a common argument structure across all internal plotting utilities, reducing code duplication and simplifying maintenance (#43).
+
+* Improved internal documentation for plotting helpers with expanded roxygen2 documentation, implementation notes, and method-specific comments describing statistical and graphical approaches (#37, #38, #39, #40, #41, #42, #48).
+
+* Refactored diagnostic plot labeling to improve readability and reduce visual clutter (#44, #45, #46, #47):
+  - Individual plots now display concise titles describing only the plot type.
+  - Variable names are displayed once at the patchwork level.
+  - Diagnostic plot collections now include a standardized subtitle,
+    `"Exploratory assessment of distributional assumptions"`.
+  - Grouping context is displayed using patchwork captions rather than repeated within individual panel titles.
+
+* Improved patchwork-based visualization output by centralizing plot annotations and reducing redundant text across multi-panel diagnostic displays (#44, #45, #46, #47).
+
+* Updated internal plotting documentation and comments to reflect the new annotation strategy and helper-based plotting architecture (#48).
+
+## Testing and Internal Improvements
+
+* Added tests to ensure `validate_names()` correctly rejects missing (`NA`) column names supplied through grouping arguments.
+
+* Simplified internal Git SHA extraction used in the package development environment.
 
 # traumar 1.2.7
 - Deprecated `%not_in%` in favor of the `base` R `%notin%` operator (available

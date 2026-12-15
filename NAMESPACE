@@ -16,6 +16,7 @@ export(seqic_indicator_10)
 export(seqic_indicator_11)
 export(seqic_indicator_12)
 export(seqic_indicator_13)
+export(seqic_indicator_14)
 export(seqic_indicator_2)
 export(seqic_indicator_3)
 export(seqic_indicator_4)
@@ -33,14 +34,20 @@ export(weekend)
 import(rlang)
 importFrom(glue,glue)
 importFrom(infer,generate)
-importFrom(lifecycle,badge)
-importFrom(lifecycle,deprecated)
+importFrom(lifecycle,
+  badge,
+  deprecated
+)
 importFrom(nemsqar,nemsqa_binomial_confint)
-importFrom(stats,ks.test)
-importFrom(stats,median)
-importFrom(stats,na.omit)
-importFrom(stats,quantile)
-importFrom(stats,sd)
-importFrom(stats,shapiro.test)
-importFrom(utils,head)
-importFrom(utils,tail)
+importFrom(stats,
+  ks.test,
+  median,
+  na.omit,
+  quantile,
+  sd,
+  shapiro.test
+)
+importFrom(utils,
+  head,
+  tail
+)

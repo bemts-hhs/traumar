@@ -46,7 +46,7 @@ A named list with the following elements:
 \item{descriptive_statistics}{A \code{tibble} of summary statistics for each
 variable.}
 \item{normality_test}{A \code{tibble} of test statistics and p-values
-(if \code{normality_test == TRUE}).}
+(if a normality test was requested).}
 \item{plots}{A patchwork object containing four plots (if \code{include_plots = TRUE} and one variable supplied).}
 }
 }
@@ -68,7 +68,7 @@ assumptions and sensitivity. Users should verify assumptions and consult
 test-specific guidance to ensure appropriate use.
 \item The function will abort with helpful CLI messages if input types or
 structures are incorrect.
-\item If plotting is enabled, and \code{nrow(df) > 10000}, a warning is issued
+\item If plotting is enabled, and \code{nrow(df) > 5000}, a warning is issued
 as plotting may become computationally expensive.
 }
 }
@@ -81,7 +81,7 @@ these tests in the corresponding documentation.
 \item Anderson-Darling (\code{nortest::ad.test()})
 \item Lilliefors (\code{nortest::lillie.test()})
 \item Cramer-von Mises (\code{nortest::cvm.test()})
-\item Pearson (\code{norest::pearson.test()})
+\item Pearson (\code{nortest::pearson.test()})
 \item Shapiro-Francia (\code{nortest::sf.test()})
 }
 

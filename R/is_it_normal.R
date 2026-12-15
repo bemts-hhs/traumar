@@ -35,7 +35,7 @@
 #'   \item{descriptive_statistics}{A `tibble` of summary statistics for each
 #'   variable.}
 #'   \item{normality_test}{A `tibble` of test statistics and p-values
-#'   (if `normality_test == TRUE`).}
+#'   (if a normality test was requested).}
 #'   \item{plots}{A patchwork object containing four plots (if `include_plots =
 #'   TRUE` and one variable supplied).}
 #' }
@@ -49,7 +49,7 @@
 #' test-specific guidance to ensure appropriate use.
 #' \item The function will abort with helpful CLI messages if input types or
 #' structures are incorrect.
-#' \item If plotting is enabled, and `nrow(df) > 10000`, a warning is issued
+#' \item If plotting is enabled, and `nrow(df) > 5000`, a warning is issued
 #' as plotting may become computationally expensive.
 #'}
 #'
@@ -61,7 +61,7 @@
 #' \item Anderson-Darling (`nortest::ad.test()`)
 #' \item Lilliefors (`nortest::lillie.test()`)
 #' \item Cramer-von Mises (`nortest::cvm.test()`)
-#' \item Pearson (`norest::pearson.test()`)
+#' \item Pearson (`nortest::pearson.test()`)
 #' \item Shapiro-Francia (`nortest::sf.test()`)
 #'}
 #'
@@ -326,159 +326,6 @@ is_it_normal <- function(
   }
 
   ###___________________________________________________________________________
-  ### Create some convention functions for plotting ----
-  ###___________________________________________________________________________
-
-  # A utility function to check the length of a vector ----
-  is_valid_for_plotting <- function(vec, min_n = 2) {
-    vec <- vec[!is.na(vec)]
-    length(vec) >= min_n && all(is.finite(vec))
-  }
-
-  # Utility function for a density plot ----
-  make_density_plot <- function(data, vec, var, var_name, group_label = NULL) {
-    if (!is_valid_for_plotting(vec)) {
-      cli::cli_alert_danger(
-        "Skipping density plot for {.var {var_name}}{if (!is.null(group_label)) paste0(' (', group_label, ')')}: insufficient valid data."
-      )
-      return(NULL)
-    }
-
-    ggplot2::ggplot(data, ggplot2::aes(x = !!var)) +
-      ggplot2::geom_density(
-        fill = "#F27026",
-        color = "black",
-        alpha = 0.5,
-        na.rm = TRUE
-      ) +
-      ggplot2::geom_segment(
-        x = median(vec, na.rm = TRUE),
-        xend = median(vec, na.rm = TRUE),
-        y = 0,
-        yend = Inf,
-        linetype = "dashed",
-        color = "darkslategray",
-        alpha = 0.25,
-        linewidth = 1.5
-      ) +
-      ggplot2::ggtitle(
-        if (is.null(group_label)) {
-          paste0(
-            "Kernel Density Plot of ",
-            var_name,
-            " with horizontal line at the median"
-          )
-        } else {
-          paste0("Density Plot with Median (", group_label, ")")
-        }
-      ) +
-      ggplot2::labs(
-        x = var_name,
-        caption = paste0("n = ", sum(!is.na(vec)), " non-missings")
-      ) +
-      chosen_theme()
-  }
-
-  # Utility function for a histogram plot ----
-  make_hist_plot <- function(data, vec, var, var_name, group_label = NULL) {
-    if (!is_valid_for_plotting(vec)) {
-      cli::cli_alert_danger(
-        "Skipping histogram for {.var {var_name}}{if (!is.null(group_label)) paste0(' (', group_label, ')')}: insufficient valid data."
-      )
-      return(NULL)
-    }
-
-    # Deftaul bin width ----
-    bin_width <- (max(vec, na.rm = TRUE) - min(vec, na.rm = TRUE)) / 15
-
-    # Histogram ----
-    ggplot2::ggplot(data, ggplot2::aes(x = !!var)) +
-      ggplot2::geom_histogram(
-        binwidth = bin_width,
-        fill = "#C6D667",
-        color = "black",
-        na.rm = TRUE
-      ) +
-      ggplot2::ggtitle(
-        if (is.null(group_label)) {
-          paste0("Histogram of ", var_name)
-        } else {
-          paste0("Histogram (", group_label, ")")
-        }
-      ) +
-      ggplot2::labs(x = var_name) +
-      chosen_theme()
-  }
-
-  # Utility function for a boxplot ----
-  make_boxplot <- function(data, vec, var, var_name, group_label = NULL) {
-    if (!is_valid_for_plotting(vec)) {
-      cli::cli_alert_danger(
-        "Skipping boxplot for {.var {var_name}}{if (!is.null(group_label)) paste0(' (', group_label, ')')}: insufficient valid data."
-      )
-      return(NULL)
-    }
-
-    # Boxplot ----
-    ggplot2::ggplot(data, ggplot2::aes(x = !!var, y = "")) +
-      ggplot2::geom_jitter(
-        color = "#03617A",
-        alpha = 0.25,
-        na.rm = TRUE,
-        height = 0.35
-      ) +
-      ggplot2::geom_boxplot(
-        fill = "#B9E1DA",
-        color = "black",
-        alpha = 0.2,
-        na.rm = TRUE,
-        orientation = "y"
-      ) +
-      ggplot2::stat_boxplot(geom = "errorbar", width = 0.5) +
-      ggplot2::ggtitle(
-        if (is.null(group_label)) {
-          paste0("Boxplot with scatterplot of ", var_name)
-        } else {
-          paste0("Boxplot (", group_label, ")")
-        }
-      ) +
-      ggplot2::labs(x = var_name, y = "") +
-      chosen_theme()
-  }
-
-  # Utility function for a Q-Q plot ----
-  make_qq_plot <- function(data, vec, var, var_name, group_label = NULL) {
-    if (!is_valid_for_plotting(vec)) {
-      cli::cli_alert_danger(
-        "Skipping Q-Q plot for {.var {var_name}}{if (!is.null(group_label)) paste0(' (', group_label, ')')}: insufficient valid data."
-      )
-      return(NULL)
-    }
-
-    ggplot2::ggplot(data, ggplot2::aes(sample = !!var)) +
-      ggplot2::geom_qq_line(
-        linewidth = 1.25,
-        color = "#70C8B8",
-        alpha = 0.7,
-        na.rm = TRUE
-      ) +
-      ggplot2::stat_qq(
-        color = "#19405B",
-        alpha = 0.4,
-        size = 2,
-        na.rm = TRUE
-      ) +
-      ggplot2::ggtitle(
-        if (is.null(group_label)) {
-          paste0("Normal Q-Q Plot of ", var_name)
-        } else {
-          paste0("Normal Q-Q Plot (", group_label, ")")
-        }
-      ) +
-      chosen_theme()
-  }
-
-  ###___________________________________________________________________________
   ### Initialize the output list ----
   ###___________________________________________________________________________
 
@@ -542,7 +389,7 @@ is_it_normal <- function(
         n_outliers = n_lower_outliers +
           n_upper_outliers,
         prop_outliers = n_outliers /
-          p_complete,
+          non_missings,
         .groups = "drop"
       )
 
@@ -793,33 +640,43 @@ is_it_normal <- function(
           vec <- dplyr::pull(group_data, !!var)
 
           # QQ Plot ----
-          qqplot <- make_qq_plot(group_data, vec, var, var_name, group_label)
+          qqplot <- make_qq_plot(
+            data = group_data,
+            vec = vec,
+            var = var,
+            var_name = var_name,
+            plot_theme = chosen_theme,
+            group_label = group_label
+          )
 
           # Histogram ----
           hist_plot <- make_hist_plot(
-            group_data,
-            vec,
-            var,
-            var_name,
-            group_label
+            data = group_data,
+            vec = vec,
+            var = var,
+            var_name = var_name,
+            plot_theme = chosen_theme,
+            group_label = group_label
           )
 
           # Kernel Density Plot with line at the median ----
           density_plot <- make_density_plot(
-            group_data,
-            vec,
-            var,
-            var_name,
-            group_label
+            data = group_data,
+            vec = vec,
+            var = var,
+            var_name = var_name,
+            plot_theme = chosen_theme,
+            group_label = group_label
           )
 
           # Boxplot with scatterplot ----
           boxplot_plot <- make_boxplot(
-            group_data,
-            vec,
-            var,
-            var_name,
-            group_label
+            data = group_data,
+            vec = vec,
+            var = var,
+            var_name = var_name,
+            plot_theme = chosen_theme,
+            group_label = group_label
           )
 
           # Set up list of plots, remove NULL objects ----
@@ -835,11 +692,9 @@ is_it_normal <- function(
           # Set up the patchwork ----
           patchwork::wrap_plots(valid_plots) +
             patchwork::plot_annotation(
-              title = paste0(
-                "Normality Test of the variable '",
-                var_name,
-                "'"
-              ),
+              title = var_name,
+              subtitle = "Exploratory assessment of distributional assumptions",
+              caption = group_label,
               theme = chosen_theme()
             )
         }) |>
@@ -852,16 +707,40 @@ is_it_normal <- function(
       vec <- df |> dplyr::pull(!!var)
 
       # QQ Plot ----
-      qqplot <- make_qq_plot(df, vec, var, var_name)
+      qqplot <- make_qq_plot(
+        data = df,
+        vec = vec,
+        var = var,
+        var_name = var_name,
+        plot_theme = chosen_theme
+      )
 
       # Histogram ----
-      hist_plot <- make_hist_plot(df, vec, var, var_name)
+      hist_plot <- make_hist_plot(
+        data = df,
+        vec = vec,
+        var = var,
+        var_name = var_name,
+        plot_theme = chosen_theme
+      )
 
-      # Kernel Density Plot ----
-      density_plot <- make_density_plot(df, vec, var, var_name)
+      # Kernel Density Plot with line at the median ----
+      density_plot <- make_density_plot(
+        data = df,
+        vec = vec,
+        var = var,
+        var_name = var_name,
+        plot_theme = chosen_theme
+      )
 
       # Boxplot with scatterplot ----
-      boxplot_plot <- make_boxplot(df, vec, var, var_name)
+      boxplot_plot <- make_boxplot(
+        data = df,
+        vec = vec,
+        var = var,
+        var_name = var_name,
+        plot_theme = chosen_theme
+      )
 
       # Combine, remove NULL objects ----
       plot_list <- purrr::compact(list(
@@ -874,11 +753,8 @@ is_it_normal <- function(
       # Patchwork ----
       combined_plots <- patchwork::wrap_plots(plot_list) +
         patchwork::plot_annotation(
-          title = paste0(
-            "Normality Test of the variable '",
-            var_name,
-            "'"
-          ),
+          title = var_name,
+          subtitle = "Exploratory assessment of distributional assumptions",
           theme = chosen_theme()
         )
 
