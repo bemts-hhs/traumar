@@ -11,6 +11,7 @@ Cramer
 Cribari
 Crit
 Deduplicates
+Diaconis
 Eklund
 Emerg
 Epub
@@ -47,6 +48,7 @@ PMC
 PMCID
 PMID
 POSIXct
+PTC
 Peng
 Ph
 Pourshaikhian
@@ -59,10 +61,12 @@ RTS
 Respirations
 Roden
 SEQIC
+SHA
 Shaukat
 Simunich
 TPMs
 TRISS
+TXA
 Tolson
 Triaging
 Vatankhah
@@ -86,6 +90,8 @@ formatter
 ggplot
 interpretability
 minimalistic
+multisystem
+neurotrauma
 opioid
 opioids
 ouputs
@@ -93,10 +99,13 @@ overtriage
 overtriaged
 pearson
 pre
+roxygen
 subgrouping
 subparts
+testability
 tibble
 tibbles
+tranexamic
 undertriage
 undertriaged
 von

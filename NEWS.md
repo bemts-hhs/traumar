@@ -18,7 +18,7 @@
 
 ### `is_it_normal()`
 
-* Expanded grouped summary output from `is_it_normal()` to include 10th and 90th percentiles and Median Absolute Deviation (MAD), improving support for robust distributional assessment and outlier detection (#30).
+* Expanded grouped summary output from `is_it_normal()` to include tenth and ninetieth percentiles and Median Absolute Deviation (MAD), improving support for robust distributional assessment and outlier detection (#30).
 
 * Improved `is_it_normal()` reporting by retaining full precision for summary
   statistics rather than applying internal rounding (#30).
