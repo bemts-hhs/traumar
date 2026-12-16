@@ -36,9 +36,8 @@
 #'   variable.}
 #'   \item{normality_test}{A `tibble` of test statistics and p-values
 #'   (if a normality test was requested).}
-#'   \item{plots}{A patchwork object containing four plots (if `include_plots =
-#'   TRUE` and one variable supplied).}
-#' }
+#'   \item{plots}{A patchwork object containing one or more diagnostic plots
+#'   (if `include_plots = TRUE` and one variable supplied).}#' }
 #'
 #' @details
 #' \itemize{
@@ -51,14 +50,23 @@
 #' structures are incorrect.
 #' \item If plotting is enabled, and `nrow(df) > 5000`, a warning is issued
 #' as plotting may become computationally expensive.
-#'}
+#' \item If plotting is enabled, diagnostic plots are returned as a patchwork
+#' collection. Variable names, grouping information (when applicable), and
+#' diagnostic context are displayed at the patchwork level, while individual
+#' panels are labeled according to the type of visualization displayed.
+#' }
 #'
 #' @note Supported normality tests are below. Please check the specifications of
 #'   these tests in the corresponding documentation.
 #' \itemize{
 #' \item Shapiro-Wilk (`stats::shapiro.test()`)
 #' \item Kolmogorov-Smirnov (`stats::ks.test()`)
-#' \item Anderson-Darling (`nortest::ad.test()`)
+#' \item The Kolmogorov-Smirnov implementation compares the empirical
+#' distribution of the observed sample against the cumulative distribution
+#' function of a standard normal distribution. Users seeking a
+#' Kolmogorov-Smirnov-style procedure that accounts for estimated distributional
+#' parameters should consider the Lilliefors test.
+#'  \item Anderson-Darling (`nortest::ad.test()`)
 #' \item Lilliefors (`nortest::lillie.test()`)
 #' \item Cramer-von Mises (`nortest::cvm.test()`)
 #' \item Pearson (`nortest::pearson.test()`)
