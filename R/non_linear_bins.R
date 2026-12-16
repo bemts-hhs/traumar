@@ -540,25 +540,25 @@ nonlinear_bins <- function(
       count = dplyr::n(),
       .groups = "drop"
     ) |>
-    dplyr::ungroup() |>
+    dplyr::ungroup()
 
-    # Calculate the proportion of observations represented by each bin ----
-    # When grouping variables are supplied, percentages are calculated within
-    # each user-defined group. Otherwise, percentages are calculated across the
-    # entire dataset.
-    if (!is.null(group_vars)) {
-      grouped_stats <- grouped_stats |>
-        dplyr::group_by(!!!group_vars) |>
-        dplyr::mutate(
-          percent = count / sum(count, na.rm = TRUE)
-        ) |>
-        dplyr::ungroup()
-    } else {
-      grouped_stats <- grouped_stats |>
-        dplyr::mutate(
-          percent = count / sum(count, na.rm = TRUE)
-        )
-    }
+  # Calculate the proportion of observations represented by each bin ----
+  # When grouping variables are supplied, percentages are calculated within
+  # each user-defined group. Otherwise, percentages are calculated across the
+  # entire dataset.
+  if (!is.null(group_vars)) {
+    grouped_stats <- grouped_stats |>
+      dplyr::group_by(!!!group_vars) |>
+      dplyr::mutate(
+        percent = count / sum(count, na.rm = TRUE)
+      ) |>
+      dplyr::ungroup()
+  } else {
+    grouped_stats <- grouped_stats |>
+      dplyr::mutate(
+        percent = count / sum(count, na.rm = TRUE)
+      )
+  }
 
   # Return a list with intervals and the bin statistics ----
   return(list(intervals = intervals, bin_stats = grouped_stats))
