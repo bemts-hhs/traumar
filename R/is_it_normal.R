@@ -17,8 +17,11 @@
 #'   group results by (e.g., `c("year", "hospital_level")`). If `NULL`, no
 #'   grouping is applied. Grouped summaries and normality tests are computed
 #'   within each unique combination of values across these variables.
-#' @param seed A numeric value passed to `set.seed()` to ensure reproducibility.
-#'   Default is `10232015`.
+#' @param seed `r lifecycle::badge("deprecated")` A numeric value formerly used
+#'   to control reproducibility of stochastic procedures. The normality tests
+#'   supported by `is_it_normal()` are deterministic and no longer require a
+#'   random seed. This argument is retained temporarily for backward
+#'   compatibility and will be removed in a future release.
 #' @param normality_test A character string specifying the statistical test to
 #'   use. Must be one of: `"shapiro-wilk" or "shapiro" or "sw"`,
 #'   `"kolmogorov-smirnov" or "ks"`, `"anderson-darling" or "ad"`, `"lilliefors"
@@ -84,11 +87,23 @@ is_it_normal <- function(
   df,
   ...,
   group_vars = NULL,
-  seed = 10232015,
+  seed = lifecycle::deprecated(),
   normality_test = NULL,
   include_plots = FALSE,
   plot_theme = traumar::theme_cleaner
 ) {
+  # deprecation warning for `seed` argument ----
+  if (lifecycle::is_present(seed)) {
+    lifecycle::deprecate_warn(
+      when = "1.3.0",
+      what = "is_it_normal(seed)",
+      details = paste(
+        "The `seed` argument no longer has any effect because all supported normality tests are deterministic."
+      ),
+      always = TRUE
+    )
+  }
+
   ###___________________________________________________________________________
   ### Data validation ----
   ###___________________________________________________________________________
@@ -174,9 +189,6 @@ is_it_normal <- function(
   } else {
     chosen_theme <- as.function(plot_theme)
   }
-
-  # Validate the seed argument ----
-  validate_numeric(input = seed, type = "error")
 
   # Set up variables to use in purrr::map() ----
   vars <- rlang::enquos(...)
@@ -419,9 +431,6 @@ is_it_normal <- function(
   ###___________________________________________________________________________
 
   if (!is.null(normality_test)) {
-    # Only set the random seed if normality test is done ----
-    set.seed(seed)
-
     # Grouping (if any) applied before normality test ----
     if (!is.null(group_vars) && length(group_vars) > 0) {
       # Group data by the specified group_vars ----

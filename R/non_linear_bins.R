@@ -406,11 +406,12 @@ nonlinear_bins <- function(
 
   # Step 2: Define binning increments based on the distribution of Ps ----
 
-  ## Cache the first observation indices above each threshold so they ----
+  ## Cache the first and last observation indices above each threshold so they ----
   # only need to be calculated once and can be validated before
   # interval generation.
   first_above_t1 <- suppressWarnings(min(loc_9A, na.rm = TRUE))
   first_above_t2 <- suppressWarnings(min(loc_9B, na.rm = TRUE))
+  last_above_t2 <- suppressWarnings(max(loc_9B, na.rm = TRUE))
 
   # Verify that observations exist above both probability thresholds ----
   # Nonlinear interval construction requires at least one Ps value above
@@ -419,7 +420,8 @@ nonlinear_bins <- function(
   # from the observed distribution.
   if (
     !is.finite(first_above_t1) ||
-      !is.finite(first_above_t2)
+      !is.finite(first_above_t2) ||
+      !is.finite(last_above_t2)
   ) {
     cli::cli_abort(interval_error)
   }
@@ -444,7 +446,11 @@ nonlinear_bins <- function(
 
   # Step 3: Define intervals ----
   # Check that loc_9A and loc_9B are finite before using them in seq()
-  if (is.finite(first_above_t1) && is.finite(first_above_t2)) {
+  if (
+    is.finite(first_above_t1) &&
+      is.finite(first_above_t2) &&
+      is.finite(last_above_t2)
+  ) {
     # Defensive approach to control for potential error when `Ps_col`
     # is not sufficiently dispersed and/or has a low sample size.
     attempt <- try(
@@ -460,7 +466,7 @@ nonlinear_bins <- function(
             to = first_above_t2,
             by = step2
           ),
-          first_above_t2
+          last_above_t2
         )
       ),
       silent = TRUE

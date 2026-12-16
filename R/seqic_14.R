@@ -22,5 +22,6 @@
 #' @author
 #' Include the package author(s) and contributor(s).
 #'
-#' @export
+#' @keywords internal
+#' @noRd
 seqic_indicator_14 <- function() {}

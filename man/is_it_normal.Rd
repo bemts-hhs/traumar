@@ -9,7 +9,7 @@ is_it_normal(
   df,
   ...,
   group_vars = NULL,
-  seed = 10232015,
+  seed = lifecycle::deprecated(),
   normality_test = NULL,
   include_plots = FALSE,
   plot_theme = traumar::theme_cleaner
@@ -25,8 +25,11 @@ group results by (e.g., \code{c("year", "hospital_level")}). If \code{NULL}, no
 grouping is applied. Grouped summaries and normality tests are computed
 within each unique combination of values across these variables.}
 
-\item{seed}{A numeric value passed to \code{set.seed()} to ensure reproducibility.
-Default is \code{10232015}.}
+\item{seed}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} A numeric value formerly used
+to control reproducibility of stochastic procedures. The normality tests
+supported by \code{is_it_normal()} are deterministic and no longer require a
+random seed. This argument is retained temporarily for backward
+compatibility and will be removed in a future release.}
 
 \item{normality_test}{A character string specifying the statistical test to
 use. Must be one of: \verb{"shapiro-wilk" or "shapiro" or "sw"},

@@ -122,7 +122,7 @@
 #' used. To tailor results to a specific group (e.g., a single hospital), filter
 #' the dataset to that subgroup before calling `rmm()`. The function will then
 #' compute bins and related statistics using only that subset’s `Ps_col`
-#' distribution. When `group_vars` is used, and ff a group lacks
+#' distribution. When `group_vars` is used, and if a group lacks
 #' observations within one or more bins, `rm_bin_summary()` will compute
 #' statistics only for the bins that contain data. Bins with no observations are
 #' excluded from the summary for that group.
@@ -843,11 +843,10 @@ rmm <- function(
 #' used. To tailor results to a specific group (e.g., a single hospital), filter
 #' the dataset to that subgroup before calling `rm_bin_summary()`. The function
 #' will then compute bins and related statistics using only that subset’s
-#' `Ps_col` distribution. When `group_vars` is used, and ff a group lacks
+#' `Ps_col` distribution. When `group_vars` is used, and if a group lacks
 #' observations within one or more bins, `rm_bin_summary()` will compute
 #' statistics only for the bins that contain data. Bins with no observations are
 #' excluded from the summary for that group.
-
 #'
 #' @export
 #'

@@ -49,12 +49,6 @@ testthat::test_that("is_it_normal() input validation works correctly", {
     class = "rlang_error"
   )
 
-  # seed must be numeric
-  testthat::expect_error(
-    traumar::is_it_normal(df = test_data, var1, seed = "not_numeric"),
-    class = "rlang_error"
-  )
-
   # Should succeed with valid input
   testthat::expect_no_error(
     traumar::is_it_normal(
@@ -111,36 +105,7 @@ testthat::test_that("plot_theme can be a valid function if include_plots is TRUE
   )
 })
 
-# Test 3: Ensure seed is numeric
-testthat::test_that("seed must be numeric", {
-  # Create minimal test data
-  test_data <- data.frame(
-    var1 = rnorm(100),
-    group1 = rep(c("A", "B"), each = 50),
-    group2 = rep(c("X", "Y"), 50)
-  )
-
-  testthat::expect_error(
-    traumar::is_it_normal(
-      df = test_data,
-      var1,
-      seed = "not_a_number",
-      normality_test = NULL
-    ),
-    regexp = "seed.*must be.*numeric"
-  )
-
-  testthat::expect_no_error(
-    traumar::is_it_normal(
-      df = test_data,
-      var1,
-      seed = 123,
-      normality_test = NULL
-    )
-  )
-})
-
-# Test 4: Ensure correct handling of grouping behavior
+# Test 3: Ensure correct handling of grouping behavior
 testthat::test_that("grouping behavior is handled correctly", {
   # Create minimal test data
   test_data <- data.frame(
@@ -171,7 +136,7 @@ testthat::test_that("grouping behavior is handled correctly", {
   )
 })
 
-# Test 5: Ensure that proper warning is shown for normality test size violations
+# Test 4: Ensure that proper warning is shown for normality test size violations
 testthat::test_that("warning is shown for normality test size violations", {
   # Create minimal test data
   test_data <- data.frame(
@@ -192,7 +157,7 @@ testthat::test_that("warning is shown for normality test size violations", {
   )
 })
 
-# Test 6: Ensure that info is displayed if no normality test is requested
+# Test 5: Ensure that info is displayed if no normality test is requested
 testthat::test_that("info is displayed if no normality test is requested", {
   # Create minimal test data
   test_data <- data.frame(
@@ -456,5 +421,26 @@ testthat::test_that("Large data warning issued for nrow > 10000", {
       include_plots = TRUE
     ),
     "Consider downsampling your data"
+  )
+})
+
+testthat::test_that("seed deprecation warning only occurs when seed is supplied", {
+  testthat::expect_warning(
+    traumar::is_it_normal(
+      df = mtcars,
+      mpg,
+      seed = "anything",
+      normality_test = "shapiro-wilk"
+    )
+  )
+})
+
+testthat::test_that("seed deprecation warning only occurs when seed is supplied", {
+  testthat::expect_no_warning(
+    traumar::is_it_normal(
+      df = mtcars,
+      mpg,
+      normality_test = "shapiro-wilk"
+    )
   )
 })

@@ -334,6 +334,8 @@ testthat::test_that("nonlinear_bins produces accurate bin statistics", {
     min(loc_9B, na.rm = TRUE)
   )
 
+  last_above_t2 <- suppressWarnings(max(loc_9B, na.rm = TRUE))
+
   # Step 2: Define binning increments
   step1 <- max(
     1L,
@@ -358,14 +360,11 @@ testthat::test_that("nonlinear_bins produces accurate bin statistics", {
         to = first_above_t2,
         by = step2
       ),
-      first_above_t2
+      last_above_t2
     )
   )
 
   # Generate interval boundaries
-  intervals <- unique(survival_data[len])
-
-  # Generate intervals based on these positions
   intervals <- unique(survival_data[len])
 
   # Create the summarized objects
