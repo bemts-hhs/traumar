@@ -63,7 +63,7 @@
 #' used. To tailor binning to a specific group (e.g., a single hospital), filter
 #' the dataset to that subgroup before calling `nonlinear_bins()`. The function
 #' will then compute bins and related statistics using only that subset’s
-#' `Ps_col` distribution. When `group_vars` is used, and ff a group lacks
+#' `Ps_col` distribution. When `group_vars` is used, and if a group lacks
 #' observations within one or more bins, `rm_bin_summary()` will compute
 #' statistics only for the bins that contain data. Bins with no observations are
 #' excluded from the summary for that group.
@@ -336,10 +336,11 @@ nonlinear_bins <- function(
   # Assumes that the user has dealt with missing values, if they exist
   survival_data <- Ps_check |> sort()
 
-  # length of non-missing `Ps_col` must be >= 2 ----
-  # It is possible for this check to succeed if missings exist
+  # Require at least two non-missing Ps values ----
+  # Missing values are excluded from the length check but remain
+  # in the original data after a warning has been issued.
   validate_length(
-    input = survival_data,
+    input = stats::na.omit(survival_data),
     min_length = 2,
     max_length = Inf,
     type = "error",
@@ -348,22 +349,86 @@ nonlinear_bins <- function(
     var_name = "Ps_col"
   )
 
+  # validate the `threshold_*` arguments ----
+
+  ## validate `threshold_1` as a number on the scale [0,1] ----
+  validate_numeric(
+    threshold_1,
+    min = 0,
+    max = 1,
+    type = "error",
+    var_name = "threshold_1"
+  )
+
+  ## validate `threshold_2` as a number on the scale [0,1] ----
+  validate_numeric(
+    threshold_2,
+    min = 0,
+    max = 1,
+    type = "error",
+    var_name = "threshold_2"
+  )
+
+  ## verify that `threshold_1` >= `threshold_2` ----
+  if (threshold_1 >= threshold_2) {
+    cli::cli_abort(
+      "{.var threshold_1} must be less than {.var threshold_2}."
+    )
+  }
+
+  # validate the `divisor*` arguments ----
+  ## validate that `divisor1` is a positive number ----
+  validate_numeric(
+    input = divisor1,
+    min = 1,
+    max = Inf,
+    type = "error",
+    var_name = "divisor1"
+  )
+
+  ## validate that `divisor2` is a positive number ----
+  validate_numeric(
+    input = divisor2,
+    min = 1,
+    max = Inf,
+    type = "error",
+    var_name = "divisor2"
+  )
+
   # Step 1: Find indices for level thresholds ----
   loc_9A <- which(survival_data > threshold_1) # Everything above 0.9 or other threshold
   loc_9B <- which(survival_data > threshold_2) # Everything above 0.99 or other threshold
   loc_9C <- which(survival_data > threshold_1 & survival_data <= threshold_2) # Between 0.9 and 0.99 or other thresholds
 
-  # Step 2: Define step sizes based on the data ----
-  step1 <- round(suppressWarnings(min(loc_9A, na.rm = TRUE)) / divisor1)
-  step2 <- round(length(loc_9C) / divisor2)
+  # Step 2: Define binning increments based on the distribution of Ps ----
+
+  ## Cache the first observation indices above each threshold so they ----
+  # only need to be calculated once and can be validated before
+  # interval generation.
+  first_above_t1 <- suppressWarnings(min(loc_9A, na.rm = TRUE))
+  first_above_t2 <- suppressWarnings(min(loc_9B, na.rm = TRUE))
+
+  ## Determine the step size used for observations below `threshold_1`. ----
+  # Force a minimum increment of 1 to prevent invalid calls to seq(..., by = 0)
+  # when sample sizes are small or divisors are large.
+  step1 <- max(
+    1L,
+    as.integer(
+      round(first_above_t1 / divisor1)
+    )
+  )
+
+  ## Determine the step size used for observations between ----
+  # `threshold_1` and `threshold_2`. Force a minimum increment
+  # of 1 for the same reason as above.
+  step2 <- max(
+    1L,
+    as.integer(round(length(loc_9C) / divisor2))
+  )
 
   # Step 3: Define intervals ----
   # Check that loc_9A and loc_9B are finite before using them in seq()
-  if (
-    suppressWarnings(
-      is.finite(min(loc_9A)) && is.finite(min(loc_9B))
-    )
-  ) {
+  if (is.finite(first_above_t1) && is.finite(first_above_t2)) {
     # Defensive approach to control for potential error when `Ps_col`
     # is not sufficiently dispersed and/or has a low sample size.
     attempt <- try(
@@ -371,15 +436,15 @@ nonlinear_bins <- function(
         c(
           seq(
             from = 1,
-            to = suppressWarnings(min(loc_9A, na.rm = TRUE)),
+            to = first_above_t1,
             by = step1
           ),
           seq(
-            from = suppressWarnings(min(loc_9A, na.rm = TRUE)),
-            to = suppressWarnings(min(loc_9B, na.rm = TRUE)),
+            from = first_above_t1,
+            to = first_above_t2,
             by = step2
           ),
-          suppressWarnings(max(loc_9B, na.rm = TRUE))
+          first_above_t2
         )
       ),
       silent = TRUE
@@ -428,87 +493,72 @@ nonlinear_bins <- function(
       bin_end = intervals[bin_number + 1] # End of the bin
     )
 
+  # Build grouping variables for summary calculations ----
+  bin_groups <- rlang::syms(c(
+    "bin_number",
+    "bin_start",
+    "bin_end"
+  ))
+
+  # Conditionally assign grouping variables based on user input ----
+  summary_groups <- if (is.null(group_vars)) {
+    bin_groups
+  } else {
+    c(group_vars, bin_groups)
+  }
+
   # Optionally group data by dynamic group_vars ----
   # Or run the bin statistics on the whole dataset
-  if (!is.null(group_vars)) {
-    # Group the data by the specified group_vars and bin-related columns
-    grouped_stats <- data |>
-      dplyr::group_by(!!!group_vars, bin_number, bin_start, bin_end) |>
-      dplyr::summarize(
-        # Calculate the mean of the probability of survival (Ps_col)
-        mean = mean({{ Ps_col }}, na.rm = TRUE),
-        # Calculate the standard deviation of the probability of survival (Ps_col)
-        sd = stats::sd({{ Ps_col }}, na.rm = TRUE),
-        # Sum the predicted survivors based on the probability of survival (Ps_col)
-        Pred_Survivors_b = sum({{ Ps_col }}, na.rm = TRUE),
-        # Sum the predicted deaths based on the probability of survival (Ps_col)
-        Pred_Deaths_b = sum(1 - {{ Ps_col }}, na.rm = TRUE),
-        # Calculate the anticipated survival rate
-        AntiS_b = dplyr::if_else(
-          dplyr::n() > 0,
-          Pred_Survivors_b / dplyr::n(),
-          NA_real_
-        ),
-        # Calculate the anticipated mortality rate
-        AntiM_b = dplyr::if_else(
-          dplyr::n() > 0,
-          Pred_Deaths_b / dplyr::n(),
-          NA_real_
-        ),
-        # Count the number of alive patients
-        alive = sum({{ outcome_col }} == 1, na.rm = TRUE),
-        # Count the number of dead patients
-        dead = sum({{ outcome_col }} == 0, na.rm = TRUE),
-        # Count the total number of observations
-        count = dplyr::n(),
-        .groups = "drop"
-      ) |>
-      dplyr::ungroup() |>
-      # Group the data again by the specified group_vars
-      dplyr::group_by(!!!group_vars) |>
-      dplyr::mutate(
-        # Calculate the percentage of each group
-        percent = count / sum(count, na.rm = TRUE)
-      ) |>
-      dplyr::ungroup()
-  } else {
-    # Group the data by bin-related columns only
-    grouped_stats <- data |>
-      dplyr::group_by(bin_number, bin_start, bin_end) |>
-      dplyr::summarize(
-        # Calculate the mean of the probability of survival (Ps_col)
-        mean = mean({{ Ps_col }}, na.rm = TRUE),
-        # Calculate the standard deviation of the probability of survival (Ps_col)
-        sd = stats::sd({{ Ps_col }}, na.rm = TRUE),
-        # Sum the predicted survivors based on the probability of survival (Ps_col)
-        Pred_Survivors_b = sum({{ Ps_col }}, na.rm = TRUE),
-        # Sum the predicted deaths based on the probability of survival (Ps_col)
-        Pred_Deaths_b = sum(1 - {{ Ps_col }}, na.rm = TRUE),
-        # Calculate the anticipated survival; rate
-        AntiS_b = dplyr::if_else(
-          dplyr::n() > 0,
-          Pred_Survivors_b / dplyr::n(),
-          NA_real_
-        ),
-        # Calculate the anticipated mortality rate
-        AntiM_b = dplyr::if_else(
-          dplyr::n() > 0,
-          Pred_Deaths_b / dplyr::n(),
-          NA_real_
-        ),
-        # Count the number of alive patients
-        alive = sum({{ outcome_col }} == 1, na.rm = TRUE),
-        # Count the number of dead patients
-        dead = sum({{ outcome_col }} == 0, na.rm = TRUE),
-        # Count the total number of observations
-        count = dplyr::n(),
-        .groups = "drop"
-      ) |>
-      dplyr::mutate(
-        # Calculate the percentage of each group
-        percent = count / sum(count, na.rm = TRUE)
-      )
-  }
+  grouped_stats <- data |>
+    dplyr::group_by(!!!summary_groups) |>
+    dplyr::summarize(
+      # Calculate the mean of the probability of survival (Ps_col)
+      mean = mean({{ Ps_col }}, na.rm = TRUE),
+      # Calculate the standard deviation of the probability of survival (Ps_col)
+      sd = stats::sd({{ Ps_col }}, na.rm = TRUE),
+      # Sum the predicted survivors based on the probability of survival (Ps_col)
+      Pred_Survivors_b = sum({{ Ps_col }}, na.rm = TRUE),
+      # Sum the predicted deaths based on the probability of survival (Ps_col)
+      Pred_Deaths_b = sum(1 - {{ Ps_col }}, na.rm = TRUE),
+      # Calculate the anticipated survival rate
+      AntiS_b = dplyr::if_else(
+        dplyr::n() > 0,
+        Pred_Survivors_b / dplyr::n(),
+        NA_real_
+      ),
+      # Calculate the anticipated mortality rate
+      AntiM_b = dplyr::if_else(
+        dplyr::n() > 0,
+        Pred_Deaths_b / dplyr::n(),
+        NA_real_
+      ),
+      # Count the number of alive patients
+      alive = sum({{ outcome_col }} == 1, na.rm = TRUE),
+      # Count the number of dead patients
+      dead = sum({{ outcome_col }} == 0, na.rm = TRUE),
+      # Count the total number of observations
+      count = dplyr::n(),
+      .groups = "drop"
+    ) |>
+    dplyr::ungroup() |>
+
+    # Calculate the proportion of observations represented by each bin ----
+    # When grouping variables are supplied, percentages are calculated within
+    # each user-defined group. Otherwise, percentages are calculated across the
+    # entire dataset.
+    if (!is.null(group_vars)) {
+      grouped_stats <- grouped_stats |>
+        dplyr::group_by(!!!group_vars) |>
+        dplyr::mutate(
+          percent = count / sum(count, na.rm = TRUE)
+        ) |>
+        dplyr::ungroup()
+    } else {
+      grouped_stats <- grouped_stats |>
+        dplyr::mutate(
+          percent = count / sum(count, na.rm = TRUE)
+        )
+    }
 
   # Return a list with intervals and the bin statistics ----
   return(list(intervals = intervals, bin_stats = grouped_stats))
