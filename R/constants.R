@@ -1,5 +1,5 @@
 ###___________________________________________________________________________
-# Constants within the traumar package for reference in functions as helpers
+# Constants within the traumar package for reference in functions as helpers ----
 ###___________________________________________________________________________
 
 # Identify diagnosis codes ----
@@ -48,4 +48,23 @@ long_bone_stems <- paste0(
     collapse = "|"
   ),
   ")"
+)
+
+# Nonlinear interval construction error ----
+#
+# Used when nonlinear probability-of-survival intervals cannot be generated.
+# This typically occurs when the supplied Ps distribution lacks sufficient
+# dispersion, does not exceed one or more threshold values, or otherwise
+# cannot support the requested nonlinear binning strategy.
+#
+# This message is intentionally reused across multiple interval-generation
+# failure points because the recommended user actions are the same regardless
+# of the specific internal failure condition.
+interval_error <- c(
+  "Unable to construct nonlinear survival-probability intervals.",
+  "i" = "The supplied {.var Ps_col} values do not contain sufficient dispersion to support nonlinear binning.",
+  "v" = "Examine the distribution of {.var Ps_col}.",
+  "v" = "Consider adjusting {.var threshold_1} and {.var threshold_2}.",
+  "v" = "Try reducing {.var divisor1} and {.var divisor2} to create fewer, broader bins.",
+  "v" = "Increasing the sample size may improve interval construction."
 )

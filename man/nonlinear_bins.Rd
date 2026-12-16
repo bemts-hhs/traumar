@@ -31,29 +31,30 @@ contains only these possible values.}
 \item{group_vars}{Optional grouping variables for bin statistics
 calculations. These should be specified as quoted column names.}
 
-\item{divisor1}{A positive numeric value controlling the coarseness of bins
-for Ps values below \code{threshold_1}. It scales the number of steps from the
-start of the dataset up to the \code{threshold_1} cut point. Larger values
-produce fewer, broader bins; smaller values produce more, narrower bins.
-Defaults to \code{5}.}
+\item{divisor1}{A positive numeric value greater than or equal to 1
+controlling the coarseness of bins for Ps values below \code{threshold_1}. It
+scales the number of steps from the start of the dataset up to the
+\code{threshold_1} cut point. Larger values produce fewer, broader bins; smaller
+values produce more, narrower bins. Defaults to \code{5}.}
 
-\item{divisor2}{A positive numeric value controlling the coarseness of bins
-for Ps values between \code{threshold_1} and \code{threshold_2}. Larger values yield
-wider bins, and smaller values yield narrower bins in this range. Defaults
-to \code{5}.}
+\item{divisor2}{A positive numeric value greater than or equal to 1
+controlling the coarseness of bins for Ps values between \code{threshold_1} and
+\code{threshold_2}. Larger values yield wider bins, and smaller values yield
+narrower bins in this range. Defaults to \code{5}.}
 
 \item{threshold_1}{A numeric value that defines the lower bound of the
 high-survival probability range in \code{Ps_col}. The function identifies the
 first index where \code{Ps_col} exceeds this value and begins applying smaller
 bin widths from that point onward. Defaults to \code{0.9}, meaning binning
-changes once Ps > 0.90.}
+changes once Ps > 0.90. \code{threshold_1} must be less than \code{threshold_2}.}
 
 \item{threshold_2}{A numeric value that defines the upper bound of the
 high-survival probability range in \code{Ps_col}. The function identifies the
 first index where \code{Ps_col} exceeds this value. Between \code{threshold_1} and
 \code{threshold_2}, finer binning is applied; above \code{threshold_2}, binning may
 again change. Defaults to \code{0.99}, meaning the special binning range is
-between Ps values of 0.90 and 0.99.}
+between Ps values of 0.90 and 0.99. \code{threshold_2} must be greater than
+\code{threshold_1}.}
 }
 \value{
 A list with two elements:
@@ -84,28 +85,31 @@ count, and percentage for each bin.
 }
 \details{
 Like other statistical computing functions, \code{nonlinear_bins()} is happiest
-without missing data.  It is best to pass complete probability of survival
+without missing data. It is best to pass complete probability of survival
 and outcome data to the function for optimal performance. With smaller
-datasets, this is especially helpful.  However, \code{nonlinear_bins()} will throw
-a warning about missing values, if any exist in \code{Ps_col} and/or
-\code{outcome_col}.
+datasets, this is especially helpful. However, \code{nonlinear_bins()} will issue
+a warning when missing values are present in \code{Ps_col} and/or
+\code{outcome_col}. Missing values are checked but neither removed nor imputed by
+\code{nonlinear_bins()}, and remain the responsibility of the user.
 
 \code{nonlinear_bins()} assumes \code{Ps_col} contains probabilities derived from
 real-world inputs for the Trauma Injury Severity Score (TRISS) model.
 Synthetic or low-variability data (especially with small sample sizes) may
 not reflect the distribution of TRISS-derived survival probabilities. This
-can result in unstable estimates or function failure due to insufficient
-dispersion. With small sample sizes, it may be important to use smaller
-values with the divisor arguments and adjust the thresholds (based on the
-distribution of the \code{Ps_col} values) to create bins that better accommodate
-the data.
+can result in unstable estimates or may prevent construction of valid
+nonlinear intervals due to insufficient dispersion. In some datasets,
+nonlinear interval construction may not be possible because \code{Ps_col} does not
+exceed one or more threshold values or is concentrated within a narrow range.
+With small sample sizes, it may be important to use smaller values with the
+divisor arguments and adjust the thresholds (based on the distribution of the
+\code{Ps_col} values) to create bins that better accommodate the data.
 
 By default, \code{nonlinear_bins()} derives bin cut points from the full dataset’s
 distribution. This ensures comparability across groups when \code{group_vars} is
 used. To tailor binning to a specific group (e.g., a single hospital), filter
 the dataset to that subgroup before calling \code{nonlinear_bins()}. The function
 will then compute bins and related statistics using only that subset’s
-\code{Ps_col} distribution. When \code{group_vars} is used, and ff a group lacks
+\code{Ps_col} distribution. When \code{group_vars} is used, and if a group lacks
 observations within one or more bins, \code{rm_bin_summary()} will compute
 statistics only for the bins that contain data. Bins with no observations are
 excluded from the summary for that group.

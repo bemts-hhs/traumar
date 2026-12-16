@@ -69,11 +69,28 @@ testthat::test_that("nonlinear_bins handles error messaging appropriately", {
     regexp = "must be of class.*logical, numeric, integer.*"
   )
 
-  # Test the case when the data are not sufficiently dispersed and cause errors
-  # usually when the data do not come from the same distribution as the
-  # probability of survival metric
+  # Test failure when no Ps values exceed threshold_1 ----
+  # Interval generation requires observations above threshold_1 in order
+  # to determine the first nonlinear cut point.
   bad_data <- data.frame(
-    Ps = rbinom(10, 1, prob = 0.9),
+    Ps = rep(0.50, 10),
+    survival = rbinom(10, 1, 0.9)
+  )
+
+  testthat::expect_error(
+    nonlinear_bins(
+      data = bad_data,
+      Ps_col = Ps,
+      outcome_col = survival
+    ),
+    regexp = "Unable to construct nonlinear survival-probability intervals"
+  )
+
+  # Test failure when no Ps values exceed threshold_2 ----
+  # Interval generation requires observations above threshold_2 in order
+  # to determine the upper nonlinear cut point.
+  bad_data <- data.frame(
+    Ps = rep(0.95, 10),
     survival = rbinom(10, 1, 0.9)
   )
 
@@ -85,7 +102,27 @@ testthat::test_that("nonlinear_bins handles error messaging appropriately", {
       divisor1 = 4,
       divisor2 = 4
     ),
-    regexp = "Unable to calculate valid step sizes"
+    regexp = "Unable to construct nonlinear survival-probability intervals"
+  )
+
+  # Test failure when Ps values show no meaningful dispersion above
+  # threshold_2. This scenario does not resemble a typical TRISS-derived
+  # probability distribution and may prevent construction of valid
+  # nonlinear intervals.
+  bad_data <- data.frame(
+    Ps = rep(0.999, 10),
+    survival = rbinom(10, 1, 0.9)
+  )
+
+  testthat::expect_error(
+    nonlinear_bins(
+      data = bad_data,
+      Ps_col = Ps,
+      outcome_col = survival,
+      divisor1 = 4,
+      divisor2 = 4
+    ),
+    regexp = "Unable to construct nonlinear survival-probability intervals"
   )
 })
 
@@ -284,21 +321,49 @@ testthat::test_that("nonlinear_bins produces accurate bin statistics", {
   total <- length(survival_data)
 
   # Step 1: Find indices for level thresholds
-  loc_9A <- which(survival_data > 0.9) # Everything above 0.9 or other threshold
-  loc_9B <- which(survival_data > 0.99) # Everything above 0.99 or other threshold
-  loc_9C <- which(survival_data > 0.9 & survival_data <= 0.99) # Between 0.9 and 0.99 or other thresholds
+  loc_9A <- which(survival_data > 0.9)
+  loc_9B <- which(survival_data > 0.99)
+  loc_9C <- which(survival_data > 0.9 & survival_data <= 0.99)
 
-  # Step 2: Define step sizes based on the data
-  step1 <- round(min(loc_9A, na.rm = TRUE) / 3)
-  step2 <- round(length(loc_9C) / 3)
+  # Cache threshold positions
+  first_above_t1 <- suppressWarnings(
+    min(loc_9A, na.rm = TRUE)
+  )
 
-  # Step 3: Define intervals
-  # Check that loc_9A and loc_9B are finite before using them in seq()
-  len <- unique(c(
-    seq(1, min(loc_9A, na.rm = TRUE), by = step1), # From start to level_1
-    seq(min(loc_9A, na.rm = TRUE), min(loc_9B, na.rm = TRUE), by = step2), # From level_1 to level_2
-    max(loc_9B, na.rm = TRUE) # Up to max
-  ))
+  first_above_t2 <- suppressWarnings(
+    min(loc_9B, na.rm = TRUE)
+  )
+
+  # Step 2: Define binning increments
+  step1 <- max(
+    1L,
+    as.integer(round(first_above_t1 / 3))
+  )
+
+  step2 <- max(
+    1L,
+    as.integer(round(length(loc_9C) / 3))
+  )
+
+  # Step 3: Define interval positions
+  len <- unique(
+    c(
+      seq(
+        from = 1,
+        to = first_above_t1,
+        by = step1
+      ),
+      seq(
+        from = first_above_t1,
+        to = first_above_t2,
+        by = step2
+      ),
+      first_above_t2
+    )
+  )
+
+  # Generate interval boundaries
+  intervals <- unique(survival_data[len])
 
   # Generate intervals based on these positions
   intervals <- unique(survival_data[len])
@@ -315,7 +380,11 @@ testthat::test_that("nonlinear_bins produces accurate bin statistics", {
   # Optionally group data by dynamic group_vars
   # Or run the bin statistics on the whole dataset
   grouped_stats <- data |>
-    dplyr::group_by(bin_number, bin_start, bin_end) |>
+    dplyr::group_by(
+      bin_number,
+      bin_start,
+      bin_end
+    ) |>
     dplyr::summarize(
       mean = mean(Ps, na.rm = TRUE),
       sd = stats::sd(Ps, na.rm = TRUE),
@@ -337,12 +406,30 @@ testthat::test_that("nonlinear_bins produces accurate bin statistics", {
       .groups = "drop"
     ) |>
     dplyr::mutate(
-      percent = count / sum(count, na.rm = TRUE),
-    ) |>
-    dplyr::ungroup()
+      percent = count / sum(count, na.rm = TRUE)
+    )
 
   # Validate the statistics
   testthat::expect_equal(grouped_stats, result_summary)
+  testthat::expect_true(is.numeric(result$intervals))
+  testthat::expect_gt(length(result$intervals), 1)
+
+  testthat::expect_equal(
+    sum(result$bin_stats$count),
+    nrow(data)
+  )
+
+  testthat::expect_equal(
+    sum(result$bin_stats$percent),
+    1,
+    tolerance = 1e-8
+  )
+
+  testthat::expect_equal(
+    sum(result$bin_stats$alive) +
+      sum(result$bin_stats$dead),
+    nrow(data)
+  )
 })
 
 testthat::test_that("nonlinear_bins handles group_vars argument correctly", {
@@ -545,5 +632,128 @@ testthat::test_that("nonlinear_bins performs all validation checks correctly", {
       group_vars = c("group_var1", "non_existent_var")
     ),
     "group_vars.*contains invalid column names.*non_existent_var.*Valid column names are.*Ps, survival, group_var1, group_var2.*"
+  )
+})
+
+testthat::test_that("threshold values cannot be equal", {
+  # Generate example data
+  set.seed(123)
+  Ps <- plogis(rnorm(1000, mean = 2, sd = 1.5))
+  survival <- rbinom(1000, 1, prob = 0.9)
+  group_var1 <- sample(c("A", "B", "C"), 1000, replace = TRUE)
+  group_var2 <- sample(1:3, 1000, replace = TRUE)
+  data <- data.frame(
+    Ps = Ps,
+    survival = survival,
+    group_var1 = group_var1,
+    group_var2 = group_var2
+  )
+
+  expect_error(
+    nonlinear_bins(
+      data = data,
+      Ps_col = Ps,
+      outcome_col = survival,
+      threshold_1 = 0.90,
+      threshold_2 = 0.90
+    ),
+    regexp = "threshold_1.*less than.*threshold_2"
+  )
+})
+
+testthat::test_that("divisor1 must be at least 1", {
+  # Generate example data
+  set.seed(123)
+  Ps <- plogis(rnorm(1000, mean = 2, sd = 1.5))
+  survival <- rbinom(1000, 1, prob = 0.9)
+  group_var1 <- sample(c("A", "B", "C"), 1000, replace = TRUE)
+  group_var2 <- sample(1:3, 1000, replace = TRUE)
+  data <- data.frame(
+    Ps = Ps,
+    survival = survival,
+    group_var1 = group_var1,
+    group_var2 = group_var2
+  )
+
+  expect_error(
+    nonlinear_bins(
+      data = data,
+      Ps_col = Ps,
+      outcome_col = survival,
+      divisor1 = 0
+    )
+  )
+})
+
+testthat::test_that("divisor2 must be at least 1", {
+  # Generate example data
+  set.seed(123)
+  Ps <- plogis(rnorm(1000, mean = 2, sd = 1.5))
+  survival <- rbinom(1000, 1, prob = 0.9)
+  group_var1 <- sample(c("A", "B", "C"), 1000, replace = TRUE)
+  group_var2 <- sample(1:3, 1000, replace = TRUE)
+  data <- data.frame(
+    Ps = Ps,
+    survival = survival,
+    group_var1 = group_var1,
+    group_var2 = group_var2
+  )
+
+  expect_error(
+    nonlinear_bins(
+      data = data,
+      Ps_col = Ps,
+      outcome_col = survival,
+      divisor2 = 0
+    )
+  )
+})
+
+testthat::test_that("threshold_1 must be within [0,1]", {
+  # Generate example data
+  set.seed(123)
+  Ps <- plogis(rnorm(1000, mean = 2, sd = 1.5))
+  survival <- rbinom(1000, 1, prob = 0.9)
+  group_var1 <- sample(c("A", "B", "C"), 1000, replace = TRUE)
+  group_var2 <- sample(1:3, 1000, replace = TRUE)
+  data <- data.frame(
+    Ps = Ps,
+    survival = survival,
+    group_var1 = group_var1,
+    group_var2 = group_var2
+  )
+
+  expect_error(
+    nonlinear_bins(
+      data = data,
+      Ps_col = Ps,
+      outcome_col = survival,
+      threshold_1 = -0.1
+    )
+  )
+
+  expect_error(
+    nonlinear_bins(
+      data = data,
+      Ps_col = Ps,
+      outcome_col = survival,
+      threshold_1 = 1.1
+    )
+  )
+})
+
+testthat::test_that("degenerate interval construction returns interval_error", {
+  bad_data <- data.frame(
+    Ps = rep(0.999, 10),
+    survival = rbinom(10, 1, 0.9)
+  )
+
+  expect_error(
+    nonlinear_bins(
+      data = bad_data,
+      Ps_col = Ps,
+      outcome_col = survival
+    ),
+    regexp = "Unable to construct nonlinear survival-probability intervals"
   )
 })

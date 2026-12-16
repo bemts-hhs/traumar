@@ -19,44 +19,48 @@
 #'   contains only these possible values.
 #' @param group_vars Optional grouping variables for bin statistics
 #'   calculations. These should be specified as quoted column names.
-#' @param divisor1 A positive numeric value controlling the coarseness of bins
-#'   for Ps values below `threshold_1`. It scales the number of steps from the
-#'   start of the dataset up to the `threshold_1` cut point. Larger values
-#'   produce fewer, broader bins; smaller values produce more, narrower bins.
-#'   Defaults to `5`.
-#' @param divisor2 A positive numeric value controlling the coarseness of bins
-#'   for Ps values between `threshold_1` and `threshold_2`. Larger values yield
-#'   wider bins, and smaller values yield narrower bins in this range. Defaults
-#'   to `5`.
+#' @param divisor1 A positive numeric value greater than or equal to 1
+#'   controlling the coarseness of bins for Ps values below `threshold_1`. It
+#'   scales the number of steps from the start of the dataset up to the
+#'   `threshold_1` cut point. Larger values produce fewer, broader bins; smaller
+#'   values produce more, narrower bins. Defaults to `5`.
+#' @param divisor2 A positive numeric value greater than or equal to 1
+#'   controlling the coarseness of bins for Ps values between `threshold_1` and
+#'   `threshold_2`. Larger values yield wider bins, and smaller values yield
+#'   narrower bins in this range. Defaults to `5`.
 #' @param threshold_1 A numeric value that defines the lower bound of the
 #'   high-survival probability range in `Ps_col`. The function identifies the
 #'   first index where `Ps_col` exceeds this value and begins applying smaller
 #'   bin widths from that point onward. Defaults to `0.9`, meaning binning
-#'   changes once Ps > 0.90.
+#'   changes once Ps > 0.90. `threshold_1` must be less than `threshold_2`.
 #' @param threshold_2 A numeric value that defines the upper bound of the
 #'   high-survival probability range in `Ps_col`. The function identifies the
 #'   first index where `Ps_col` exceeds this value. Between `threshold_1` and
 #'   `threshold_2`, finer binning is applied; above `threshold_2`, binning may
 #'   again change. Defaults to `0.99`, meaning the special binning range is
-#'   between Ps values of 0.90 and 0.99.
+#'   between Ps values of 0.90 and 0.99. `threshold_2` must be greater than
+#'   `threshold_1`.
 #'
 #' @details
 #' Like other statistical computing functions, `nonlinear_bins()` is happiest
-#' without missing data.  It is best to pass complete probability of survival
+#' without missing data. It is best to pass complete probability of survival
 #' and outcome data to the function for optimal performance. With smaller
-#' datasets, this is especially helpful.  However, `nonlinear_bins()` will throw
-#' a warning about missing values, if any exist in `Ps_col` and/or
-#' `outcome_col`.
+#' datasets, this is especially helpful. However, `nonlinear_bins()` will issue
+#' a warning when missing values are present in `Ps_col` and/or
+#' `outcome_col`. Missing values are checked but neither removed nor imputed by
+#' `nonlinear_bins()`, and remain the responsibility of the user.
 #'
 #' `nonlinear_bins()` assumes `Ps_col` contains probabilities derived from
 #' real-world inputs for the Trauma Injury Severity Score (TRISS) model.
 #' Synthetic or low-variability data (especially with small sample sizes) may
 #' not reflect the distribution of TRISS-derived survival probabilities. This
-#' can result in unstable estimates or function failure due to insufficient
-#' dispersion. With small sample sizes, it may be important to use smaller
-#' values with the divisor arguments and adjust the thresholds (based on the
-#' distribution of the `Ps_col` values) to create bins that better accommodate
-#' the data.
+#' can result in unstable estimates or may prevent construction of valid
+#' nonlinear intervals due to insufficient dispersion. In some datasets,
+#' nonlinear interval construction may not be possible because `Ps_col` does not
+#' exceed one or more threshold values or is concentrated within a narrow range.
+#' With small sample sizes, it may be important to use smaller values with the
+#' divisor arguments and adjust the thresholds (based on the distribution of the
+#' `Ps_col` values) to create bins that better accommodate the data.
 #'
 #' By default, `nonlinear_bins()` derives bin cut points from the full dataset’s
 #' distribution. This ensures comparability across groups when `group_vars` is
@@ -408,6 +412,18 @@ nonlinear_bins <- function(
   first_above_t1 <- suppressWarnings(min(loc_9A, na.rm = TRUE))
   first_above_t2 <- suppressWarnings(min(loc_9B, na.rm = TRUE))
 
+  # Verify that observations exist above both probability thresholds ----
+  # Nonlinear interval construction requires at least one Ps value above
+  # `threshold_1` and at least one Ps value above `threshold_2`. If either
+  # threshold is not exceeded, valid interval boundaries cannot be derived
+  # from the observed distribution.
+  if (
+    !is.finite(first_above_t1) ||
+      !is.finite(first_above_t2)
+  ) {
+    cli::cli_abort(interval_error)
+  }
+
   ## Determine the step size used for observations below `threshold_1`. ----
   # Force a minimum increment of 1 to prevent invalid calls to seq(..., by = 0)
   # when sample sizes are small or divisors are large.
@@ -451,13 +467,7 @@ nonlinear_bins <- function(
     )
 
     if (inherits(attempt, "try-error")) {
-      cli::cli_abort(c(
-        "Unable to calculate valid step sizes for defining survival probability intervals due to non-finite values.",
-        "i" = "This typically occurs when {.var Ps_col} has low variability or the sample size is too small to support the requested binning.",
-        "v" = "Try reducing {.var divisor1} and {.var divisor2} to create fewer, broader bins.",
-        "v" = "Examine the distribution of {.var Ps_col} and consider adjusting {.var threshold_1} and {.var threshold_2} to better match the data.",
-        "v" = "Increasing the sample size may also improve dispersion and allow for more stable interval boundaries."
-      ))
+      cli::cli_abort(interval_error)
     } else {
       # If `Ps_col` meets distributional assumptions, proceed
       len <- attempt
@@ -465,19 +475,20 @@ nonlinear_bins <- function(
   } else {
     # If either of the parts of the interval calculation are not finite throw an
     # error
-    cli::cli_abort(
-      c(
-        "Unable to calculate valid step sizes for defining survival probability intervals due to non-finite values.",
-        "i" = "This typically occurs when {.var Ps_col} has low variability or the sample size is too small to support the requested binning.",
-        "v" = "Try reducing {.var divisor1} and {.var divisor2} to create fewer, broader bins.",
-        "v" = "Examine the distribution of {.var Ps_col} and consider adjusting {.var threshold_1} and {.var threshold_2} to better match the data.",
-        "v" = "Increasing the sample size may also improve dispersion and allow for more stable interval boundaries."
-      )
-    )
+    cli::cli_abort(interval_error)
   }
 
   # Generate intervals based on these positions ----
   intervals <- unique(survival_data[len])
+
+  # Validate the generated interval boundaries ----
+  # At least two unique boundaries are required for `.bincode()` to
+  # construct one or more bins. Highly concentrated or low-variability
+  # survival probabilities can produce a single interval boundary, making
+  # nonlinear binning impossible.
+  if (length(intervals) < 2) {
+    cli::cli_abort(interval_error)
+  }
 
   # Step 4: Bin statistics ----
 
