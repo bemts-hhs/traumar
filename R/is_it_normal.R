@@ -418,7 +418,11 @@ is_it_normal <- function(
     if (!is.null(group_vars) && length(group_vars) > 0) {
       # Group data by the specified group_vars ----
       df <- df |>
-        dplyr::group_by(dplyr::across(dplyr::all_of(group_vars)))
+        dplyr::group_by(
+          dplyr::across(
+            dplyr::all_of(group_vars)
+          )
+        )
     }
 
     # Iterate over the variables of interest to perform the requested normality
@@ -431,102 +435,20 @@ is_it_normal <- function(
         dplyr::group_modify(function(sub_df, group) {
           vec <- dplyr::pull(sub_df, !!var)
 
-          # get complete observations ----
-          n_complete <- sum(!is.na(vec))
-
           # Try to perform the normality test and handle any errors ----
           test_result <- tryCatch(
             {
-              # Shapiro-Wilk ----
-              if (normality_test == "shapiro-wilk") {
-                test_result <- shapiro.test(vec) |>
-                  broom::tidy() |>
-                  dplyr::mutate(
-                    result = dplyr::if_else(
-                      p.value < 0.05,
-                      "Non-normal distribution",
-                      "Normal distribution"
-                    )
-                  )
-
-                # Kolmogorov-Smirnov ----
-              } else if (normality_test == "kolmogorov-smirnov") {
-                test_result <- ks.test(vec, y = "pnorm") |>
-                  broom::tidy() |>
-                  dplyr::mutate(
-                    result = dplyr::if_else(
-                      p.value < 0.05,
-                      "Non-normal distribution",
-                      "Normal distribution"
-                    )
-                  )
-
-                # Anderson-Darling ----
-              } else if (normality_test == "anderson-darling") {
-                test_result <- nortest::ad.test(vec) |>
-                  broom::tidy() |>
-                  dplyr::mutate(
-                    result = dplyr::if_else(
-                      p.value < 0.05,
-                      "Non-normal distribution",
-                      "Normal distribution"
-                    )
-                  )
-
-                # Lilliefors ----
-              } else if (normality_test == "lilliefors") {
-                test_result <- nortest::lillie.test(vec) |>
-                  broom::tidy() |>
-                  dplyr::mutate(
-                    result = dplyr::if_else(
-                      p.value < 0.05,
-                      "Non-normal distribution",
-                      "Normal distribution"
-                    )
-                  )
-
-                # Cramer-von Mises ----
-              } else if (normality_test == "cramer-von mises") {
-                test_result <- nortest::cvm.test(vec) |>
-                  broom::tidy() |>
-                  dplyr::mutate(
-                    result = dplyr::if_else(
-                      p.value < 0.05,
-                      "Non-normal distribution",
-                      "Normal distribution"
-                    )
-                  )
-                # Pearson ----
-              } else if (normality_test == "pearson") {
-                test_result <- nortest::pearson.test(vec) |>
-                  broom::tidy() |>
-                  dplyr::mutate(
-                    result = dplyr::if_else(
-                      p.value < 0.05,
-                      "Non-normal distribution",
-                      "Normal distribution"
-                    )
-                  )
-                # Shapiro-Francia ----
-              } else if (normality_test == "shapiro-francia") {
-                test_result <- nortest::sf.test(vec) |>
-                  broom::tidy() |>
-                  dplyr::mutate(
-                    result = dplyr::if_else(
-                      p.value < 0.05,
-                      "Non-normal distribution",
-                      "Normal distribution"
-                    )
-                  )
-              }
+              run_normality_test(
+                vec = vec,
+                test = normality_test
+              )
             },
             error = function(e) {
-              # Return a tibble indicating the test was skipped ----
               tibble::tibble(
                 variable = var_name,
                 test = "Test Skipped",
                 statistic = NA_real_,
-                p_value = NA_real_,
+                p.value = NA_real_,
                 result = "Test Skipped"
               )
             }
