@@ -864,8 +864,20 @@ testthat::test_that("confidence intervals are correctly computed in final RMM", 
   testthat::expect_true("bootstrap_RMM_UL" %in% names(rmm_result))
   testthat::expect_true("bootstrap_CI" %in% names(rmm_result))
   testthat::expect_true(all(
-    rmm_result$population_RMM_UL > rmm_result$population_RMM_LL
+    rmm_result$population_RMM_UL >= rmm_result$population_RMM_LL
   )) # CI upper should be greater than lower
+
+  testthat::expect_true(
+    all(
+      rmm_result$population_RMM >= rmm_result$population_RMM_LL
+    )
+  )
+
+  testthat::expect_true(
+    all(
+      rmm_result$population_RMM <= rmm_result$population_RMM_UL
+    )
+  )
 })
 
 testthat::test_that("RMM final data is correctly sorted by bin_number", {

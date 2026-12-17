@@ -14,6 +14,7 @@ rm_bin_summary(
   Divisor2 = 5,
   Threshold_1 = 0.9,
   Threshold_2 = 0.99,
+  confidence_level = 0.95,
   bootstrap_ci = TRUE,
   seed = NULL
 )
@@ -62,9 +63,13 @@ again change. Defaults to \code{0.99}, meaning the special binning range is
 between Ps values of 0.90 and 0.99. \code{Threshold_2} must be greater than
 \code{Threshold_1}.}
 
+\item{confidence_level}{A numeric value on the interval (0, 1)
+specifying the confidence level used to construct population and
+bootstrap confidence intervals. Defaults to \code{0.95}.}
+
 \item{bootstrap_ci}{A logical indicating whether to return the relative
-mortality metric estimate and 95\% confidence intervals using bootstrap
-sampling. Default is \code{TRUE}.}
+mortality metric estimate and confidence intervals using bootstrap
+sampling and the specified \code{confidence_level}. Default is \code{TRUE}.}
 
 \item{seed}{Optional numeric value to set a random seed for reproducibility.
 If \code{NULL} (default), no seed is set.}
@@ -76,7 +81,8 @@ A tibble containing bin-level statistics including:
 \item \code{TA_b}: Total alive in each bin (number of patients who survived).
 \item \code{TD_b}: Total dead in each bin (number of patients who did not survive).
 \item \code{N_b}: Total number of patients in each bin.
-\item \code{EM_b}: Estimated mortality rate for each bin (TD_b / (TA_b + TD_b)).
+\item \code{EM_b}: Estimated mortality rate for each bin (TD_b / N_b).
+\item \code{E_b}: Bin-level margin of error used to derive RMM confidence limits.
 \item \code{AntiS_b}: The anticipated survival rate for each bin.
 \item \code{AntiM_b}: The anticipated mortality rate for each bin.
 \item \code{bin_start}: The lower bound of the survival probability range for each
@@ -86,20 +92,21 @@ bin.
 \item \code{midpoint}: The midpoint of the bin range (calculated as
 (bin_start + bin_end) / 2).
 \item \code{R_b}: The width of each bin (bin_end - bin_start).
-\item \code{population_RMM_LL}: The lower bound of the 95\% confidence interval for
-the population RMM.
+\item \code{population_RMM_LL}: The lower bound of the bin-level confidence interval
+for the population RMM.
 \item \code{population_RMM}: The final calculated Relative Mortality Metric for the
 population existing in \code{data}.
-\item \code{population_RMM_UL}: The upper bound of the 95\% confidence interval for
-the population RMM.
-\item \code{population_CI}: The confidence interval width for the population RMM.
-\item \code{bootstrap_RMM_LL}: The lower bound of the 95\% confidence interval for
+\item \code{population_RMM_UL}: The upper bound of the bin-level confidence interval
+for the population RMM.
+\item \code{population_CI}: The confidence interval half-width for the population
+RMM.
+\item \code{bootstrap_RMM_LL}: The lower bound of the confidence interval for
 the bootstrap RMM. (optional, if \code{bootstrap_ci = TRUE})
-\item \code{bootstrap_RMM}: The average RMM value calculated for the bootstrap
-sample. (optional, if \code{bootstrap_ci = TRUE})
-\item \code{bootstrap_RMM_UL}: The upper bound of the 95\% confidence interval for
+\item \code{bootstrap_RMM}: Mean RMM value calculated across all bootstrap
+replicates. (optional, if \code{bootstrap_ci = TRUE})
+\item \code{bootstrap_RMM_UL}: The upper bound of the confidence interval for
 the bootstrap RMM. (optional, if \code{bootstrap_ci = TRUE})
-\item \code{bootstrap_CI}: The width of the 95\% confidence interval for the
+\item \code{bootstrap_CI}: The half-width of the confidence interval for the
 bootstrap RMM. (optional, if \code{bootstrap_ci = TRUE})
 }
 }
@@ -126,9 +133,10 @@ mortality is higher than the expected benchmark.
 }
 
 This metric helps assess how a center's mortality compares to the national
-standards, guiding quality improvement efforts.\code{rm_bin_summary()} utilizes
-bootstrap sampling to calculate the confidence intervals via the standard
-error method.
+standards, guiding quality improvement efforts. Population confidence limits
+follow Napoli et al. (2017). When \code{bootstrap_ci = TRUE}, \code{rm_bin_summary()}
+uses bootstrap sampling and percentile bootstrap confidence intervals to
+estimate uncertainty in the RMM.
 }
 \details{
 Like other statistical computing functions, \code{rm_bin_summary()} is happiest

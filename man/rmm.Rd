@@ -14,6 +14,7 @@ rmm(
   Divisor2 = 5,
   Threshold_1 = 0.9,
   Threshold_2 = 0.99,
+  confidence_level = 0.95,
   bootstrap_ci = TRUE,
   pivot = FALSE,
   seed = NULL
@@ -63,9 +64,13 @@ again change. Defaults to \code{0.99}, meaning the special binning range is
 between Ps values of 0.90 and 0.99. \code{Threshold_2} must be greater than
 \code{Threshold_1}.}
 
+\item{confidence_level}{A numeric value on the interval (0, 1)
+specifying the confidence level used to construct population and
+bootstrap confidence intervals. Defaults to \code{0.95}.}
+
 \item{bootstrap_ci}{A logical indicating whether to return the relative
-mortality metric estimate and 95\% confidence intervals using bootstrap
-sampling. Default is \code{TRUE}.}
+mortality metric estimate and confidence intervals using bootstrap
+sampling and the specified \code{confidence_level}. Default is \code{TRUE}.}
 
 \item{pivot}{A logical indicating whether to return the results in a long
 format (\code{pivot = TRUE}) or wide format (\code{pivot = FALSE}, default). Use with
@@ -80,23 +85,23 @@ If \code{NULL} (default), no seed is set.}
 A tibble containing the Relative Mortality Metric (RMM) and related
 statistics:
 \itemize{
-\item \code{population_RMM_LL}: Lower 95\% confidence limit for the population RMM,
+\item \code{population_RMM_LL}: Lower confidence limit for the population RMM,
 representing the higher mortality scenario where observed mortality is
 adjusted upward by the bin-level margin of error (\code{EM_b + E_b}).
 \item \code{population_RMM}: The final calculated Relative Mortality Metric for the
 population existing in \code{data}.
-\item \code{population_RMM_UL}: Upper 95\% confidence limit for the population RMM,
+\item \code{population_RMM_UL}: Upper confidence limit for the population RMM,
 representing the lower mortality scenario where observed mortality is
 adjusted downward by the bin-level margin of error (\code{EM_b - E_b}).
-\item \code{population_CI}: Half-width of the 95\% confidence interval for the
+\item \code{population_CI}: Half-width of the confidence interval for the
 population RMM.
-\item \code{bootstrap_RMM_LL}: Lower 95\% percentile bootstrap confidence limit for
+\item \code{bootstrap_RMM_LL}: Lower percentile bootstrap confidence limit for
 the bootstrap RMM. (optional, if \code{bootstrap_ci = TRUE})
-\item \code{bootstrap_RMM}: Mean RMM calculated across all bootstrap replicates.
-(optional, if \code{bootstrap_ci = TRUE})
-\item \code{bootstrap_RMM_UL}: Upper 95\% percentile bootstrap confidence limit for
+\item \code{bootstrap_RMM}: Mean RMM value calculated across all bootstrap
+replicates. (optional, if \code{bootstrap_ci = TRUE})
+\item \code{bootstrap_RMM_UL}: Upper percentile bootstrap confidence limit for
 the bootstrap RMM. (optional, if \code{bootstrap_ci = TRUE})
-\item \code{bootstrap_CI}: Half-width of the 95\% percentile bootstrap confidence
+\item \code{bootstrap_CI}: Half-width of the percentile bootstrap confidence
 interval for the bootstrap RMM. (optional, if \code{bootstrap_ci = TRUE})
 \item If \code{pivot = TRUE}, the results will be in long format with two columns:
 \code{stat} and \code{value}, where each row corresponds to one of the calculated
@@ -163,7 +168,7 @@ used. To tailor results to a specific group (e.g., a single hospital), filter
 the dataset to that subgroup before calling \code{rmm()}. The function will then
 compute bins and related statistics using only that subset’s \code{Ps_col}
 distribution. When \code{group_vars} is used, and if a group lacks
-observations within one or more bins, \code{rm_bin_summary()} will compute
+observations within one or more bins, \code{rmm()} will compute
 statistics only for the bins that contain data. Bins with no observations are
 excluded from the summary for that group.
 }
