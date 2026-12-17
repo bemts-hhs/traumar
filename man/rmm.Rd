@@ -80,21 +80,24 @@ If \code{NULL} (default), no seed is set.}
 A tibble containing the Relative Mortality Metric (RMM) and related
 statistics:
 \itemize{
-\item \code{population_RMM_LL}: The lower bound of the 95\% confidence interval for
-the population RMM.
+\item \code{population_RMM_LL}: Lower 95\% confidence limit for the population RMM,
+representing the higher mortality scenario where observed mortality is
+adjusted upward by the bin-level margin of error (\code{EM_b + E_b}).
 \item \code{population_RMM}: The final calculated Relative Mortality Metric for the
 population existing in \code{data}.
-\item \code{population_RMM_UL}: The upper bound of the 95\% confidence interval for
-the population RMM.
-\item \code{population_CI}: The confidence interval width for the population RMM.
-\item \code{bootstrap_RMM_LL}: The lower bound of the 95\% confidence interval for
+\item \code{population_RMM_UL}: Upper 95\% confidence limit for the population RMM,
+representing the lower mortality scenario where observed mortality is
+adjusted downward by the bin-level margin of error (\code{EM_b - E_b}).
+\item \code{population_CI}: Half-width of the 95\% confidence interval for the
+population RMM.
+\item \code{bootstrap_RMM_LL}: Lower 95\% percentile bootstrap confidence limit for
 the bootstrap RMM. (optional, if \code{bootstrap_ci = TRUE})
-\item \code{bootstrap_RMM}: The average RMM value calculated for the bootstrap
-sample. (optional, if \code{bootstrap_ci = TRUE})
-\item \code{bootstrap_RMM_UL}: The upper bound of the 95\% confidence interval for
+\item \code{bootstrap_RMM}: Mean RMM calculated across all bootstrap replicates.
+(optional, if \code{bootstrap_ci = TRUE})
+\item \code{bootstrap_RMM_UL}: Upper 95\% percentile bootstrap confidence limit for
 the bootstrap RMM. (optional, if \code{bootstrap_ci = TRUE})
-\item \code{bootstrap_CI}: The width of the 95\% confidence interval for the
-bootstrap RMM. (optional, if \code{bootstrap_ci = TRUE})
+\item \code{bootstrap_CI}: Half-width of the 95\% percentile bootstrap confidence
+interval for the bootstrap RMM. (optional, if \code{bootstrap_ci = TRUE})
 \item If \code{pivot = TRUE}, the results will be in long format with two columns:
 \code{stat} and \code{value}, where each row corresponds to one of the calculated
 statistics.
@@ -124,8 +127,10 @@ mortality is higher than the expected benchmark.
 }
 
 This metric helps assess how a center's mortality compares to the national
-standards, guiding quality improvement efforts. \code{rmm()} utilizes bootstrap
-sampling to calculate the confidence intervals via the standard error method.
+standards, guiding quality improvement efforts. Population confidence limits
+follow Napoli et al. (2017). When \code{bootstrap_ci = TRUE}, \code{rmm()} uses
+bootstrap sampling and percentile bootstrap confidence intervals to estimate
+uncertainty in the RMM.
 }
 \details{
 Like other statistical computing functions, \code{rmm()} is happiest without

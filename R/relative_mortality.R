@@ -21,8 +21,10 @@
 #' mortality is higher than the expected benchmark.
 #'
 #' This metric helps assess how a center's mortality compares to the national
-#' standards, guiding quality improvement efforts. `rmm()` utilizes bootstrap
-#' sampling to calculate the confidence intervals via the standard error method.
+#' standards, guiding quality improvement efforts. Population confidence limits
+#' follow Napoli et al. (2017). When `bootstrap_ci = TRUE`, `rmm()` uses
+#' bootstrap sampling and percentile bootstrap confidence intervals to estimate
+#' uncertainty in the RMM.
 #'
 #' @param data A data frame or tibble containing the data.
 #' @param Ps_col The name of the column containing the survival probabilities
@@ -91,21 +93,24 @@
 #'
 #' @returns A tibble containing the Relative Mortality Metric (RMM) and related
 #'   statistics:
-#'   - `population_RMM_LL`: The lower bound of the 95% confidence interval for
-#'     the population RMM.
+#'   - `population_RMM_LL`: Lower 95% confidence limit for the population RMM,
+#'     representing the higher mortality scenario where observed mortality is
+#'     adjusted upward by the bin-level margin of error (`EM_b + E_b`).
 #'   - `population_RMM`: The final calculated Relative Mortality Metric for the
 #'     population existing in `data`.
-#'   - `population_RMM_UL`: The upper bound of the 95% confidence interval for
-#'     the population RMM.
-#'   - `population_CI`: The confidence interval width for the population RMM.
-#'   - `bootstrap_RMM_LL`: The lower bound of the 95% confidence interval for
+#'   - `population_RMM_UL`: Upper 95% confidence limit for the population RMM,
+#'     representing the lower mortality scenario where observed mortality is
+#'     adjusted downward by the bin-level margin of error (`EM_b - E_b`).
+#'   - `population_CI`: Half-width of the 95% confidence interval for the
+#'     population RMM.
+#'   - `bootstrap_RMM_LL`: Lower 95% percentile bootstrap confidence limit for
 #'     the bootstrap RMM. (optional, if `bootstrap_ci = TRUE`)
-#'   - `bootstrap_RMM`: The average RMM value calculated for the bootstrap
-#'     sample. (optional, if `bootstrap_ci = TRUE`)
-#'   - `bootstrap_RMM_UL`: The upper bound of the 95% confidence interval for
+#'   - `bootstrap_RMM`: Mean RMM calculated across all bootstrap replicates.
+#'     (optional, if `bootstrap_ci = TRUE`)
+#'   - `bootstrap_RMM_UL`: Upper 95% percentile bootstrap confidence limit for
 #'     the bootstrap RMM. (optional, if `bootstrap_ci = TRUE`)
-#'   - `bootstrap_CI`: The width of the 95% confidence interval for the
-#'     bootstrap RMM. (optional, if `bootstrap_ci = TRUE`)
+#'   - `bootstrap_CI`: Half-width of the 95% percentile bootstrap confidence
+#'     interval for the bootstrap RMM. (optional, if `bootstrap_ci = TRUE`)
 #'   - If `pivot = TRUE`, the results will be in long format with two columns:
 #'     `stat` and `value`, where each row corresponds to one of the calculated
 #'     statistics.
@@ -521,6 +526,7 @@ rmm <- function(
   # - TD_b: Total dead (patients in the bin that did not survive)
   # - N_b: Total number of observations (patients in the bin)
   # - EM_b: Estimated mortality for the bin (TD_b / (TA_b + TD_b))
+  # - E_b: Bin-level margin of error used for RMM confidence limits
   bin_summary <- bin_data$bin_stats |>
     dplyr::group_by(!!!group_vars_syms, bin_number) |> # Perform this calculation for each bin
     dplyr::summarize(
@@ -530,6 +536,7 @@ rmm <- function(
       EM_b = TD_b / N_b, # Estimated mortality (TD_b / total patients)
       AntiS_b = AntiS_b, # keep the predicted survival data
       AntiM_b = AntiM_b, # keep the predicted mortality data
+      E_b = 1.96 * sqrt((AntiM_b * AntiS_b) / N_b), # 95% bin-level margin of error (Napoli et al. 2017)
       .groups = "drop"
     ) |>
     dplyr::arrange(!!!group_vars_syms, bin_number) # Arrange the bins by bin_number
@@ -562,8 +569,14 @@ rmm <- function(
 
   # Calculate the Relative Mortality Metric (RMM): ----
   # RMM is calculated by:
-  # - Computing the weighted difference between anticipated and observed mortality.
+  # - Computing the weighted difference between anticipated and observed
+  #   mortality.
   # - Normalizing by the weighted anticipated mortality.
+  # Confidence limits follow Napoli et al. (2017):
+  # - EM_b + E_b represents a higher mortality scenario and therefore produces
+  #   the lower RMM confidence limit.
+  # - EM_b - E_b represents a lower mortality scenario and therefore produces
+  #   the upper RMM confidence limit.
   rmm_result <- bin_stats |>
     dplyr::group_by(!!!group_vars_syms) |>
     dplyr::summarize(
@@ -575,23 +588,46 @@ rmm <- function(
         pmax(-1, population_RMM, na.rm = TRUE),
         na.rm = TRUE
       ), # Ensure RMM is within [-1, 1]
-      population_CI = 1.96 *
-        sqrt(
-          (sum(AntiM_b, na.rm = TRUE) * sum(AntiS_b, na.rm = TRUE)) /
-            sum(N_b, na.rm = TRUE)
-        ),
-      # Lower bound of 95% CI
-      population_RMM_LL = pmax(
-        -1,
-        population_RMM - population_CI,
-        na.rm = TRUE
-      ), # Clip LL
-      # Upper bound of 95% CI
-      population_RMM_UL = pmin(1, population_RMM + population_CI, na.rm = TRUE), # Clip UL,
+
+      # Lower confidence limit:
+      # Higher mortality scenario (EM_b + E_b)
+      population_RMM_LL = 1 -
+        (sum(
+          R_b * (EM_b + E_b),
+          na.rm = TRUE
+        ) /
+          denominator),
+
+      # Upper confidence limit:
+      # Lower mortality scenario (EM_b - E_b)
+      population_RMM_UL = 1 -
+        (sum(
+          R_b * (EM_b - E_b),
+          na.rm = TRUE
+        ) /
+          denominator),
+
       .groups = "drop"
     ) |>
-    dplyr::relocate(population_RMM_LL, .before = population_RMM) |>
-    dplyr::relocate(population_CI, .after = population_RMM_UL)
+
+    # Constrain limits to the theoretical range of the RMM
+    dplyr::mutate(
+      population_RMM_LL = pmax(-1, population_RMM_LL, na.rm = TRUE),
+      population_RMM_UL = pmin(1, population_RMM_UL, na.rm = TRUE),
+
+      # Half-width of the confidence interval
+      population_CI = (population_RMM_UL - population_RMM_LL) / 2
+    ) |>
+
+    dplyr::relocate(
+      population_RMM_LL,
+      .before = population_RMM
+    ) |>
+
+    dplyr::relocate(
+      population_CI,
+      .after = population_RMM_UL
+    )
 
   # Optionally use the bootstrap to get bootstrap CIs ----
   if (bootstrap_ci) {
@@ -708,18 +744,33 @@ rmm <- function(
       ) |>
       dplyr::ungroup()
 
-    # Calculate mean, standard deviation, and 95% confidence intervals ----
+    # Calculate bootstrap point estimate and percentile confidence intervals ----
     rmm_result_ci <- rmm_result_boot |>
       dplyr::group_by(!!!group_vars_syms) |>
       dplyr::summarize(
         bootstrap_RMM = mean(RMM, na.rm = TRUE), # Mean RMM
-        sd_bootstrap_RMM = sd(RMM, na.rm = TRUE), # Standard deviation of RMM
-        se_bootstrap_RMM = sd_bootstrap_RMM / sqrt(n_samples),
-        bootstrap_CI = 1.96 * se_bootstrap_RMM, # Standard error
+        # Lower 95% percentile bootstrap confidence limit
+        bootstrap_RMM_LL = stats::quantile(
+          RMM,
+          probs = 0.025,
+          na.rm = TRUE,
+          names = FALSE
+        ),
+        # Upper 95% percentile bootstrap confidence limit
+        bootstrap_RMM_UL = stats::quantile(
+          RMM,
+          probs = 0.975,
+          na.rm = TRUE,
+          names = FALSE
+        ),
+
         # Lower bound of 95% CI
-        bootstrap_RMM_LL = pmax(-1, bootstrap_RMM - bootstrap_CI, na.rm = TRUE), # Clip LL
+        bootstrap_RMM_LL = pmax(-1, na.rm = TRUE), # Clip LL
         # Upper bound of 95% CI
-        bootstrap_RMM_UL = pmin(1, bootstrap_RMM + bootstrap_CI, na.rm = TRUE), # Clip UL
+        bootstrap_RMM_UL = pmin(1, na.rm = TRUE), # Clip UL
+
+        # Half-width of the confidence interval
+        bootstrap_CI = (bootstrap_RMM_UL - bootstrap_RMM_LL) / 2,
         .groups = "drop"
       ) |>
       dplyr::ungroup()
@@ -737,9 +788,7 @@ rmm <- function(
         dplyr::relocate(bootstrap_CI, .after = bootstrap_RMM_UL) |>
         dplyr::select(
           -numerator,
-          -denominator,
-          -sd_bootstrap_RMM,
-          -se_bootstrap_RMM
+          -denominator
         )
     } else {
       rmm_result_final <- rmm_result |>
@@ -752,9 +801,7 @@ rmm <- function(
         dplyr::relocate(bootstrap_CI, .after = bootstrap_RMM_UL) |>
         dplyr::select(
           -numerator,
-          -denominator,
-          -sd_bootstrap_RMM,
-          -se_bootstrap_RMM
+          -denominator
         )
     }
   } else {
