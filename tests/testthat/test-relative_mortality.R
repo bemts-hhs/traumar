@@ -1,5 +1,5 @@
 ###_____________________________________________________________________________
-# test the rmm function
+# test the rmm function ----
 ###_____________________________________________________________________________
 
 testthat::test_that("rmm() input validation for Ps_col and outcome_col", {
@@ -529,6 +529,112 @@ testthat::test_that("rmm function handles missing values with seed and group_var
     "outcome_col.*missing values detected"
   )
 })
+
+testthat::test_that("rmm() rejects non-positive Divisor1 values", {
+  df <- tibble::tibble(
+    Ps = runif(100),
+    outcome = rbinom(100, 1, 0.5)
+  )
+
+  testthat::expect_error(
+    rmm(
+      data = df,
+      Ps_col = Ps,
+      outcome_col = outcome,
+      Divisor1 = 0
+    )
+  )
+
+  testthat::expect_error(
+    rmm(
+      data = df,
+      Ps_col = Ps,
+      outcome_col = outcome,
+      Divisor1 = -1
+    )
+  )
+})
+
+testthat::test_that("rmm() rejects non-positive Divisor1 values", {
+  df <- tibble::tibble(
+    Ps = runif(100),
+    outcome = rbinom(100, 1, 0.5)
+  )
+
+  testthat::expect_error(
+    rmm(
+      data = df,
+      Ps_col = Ps,
+      outcome_col = outcome,
+      Divisor1 = 0
+    )
+  )
+
+  testthat::expect_error(
+    rmm(
+      data = df,
+      Ps_col = Ps,
+      outcome_col = outcome,
+      Divisor1 = -1
+    )
+  )
+})
+
+testthat::test_that("rmm() rejects non-positive Divisor2 values", {
+  df <- tibble::tibble(
+    Ps = runif(100),
+    outcome = rbinom(100, 1, 0.5)
+  )
+
+  testthat::expect_error(
+    rmm(
+      data = df,
+      Ps_col = Ps,
+      outcome_col = outcome,
+      Divisor2 = 0
+    )
+  )
+
+  testthat::expect_error(
+    rmm(
+      data = df,
+      Ps_col = Ps,
+      outcome_col = outcome,
+      Divisor2 = -1
+    )
+  )
+})
+
+testthat::test_that("rmm() does not alter external RNG state", {
+  set.seed(123)
+
+  # synthetic data
+  df <- dplyr::tibble(
+    Ps = plogis(rnorm(1000, mean = 2, sd = 1.5)),
+    outcome = rbinom(1000, 1, 0.5)
+  )
+
+  state_before <- .Random.seed
+
+  rmm(
+    data = df,
+    Ps_col = Ps,
+    outcome_col = outcome,
+    seed = 999,
+    n_samples = 5
+  )
+
+  state_after <- .Random.seed
+
+  expect_identical(
+    state_before,
+    state_after
+  )
+})
+
+###___________________________________________________________________________
+# Test the rm_bin_summary function ----
+###___________________________________________________________________________
 
 testthat::test_that("rm_bin_summary has correct validation of outcome_col when it is logical", {
   set.seed(01232025)

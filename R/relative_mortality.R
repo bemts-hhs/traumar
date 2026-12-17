@@ -37,26 +37,27 @@
 #'   dataset.
 #' @param n_samples A numeric value indicating the number of bootstrap samples
 #'   to take from the data source.
-#' @param Divisor1 A positive numeric value controlling the coarseness of bins
-#'   for Ps values below `Threshold_1`. It scales the number of steps from the
-#'   start of the dataset up to the `Threshold_1` cut point. Larger values
-#'   produce fewer, broader bins; smaller values produce more, narrower bins.
-#'   Defaults to `5`.
-#' @param Divisor2 A positive numeric value controlling the coarseness of bins
-#'   for Ps values between `Threshold_1` and `Threshold_2`. Larger values yield
-#'   wider bins, and smaller values yield narrower bins in this range. Defaults
-#'   to `5`.
+#' @param Divisor1 A positive numeric value greater than or equal to 1
+#'   controlling the coarseness of bins for Ps values below `Threshold_1`. It
+#'   scales the number of steps from the start of the dataset up to the
+#'   `Threshold_1` cut point. Larger values produce fewer, broader bins; smaller
+#'   values produce more, narrower bins. Defaults to `5`.
+#' @param Divisor2 A positive numeric value greater than or equal to 1
+#'   controlling the coarseness of bins for Ps values between `Threshold_1` and
+#'   `Threshold_2`. Larger values yield wider bins, and smaller values yield
+#'   narrower bins in this range. Defaults to `5`.
 #' @param Threshold_1 A numeric value that defines the lower bound of the
 #'   high-survival probability range in `Ps_col`. The function identifies the
 #'   first index where `Ps_col` exceeds this value and begins applying smaller
 #'   bin widths from that point onward. Defaults to `0.9`, meaning binning
-#'   changes once Ps > 0.90.
+#'   changes once Ps > 0.90. `Threshold_1` must be less than `Threshold_2`.
 #' @param Threshold_2 A numeric value that defines the upper bound of the
 #'   high-survival probability range in `Ps_col`. The function identifies the
 #'   first index where `Ps_col` exceeds this value. Between `Threshold_1` and
 #'   `Threshold_2`, finer binning is applied; above `Threshold_2`, binning may
 #'   again change. Defaults to `0.99`, meaning the special binning range is
-#'   between Ps values of 0.90 and 0.99.
+#'   between Ps values of 0.90 and 0.99. `Threshold_2` must be greater than
+#'   `Threshold_1`.
 #' @param bootstrap_ci A logical indicating whether to return the relative
 #'   mortality metric estimate and 95% confidence intervals using bootstrap
 #'   sampling. Default is `TRUE`.
@@ -419,9 +420,56 @@ rmm <- function(
     null_ok = TRUE
   )
 
+  # validate the `Threshold_*` arguments ----
+
+  ## validate `Threshold_1` as a number on the scale [0,1] ----
+  validate_numeric(
+    Threshold_1,
+    min = 0,
+    max = 1,
+    type = "error",
+    var_name = "Threshold_1"
+  )
+
+  ## validate `Threshold_2` as a number on the scale [0,1] ----
+  validate_numeric(
+    Threshold_2,
+    min = 0,
+    max = 1,
+    type = "error",
+    var_name = "Threshold_2"
+  )
+
+  ## verify that `Threshold_1` >= `Threshold_2` ----
+  if (Threshold_1 >= Threshold_2) {
+    cli::cli_abort(
+      "{.var Threshold_1} must be less than {.var Threshold_2}."
+    )
+  }
+
+  # validate the `Divisor*` arguments ----
+  ## validate that `Divisor1` is a positive number ----
+  validate_numeric(
+    input = Divisor1,
+    min = 1,
+    max = Inf,
+    type = "error",
+    var_name = "Divisor1"
+  )
+
+  ## validate that `Divisor2` is a positive number ----
+  validate_numeric(
+    input = Divisor2,
+    min = 1,
+    max = Inf,
+    type = "error",
+    var_name = "Divisor2"
+  )
+
   # Set the random seed if a value is given ----
+  # Implement withr::local_seed to presere the user's
   if (!is.null(seed)) {
-    set.seed(seed)
+    withr::local_seed(seed = seed)
   }
 
   # Check if all elements in group_vars are strings ----
@@ -461,41 +509,6 @@ rmm <- function(
     threshold_2 = Threshold_2
   )
 
-  if (bootstrap_ci) {
-    # Bootstrap process ----
-    bootstrap_data <- data |>
-      dplyr::select({{ Ps_col }}, {{ outcome_col }}, !!!group_vars_syms) |> # Select only relevant columns
-      dplyr::group_by(!!!group_vars_syms) |>
-      infer::generate(reps = n_samples, type = "bootstrap") |> # Generate bootstrap samples
-      dplyr::ungroup()
-
-    # bootstrapping to get bins for the population to then create ----
-    # the confidence intervals
-    # Nest data by replicate and optional group_vars and apply nonlinear_bins
-    bin_data_boot <- bootstrap_data |>
-      tidyr::nest(data = -replicate) |> # Nest data
-      dplyr::mutate(
-        bins = purrr::map(
-          data,
-          ~ nonlinear_bins(
-            .x,
-            Ps_col = {{ Ps_col }},
-            outcome_col = {{ outcome_col }},
-            group_vars = group_vars,
-            divisor1 = Divisor1,
-            divisor2 = Divisor2,
-            threshold_1 = Threshold_1,
-            threshold_2 = Threshold_2
-          )
-        )
-      ) |>
-      dplyr::mutate(
-        bins_temp = purrr::map(bins, ~ .x$bin_stats)
-      ) |>
-      tidyr::unnest(bins_temp) |>
-      dplyr::select(-bins)
-  }
-
   # Initialize the bin_df to hold bin statistics ----
   bin_df <- bin_data$bin_stats |>
     dplyr::select(!!!group_vars_syms, bin_number, bin_start, bin_end) |>
@@ -503,21 +516,6 @@ rmm <- function(
     dplyr::mutate(midpoint = (bin_end + bin_start) / 2) |>
     dplyr::arrange(!!!group_vars_syms, bin_number) # Sort the bins by bin_number
 
-  if (bootstrap_ci) {
-    # Initialize the bind_df_boot to hold bin statistics for each replicate ----
-    # Initialize the bin_df with bootstrap samples
-    bin_df_boot <- bin_data_boot |>
-      dplyr::select(
-        !!!group_vars_syms,
-        replicate,
-        bin_number,
-        bin_start,
-        bin_end
-      ) |>
-      # Calculate the midpoint of each bin for each bootstrap replicate ----
-      dplyr::mutate(midpoint = (bin_end + bin_start) / 2) |>
-      dplyr::arrange(!!!group_vars_syms, replicate, bin_number) # Sort by replicate and bin_number
-  }
   # Summarize bin-level statistics: ----
   # - TA_b: Total alive (patients in the bin that survived)
   # - TD_b: Total dead (patients in the bin that did not survive)
@@ -535,27 +533,6 @@ rmm <- function(
       .groups = "drop"
     ) |>
     dplyr::arrange(!!!group_vars_syms, bin_number) # Arrange the bins by bin_number
-
-  if (bootstrap_ci) {
-    # Summarize bin-level statistics for the boostrapped data: ----
-    # - TA_b: Total alive (patients in the bin that survived)
-    # - TD_b: Total dead (patients in the bin that did not survive)
-    # - N_b: Total number of observations (patients in the bin)
-    # - EM_b: Estimated mortality for the bin (TD_b / (TA_b + TD_b))
-    bin_summary_boot <- bin_data_boot |>
-      # Perform this calculation for each replicate and bin
-      dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
-      dplyr::summarize(
-        TA_b = sum(alive, na.rm = TRUE), # Total number of survivors in the bin
-        TD_b = sum(dead, na.rm = TRUE), # Total number of deaths in the bin
-        N_b = sum(count, na.rm = TRUE), # Total number of patients in the bin
-        EM_b = TD_b / N_b, # Estimated mortality (TD_b / total patients)
-        AntiS_b = AntiS_b, # keep the predicted survival data
-        AntiM_b = AntiM_b, # keep the predicted mortality data
-        .groups = "drop"
-      ) |>
-      dplyr::arrange(!!!group_vars_syms, replicate, bin_number) # Arrange the bins by bin_number
-  }
 
   if (is.null(group_vars)) {
     # Join the bin statistics (bin_summary) with the bin_df for further ----
@@ -581,37 +558,6 @@ rmm <- function(
         R_b = bin_end - bin_start # Calculate the bin width (R_b = end - start)
       ) |>
       dplyr::ungroup()
-  }
-
-  if (bootstrap_ci) {
-    if (is.null(group_vars)) {
-      # For the bootstrapped data ----
-      # Join the bin statistics (bin_summary) with the bin_df_boot for further calculations
-      # The merged data will contain the bin information and corresponding statistics
-      # Not using AntiM_b = -1 * midpoint + 1
-      # i.e., Anticipated mortality (1 - midpoint, reversed scale)
-      bin_stats_boot <- bin_summary_boot |>
-        dplyr::left_join(
-          bin_df_boot,
-          by = dplyr::join_by(replicate, bin_number)
-        ) |>
-        dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
-        dplyr::mutate(
-          R_b = bin_end - bin_start, # Calculate the bin width (R_b = end - start)
-        ) |>
-        dplyr::ungroup()
-    } else {
-      bin_stats_boot <- bin_summary_boot |>
-        dplyr::left_join(
-          bin_df_boot,
-          by = dplyr::join_by(!!!rlang::syms(group_vars), replicate, bin_number)
-        ) |>
-        dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
-        dplyr::mutate(
-          R_b = bin_end - bin_start # Calculate the bin width (R_b = end - start)
-        ) |>
-        dplyr::ungroup()
-    }
   }
 
   # Calculate the Relative Mortality Metric (RMM): ----
@@ -647,7 +593,103 @@ rmm <- function(
     dplyr::relocate(population_RMM_LL, .before = population_RMM) |>
     dplyr::relocate(population_CI, .after = population_RMM_UL)
 
+  # Optionally use the bootstrap to get bootstrap CIs ----
   if (bootstrap_ci) {
+    # Bootstrap process ----
+    bootstrap_data <- data |>
+      dplyr::select({{ Ps_col }}, {{ outcome_col }}, !!!group_vars_syms) |> # Select only relevant columns
+      dplyr::group_by(!!!group_vars_syms) |>
+      infer::generate(reps = n_samples, type = "bootstrap") |> # Generate bootstrap samples
+      dplyr::ungroup()
+
+    # bootstrapping to get bins for the population to then create ----
+    # the confidence intervals
+    # Nest data by replicate and optional group_vars and apply nonlinear_bins
+    bin_data_boot <- bootstrap_data |>
+      tidyr::nest(data = -replicate) |> # Nest data
+      dplyr::mutate(
+        bins = purrr::map(
+          data,
+          ~ nonlinear_bins(
+            .x,
+            Ps_col = {{ Ps_col }},
+            outcome_col = {{ outcome_col }},
+            group_vars = group_vars,
+            divisor1 = Divisor1,
+            divisor2 = Divisor2,
+            threshold_1 = Threshold_1,
+            threshold_2 = Threshold_2
+          )
+        )
+      ) |>
+      dplyr::mutate(
+        bins_temp = purrr::map(bins, ~ .x$bin_stats)
+      ) |>
+      tidyr::unnest(bins_temp) |>
+      dplyr::select(-bins)
+
+    # Initialize the bin_df_boot to hold bin statistics for each replicate ----
+    # Initialize the bin_df with bootstrap samples
+    bin_df_boot <- bin_data_boot |>
+      dplyr::select(
+        !!!group_vars_syms,
+        replicate,
+        bin_number,
+        bin_start,
+        bin_end
+      ) |>
+      # Calculate the midpoint of each bin for each bootstrap replicate ----
+      dplyr::mutate(midpoint = (bin_end + bin_start) / 2) |>
+      dplyr::arrange(!!!group_vars_syms, replicate, bin_number) # Sort by replicate and bin_number
+
+    # Summarize bin-level statistics for the boostrapped data: ----
+    # - TA_b: Total alive (patients in the bin that survived)
+    # - TD_b: Total dead (patients in the bin that did not survive)
+    # - N_b: Total number of observations (patients in the bin)
+    # - EM_b: Estimated mortality for the bin (TD_b / (TA_b + TD_b))
+    bin_summary_boot <- bin_data_boot |>
+      # Perform this calculation for each replicate and bin
+      dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
+      dplyr::summarize(
+        TA_b = sum(alive, na.rm = TRUE), # Total number of survivors in the bin
+        TD_b = sum(dead, na.rm = TRUE), # Total number of deaths in the bin
+        N_b = sum(count, na.rm = TRUE), # Total number of patients in the bin
+        EM_b = TD_b / N_b, # Estimated mortality (TD_b / total patients)
+        AntiS_b = AntiS_b, # keep the predicted survival data
+        AntiM_b = AntiM_b, # keep the predicted mortality data
+        .groups = "drop"
+      ) |>
+      dplyr::arrange(!!!group_vars_syms, replicate, bin_number) # Arrange the bins by bin_number
+
+    if (is.null(group_vars)) {
+      # For the bootstrapped data ----
+      # Join the bin statistics (bin_summary) with the bin_df_boot for further calculations
+      # The merged data will contain the bin information and corresponding statistics
+      # Not using AntiM_b = -1 * midpoint + 1
+      # i.e., Anticipated mortality (1 - midpoint, reversed scale)
+      bin_stats_boot <- bin_summary_boot |>
+        dplyr::left_join(
+          bin_df_boot,
+          by = dplyr::join_by(replicate, bin_number)
+        ) |>
+        dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
+        dplyr::mutate(
+          R_b = bin_end - bin_start, # Calculate the bin width (R_b = end - start)
+        ) |>
+        dplyr::ungroup()
+    } else {
+      bin_stats_boot <- bin_summary_boot |>
+        dplyr::left_join(
+          bin_df_boot,
+          by = dplyr::join_by(!!!rlang::syms(group_vars), replicate, bin_number)
+        ) |>
+        dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
+        dplyr::mutate(
+          R_b = bin_end - bin_start # Calculate the bin width (R_b = end - start)
+        ) |>
+        dplyr::ungroup()
+    }
+
     # For the bootstrapped data ----
     # Calculate the Relative Mortality Metric (RMM) and its upper and lower
     # confidence intervals:
@@ -683,6 +725,7 @@ rmm <- function(
       dplyr::ungroup()
   }
 
+  # Ensure optional bootstrap data and empirical data are joined ----
   if (bootstrap_ci) {
     if (is.null(group_vars)) {
       # add the confidence intervals from the bootstrap distribution
@@ -1116,9 +1159,56 @@ rm_bin_summary <- function(
     null_ok = TRUE
   )
 
+  # validate the `Threshold_*` arguments ----
+
+  ## validate `Threshold_1` as a number on the scale [0,1] ----
+  validate_numeric(
+    Threshold_1,
+    min = 0,
+    max = 1,
+    type = "error",
+    var_name = "Threshold_1"
+  )
+
+  ## validate `Threshold_2` as a number on the scale [0,1] ----
+  validate_numeric(
+    Threshold_2,
+    min = 0,
+    max = 1,
+    type = "error",
+    var_name = "Threshold_2"
+  )
+
+  ## verify that `Threshold_1` >= `Threshold_2` ----
+  if (Threshold_1 >= Threshold_2) {
+    cli::cli_abort(
+      "{.var Threshold_1} must be less than {.var Threshold_2}."
+    )
+  }
+
+  # validate the `Divisor*` arguments ----
+  ## validate that `Divisor1` is a positive number ----
+  validate_numeric(
+    input = Divisor1,
+    min = 1,
+    max = Inf,
+    type = "error",
+    var_name = "Divisor1"
+  )
+
+  ## validate that `Divisor2` is a positive number ----
+  validate_numeric(
+    input = Divisor2,
+    min = 1,
+    max = Inf,
+    type = "error",
+    var_name = "Divisor2"
+  )
+
   # Set the random seed if a value is given ----
+  # Implement withr::local_seed to presere the user's
   if (!is.null(seed)) {
-    set.seed(seed)
+    withr::local_seed(seed = seed)
   }
 
   # Check if all elements in group_vars are strings ----
@@ -1158,63 +1248,12 @@ rm_bin_summary <- function(
     threshold_2 = Threshold_2
   )
 
-  if (bootstrap_ci) {
-    # Bootstrap process ----
-    bootstrap_data <- data |>
-      dplyr::select({{ Ps_col }}, {{ outcome_col }}, !!!group_vars_syms) |> # Select only relevant columns
-      dplyr::group_by(!!!group_vars_syms) |>
-      infer::generate(reps = n_samples, type = "bootstrap") |> # Generate bootstrap samples
-      dplyr::ungroup()
-
-    # bootstrapping to get bins for the population to then create ----
-    # the confidence intervals
-    # Nest data by replicate and apply nonlinear_bins
-    bin_data_boot <- bootstrap_data |>
-      tidyr::nest(data = -replicate) |> # Nest data by replicate
-      dplyr::mutate(
-        bins = purrr::map(
-          data,
-          ~ nonlinear_bins(
-            .x,
-            Ps_col = {{ Ps_col }},
-            outcome_col = {{ outcome_col }},
-            group_vars = group_vars,
-            divisor1 = Divisor1,
-            divisor2 = Divisor2,
-            threshold_1 = Threshold_1,
-            threshold_2 = Threshold_2
-          )
-        )
-      ) |>
-      dplyr::mutate(
-        bins_temp = purrr::map(bins, ~ .x$bin_stats)
-      ) |>
-      tidyr::unnest(bins_temp) |>
-      dplyr::select(-bins)
-  }
-
   # Initialize the bin_df to hold bin statistics ----
   bin_df <- bin_data$bin_stats |>
     dplyr::select(!!!group_vars_syms, bin_number, bin_start, bin_end) |>
     # Calculate the midpoint of each bin using the start and end points
     dplyr::mutate(midpoint = (bin_end + bin_start) / 2) |>
     dplyr::arrange(!!!group_vars_syms, bin_number) # Sort the bins by bin_number
-
-  if (bootstrap_ci) {
-    # Initialize the bind_df_boot to hold bin statistics for each replicate ----
-    # Initialize the bin_df with bootstrap samples
-    bin_df_boot <- bin_data_boot |>
-      dplyr::select(
-        !!!group_vars_syms,
-        replicate,
-        bin_number,
-        bin_start,
-        bin_end
-      ) |>
-      # Calculate the midpoint of each bin for each bootstrap replicate ----
-      dplyr::mutate(midpoint = (bin_end + bin_start) / 2) |>
-      dplyr::arrange(!!!group_vars_syms, replicate, bin_number) # Sort by replicate and bin_number
-  }
 
   # Summarize bin-level statistics: ----
   # - TA_b: Total alive (patients in the bin that survived)
@@ -1233,27 +1272,6 @@ rm_bin_summary <- function(
       .groups = "drop"
     ) |>
     dplyr::arrange(!!!group_vars_syms, bin_number) # Arrange the bins by bin_number
-
-  if (bootstrap_ci) {
-    # Summarize bin-level statistics for the boostrapped data: ----
-    # - TA_b: Total alive (patients in the bin that survived)
-    # - TD_b: Total dead (patients in the bin that did not survive)
-    # - N_b: Total number of observations (patients in the bin)
-    # - EM_b: Estimated mortality for the bin (TD_b / (TA_b + TD_b))
-    bin_summary_boot <- bin_data_boot |>
-      # Perform this calculation for each replicate and bin ----
-      dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
-      dplyr::summarize(
-        TA_b = sum(alive, na.rm = TRUE), # Total number of survivors in the bin
-        TD_b = sum(dead, na.rm = TRUE), # Total number of deaths in the bin
-        N_b = sum(count, na.rm = TRUE), # Total number of patients in the bin
-        EM_b = TD_b / N_b, # Estimated mortality (TD_b / total patients)
-        AntiS_b = AntiS_b, # keep the predicted survival data
-        AntiM_b = AntiM_b, # keep the predicted mortality data
-        .groups = "drop"
-      ) |>
-      dplyr::arrange(!!!group_vars_syms, replicate, bin_number) # Arrange the bins by bin_number
-  }
 
   if (is.null(group_vars)) {
     # Join the bin statistics (bin_summary) with the bin_df for further ----
@@ -1279,37 +1297,6 @@ rm_bin_summary <- function(
         R_b = bin_end - bin_start # Calculate the bin width (R_b = end - start)
       ) |>
       dplyr::ungroup()
-  }
-
-  if (bootstrap_ci) {
-    if (is.null(group_vars)) {
-      # For the bootstrapped data ----
-      # Join the bin statistics (bin_summary) with the bin_df_boot for further calculations
-      # The merged data will contain the bin information and corresponding statistics
-      # Not using AntiM_b = -1 * midpoint + 1
-      # i.e., Anticipated mortality (1 - midpoint, reversed scale)
-      bin_stats_boot <- bin_summary_boot |>
-        dplyr::left_join(
-          bin_df_boot,
-          by = dplyr::join_by(replicate, bin_number)
-        ) |>
-        dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
-        dplyr::mutate(
-          R_b = bin_end - bin_start, # Calculate the bin width (R_b = end - start)
-        ) |>
-        dplyr::ungroup()
-    } else {
-      bin_stats_boot <- bin_summary_boot |>
-        dplyr::left_join(
-          bin_df_boot,
-          by = dplyr::join_by(!!!rlang::syms(group_vars), replicate, bin_number)
-        ) |>
-        dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
-        dplyr::mutate(
-          R_b = bin_end - bin_start # Calculate the bin width (R_b = end - start)
-        ) |>
-        dplyr::ungroup()
-    }
   }
 
   # Calculate the Relative Mortality Metric (RMM): ----
@@ -1345,8 +1332,106 @@ rm_bin_summary <- function(
     dplyr::relocate(population_RMM_LL, .before = population_RMM) |>
     dplyr::relocate(population_CI, .after = population_RMM_UL)
 
+  # Optional bootstrap process ----
   if (bootstrap_ci) {
-    # For the bootstrapped data ----
+    bootstrap_data <- data |>
+      dplyr::select({{ Ps_col }}, {{ outcome_col }}, !!!group_vars_syms) |> # Select only relevant columns
+      dplyr::group_by(!!!group_vars_syms) |>
+      infer::generate(reps = n_samples, type = "bootstrap") |> # Generate bootstrap samples
+      dplyr::ungroup()
+
+    # bootstrapping to get bins for the population to then create ----
+    # the confidence intervals
+    # Nest data by replicate and apply nonlinear_bins
+    bin_data_boot <- bootstrap_data |>
+      tidyr::nest(data = -replicate) |> # Nest data by replicate
+      dplyr::mutate(
+        bins = purrr::map(
+          data,
+          ~ nonlinear_bins(
+            .x,
+            Ps_col = {{ Ps_col }},
+            outcome_col = {{ outcome_col }},
+            group_vars = group_vars,
+            divisor1 = Divisor1,
+            divisor2 = Divisor2,
+            threshold_1 = Threshold_1,
+            threshold_2 = Threshold_2
+          )
+        )
+      ) |>
+      dplyr::mutate(
+        bins_temp = purrr::map(bins, ~ .x$bin_stats)
+      ) |>
+      tidyr::unnest(bins_temp) |>
+      dplyr::select(-bins)
+
+    # Initialize the bin_df_boot to hold bin statistics for each replicate ----
+    # Initialize the bin_df with bootstrap samples
+    bin_df_boot <- bin_data_boot |>
+      dplyr::select(
+        !!!group_vars_syms,
+        replicate,
+        bin_number,
+        bin_start,
+        bin_end
+      ) |>
+      # Calculate the midpoint of each bin for each bootstrap replicate ----
+      dplyr::mutate(midpoint = (bin_end + bin_start) / 2) |>
+      dplyr::arrange(!!!group_vars_syms, replicate, bin_number) # Sort by replicate and bin_number
+
+    # Summarize bin-level statistics for the boostrapped data: ----
+    # - TA_b: Total alive (patients in the bin that survived)
+    # - TD_b: Total dead (patients in the bin that did not survive)
+    # - N_b: Total number of observations (patients in the bin)
+    # - EM_b: Estimated mortality for the bin (TD_b / (TA_b + TD_b))
+    bin_summary_boot <- bin_data_boot |>
+      # Perform this calculation for each replicate and bin ----
+      dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
+      dplyr::summarize(
+        TA_b = sum(alive, na.rm = TRUE), # Total number of survivors in the bin
+        TD_b = sum(dead, na.rm = TRUE), # Total number of deaths in the bin
+        N_b = sum(count, na.rm = TRUE), # Total number of patients in the bin
+        EM_b = TD_b / N_b, # Estimated mortality (TD_b / total patients)
+        AntiS_b = AntiS_b, # keep the predicted survival data
+        AntiM_b = AntiM_b, # keep the predicted mortality data
+        .groups = "drop"
+      ) |>
+      dplyr::arrange(!!!group_vars_syms, replicate, bin_number) # Arrange the bins by bin_number
+
+    if (is.null(group_vars)) {
+      # For the bootstrapped data ----
+      # Join the bin statistics (bin_summary) with the bin_df_boot for further calculations
+      # The merged data will contain the bin information and corresponding statistics
+      # Not using AntiM_b = -1 * midpoint + 1
+      # i.e., Anticipated mortality (1 - midpoint, reversed scale)
+      bin_stats_boot <- bin_summary_boot |>
+        dplyr::left_join(
+          bin_df_boot,
+          by = dplyr::join_by(replicate, bin_number)
+        ) |>
+        dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
+        dplyr::mutate(
+          R_b = bin_end - bin_start, # Calculate the bin width (R_b = end - start)
+        ) |>
+        dplyr::ungroup()
+    } else {
+      bin_stats_boot <- bin_summary_boot |>
+        dplyr::left_join(
+          bin_df_boot,
+          by = dplyr::join_by(!!!rlang::syms(group_vars), replicate, bin_number)
+        ) |>
+        dplyr::group_by(!!!group_vars_syms, replicate, bin_number) |>
+        dplyr::mutate(
+          R_b = bin_end - bin_start # Calculate the bin width (R_b = end - start)
+        ) |>
+        dplyr::ungroup()
+    }
+  }
+
+  # Optionally join bootstrap data, or proceed without ----
+  if (bootstrap_ci) {
+    ## For the bootstrapped data ----
     # Calculate the Relative Mortality Metric (RMM) and its upper and lower confidence intervals:
     # RMM is calculated by:
     # - Computing the weighted difference between anticipated and observed mortality.

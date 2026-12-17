@@ -38,29 +38,30 @@ dataset.}
 \item{n_samples}{A numeric value indicating the number of bootstrap samples
 to take from the data source.}
 
-\item{Divisor1}{A positive numeric value controlling the coarseness of bins
-for Ps values below \code{Threshold_1}. It scales the number of steps from the
-start of the dataset up to the \code{Threshold_1} cut point. Larger values
-produce fewer, broader bins; smaller values produce more, narrower bins.
-Defaults to \code{5}.}
+\item{Divisor1}{A positive numeric value greater than or equal to 1
+controlling the coarseness of bins for Ps values below \code{Threshold_1}. It
+scales the number of steps from the start of the dataset up to the
+\code{Threshold_1} cut point. Larger values produce fewer, broader bins; smaller
+values produce more, narrower bins. Defaults to \code{5}.}
 
-\item{Divisor2}{A positive numeric value controlling the coarseness of bins
-for Ps values between \code{Threshold_1} and \code{Threshold_2}. Larger values yield
-wider bins, and smaller values yield narrower bins in this range. Defaults
-to \code{5}.}
+\item{Divisor2}{A positive numeric value greater than or equal to 1
+controlling the coarseness of bins for Ps values between \code{Threshold_1} and
+\code{Threshold_2}. Larger values yield wider bins, and smaller values yield
+narrower bins in this range. Defaults to \code{5}.}
 
 \item{Threshold_1}{A numeric value that defines the lower bound of the
 high-survival probability range in \code{Ps_col}. The function identifies the
 first index where \code{Ps_col} exceeds this value and begins applying smaller
 bin widths from that point onward. Defaults to \code{0.9}, meaning binning
-changes once Ps > 0.90.}
+changes once Ps > 0.90. \code{Threshold_1} must be less than \code{Threshold_2}.}
 
 \item{Threshold_2}{A numeric value that defines the upper bound of the
 high-survival probability range in \code{Ps_col}. The function identifies the
 first index where \code{Ps_col} exceeds this value. Between \code{Threshold_1} and
 \code{Threshold_2}, finer binning is applied; above \code{Threshold_2}, binning may
 again change. Defaults to \code{0.99}, meaning the special binning range is
-between Ps values of 0.90 and 0.99.}
+between Ps values of 0.90 and 0.99. \code{Threshold_2} must be greater than
+\code{Threshold_1}.}
 
 \item{bootstrap_ci}{A logical indicating whether to return the relative
 mortality metric estimate and 95\% confidence intervals using bootstrap
@@ -156,7 +157,7 @@ distribution. This ensures comparability across groups when \code{group_vars} is
 used. To tailor results to a specific group (e.g., a single hospital), filter
 the dataset to that subgroup before calling \code{rmm()}. The function will then
 compute bins and related statistics using only that subset’s \code{Ps_col}
-distribution. When \code{group_vars} is used, and ff a group lacks
+distribution. When \code{group_vars} is used, and if a group lacks
 observations within one or more bins, \code{rm_bin_summary()} will compute
 statistics only for the bins that contain data. Bins with no observations are
 excluded from the summary for that group.
