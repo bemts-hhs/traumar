@@ -93,7 +93,6 @@ package.
 ### First, we will create the data for these examples
 
 ```{r all_data}
-
 # Generate example data
 set.seed(123)
 
@@ -140,17 +139,18 @@ survival_outcomes <- rbinom(n_patients, size = 1, prob = Ps)
 # Create data frame
 data <- data.frame(Ps = Ps, survival = survival_outcomes, groups = groups) |>
   dplyr::mutate(death = dplyr::if_else(survival == 1, 0, 1))
-
-
 ```
 
 ### The W-Score!
 
 ```{r w_score}
-
 # Calculate trauma performance (W, M, Z scores)
-trauma_performance(data, Ps_col = Ps, outcome_col = death)
-
+trauma_performance(data, Ps_col = Ps, outcome_col = death) |>
+  tidyr::pivot_longer(
+    cols = tidyselect::everything(),
+    names_to = "name",
+    values_to = "val"
+  )
 ```
 
 ## Comparing the Probability of Survival Distribution of your Patient Mix to the Major Trauma Outcomes Study
@@ -164,10 +164,8 @@ does this under the hood for you, so you can get a read out of how much
 confidence you can put into the Z score.
 
 ```{r trauma_case_mix}
-
 # Compare the current case mix with the MTOS case mix
 trauma_case_mix(data, Ps_col = Ps, outcome_col = death)
-
 ```
 
 ## The Relative Mortality Metric
@@ -233,7 +231,6 @@ bootstrap sampling with `n_samples` to simulate an RMM distribution and estimate
 intervals, are provided for the population in `data`, as well.
 
 ```{r rmm}
-
 # Example usage of the `rmm()` function
 rmm(
   data = data,
@@ -265,7 +262,6 @@ rm_bin_summary(
   Divisor2 = 4,
   n_samples = 250
 )
-
 ```
 
 ## Code of Conduct

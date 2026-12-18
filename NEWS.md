@@ -15,7 +15,7 @@
 
 ### `is_it_normal()`
 
-- Expanded grouped summary output to include 10th and 90th percentiles and Median Absolute Deviation (MAD), improving support for robust distribution assessment and outlier detection ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
+- Expanded grouped summary output to include tenth and ninetieth percentiles and Median Absolute Deviation (MAD), improving support for robust distribution assessment and outlier detection ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
 
 - Summary statistics now retain full precision rather than being internally rounded ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
 

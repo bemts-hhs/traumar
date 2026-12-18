@@ -89,7 +89,6 @@ the {traumar} package.
 ### First, we will create the data for these examples
 
 ``` r
-
 # Generate example data
 set.seed(123)
 
@@ -141,15 +140,25 @@ data <- data.frame(Ps = Ps, survival = survival_outcomes, groups = groups) |>
 ### The W-Score!
 
 ``` r
-
 # Calculate trauma performance (W, M, Z scores)
-trauma_performance(data, Ps_col = Ps, outcome_col = death)
-#> # A tibble: 1 × 9
-#>   N_Patients N_Survivors N_Deaths Predicted_Survivors Predicted_Deaths
-#>        <int>       <int>    <int>               <dbl>            <dbl>
-#> 1       5000        1701     3299               1711.            3289.
-#> # ℹ 4 more variables: Patient_Estimate <dbl>, W_Score <dbl>, M_Score <dbl>,
-#> #   Z_Score <dbl>
+trauma_performance(data, Ps_col = Ps, outcome_col = death) |>
+  tidyr::pivot_longer(
+    cols = tidyselect::everything(),
+    names_to = "name",
+    values_to = "val"
+  )
+#> # A tibble: 9 × 2
+#>   name                     val
+#>   <chr>                  <dbl>
+#> 1 N_Patients          5000    
+#> 2 N_Survivors         1701    
+#> 3 N_Deaths            3299    
+#> 4 Predicted_Survivors 1711.   
+#> 5 Predicted_Deaths    3289.   
+#> 6 Patient_Estimate      -9.65 
+#> 7 W_Score               -0.193
+#> 8 M_Score                0.206
+#> 9 Z_Score               -0.412
 ```
 
 ## Comparing the Probability of Survival Distribution of your Patient Mix to the Major Trauma Outcomes Study
@@ -164,18 +173,17 @@ hood for you, so you can get a read out of how much confidence you can
 put into the Z score.
 
 ``` r
-
 # Compare the current case mix with the MTOS case mix
 trauma_case_mix(data, Ps_col = Ps, outcome_col = death)
 #> # A tibble: 6 × 8
 #>   Ps_range    current_fraction MTOS_distribution survivals predicted_survivals
-#>   <chr>                  <dbl>             <dbl>     <int>               <dbl>
-#> 1 0.00 - 0.25           0.541              0.01       2534                188.
-#> 2 0.26 - 0.50           0.143              0.043       468                270.
-#> 3 0.51 - 0.75           0.128              0           217                406.
-#> 4 0.76 - 0.90           0.087              0.052        58                366.
-#> 5 0.91 - 0.95           0.0508             0.053        18                238.
-#> 6 0.96 - 1.00           0.0498             0.842         4                243.
+#>   <fct>                  <dbl>             <dbl>     <int>               <dbl>
+#> 1 0.96 - 1.00           0.0498             0.842       245                243.
+#> 2 0.91 - 0.95           0.0508             0.053       236                238.
+#> 3 0.76 - 0.90           0.087              0.052       377                366.
+#> 4 0.51 - 0.75           0.128              0           422                406.
+#> 5 0.26 - 0.50           0.143              0.043       248                270.
+#> 6 0.00 - 0.25           0.541              0.01        173                188.
 #> # ℹ 3 more variables: deaths <int>, predicted_deaths <dbl>, count <int>
 ```
 
@@ -257,7 +265,6 @@ sampling with `n_samples` to simulate an RMM distribution and estimate
 intervals, are provided for the population in `data`, as well.
 
 ``` r
-
 # Example usage of the `rmm()` function
 rmm(
   data = data,
