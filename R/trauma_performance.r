@@ -13,8 +13,7 @@
 #'
 #' @param df A data frame containing patient data.
 #' @param Ps_col The name of the column containing the probability of survival
-#'   (Ps). The values should be numeric and between 0 and 1. Values greater than
-#'   1 will be automatically converted to decimal format by dividing by 100.
+#'   (Ps). The values should be numeric and between 0 and 1.
 #' @param outcome_col The name of the column containing the binary outcome data.
 #'
 #'   The column should contain binary values indicating the patient outcome.
@@ -50,16 +49,25 @@
 #' dissimilar mix. Based on the MTOS literature, an M_Score >= 0.88 indicates
 #' that the Z_Score comes from distribution similar enough to the MTOS Ps
 #' distribution.
-#' \item `Z_Score`: The Z-score, which quantifies the difference between the
-#' actual and predicted mortality (if `z_method = "mortality"`) or survival (if
-#' `z_method = "survival"`). A Z-score > 1.96 is considered to point to the
-#' statistical significance of the W-Score at alpha = 0.05 level for survival.
-#' The positive Z_Score indicates that more patients survived than predicted,
-#' while a negative Z-score indicates fewer survivors than predicted.
-#'}
+#' \item `Z_Score`: The Z-score quantifies the standardized difference between
+#' observed and expected outcomes. When `z_method = "survival"`, the Z-score
+#' compares observed survivors to predicted survivors. Positive values indicate
+#' more survivors than expected, while negative values indicate fewer survivors
+#' than expected. When `z_method = "mortality"`, the Z-score compares observed
+#' deaths to predicted deaths. Positive values indicate more deaths than
+#' expected, while negative values indicate fewer deaths than expected.
+#'
+#' In either method, absolute values greater than approximately 1.96 suggest a
+#' statistically significant difference between observed and expected outcomes
+#' at the 0.05 significance level. Interpretation of the direction should be
+#' based on the selected `z_method`.
+#'
+#' For trauma program evaluation, a positive Z-score is generally desirable when
+#' analyzing survival and a negative Z-score is generally desirable when
+#' analyzing mortality.
+#' }
 #'
 #' @details
-#'
 #' The function checks whether the `outcome_col` contains values representing a
 #' binary outcome. It also ensures that `Ps_col` contains numeric values within
 #' the range 0 to 1. If any values exceed 1, a warning is issued. The patients
@@ -78,6 +86,19 @@
 #' This function will produce the most reliable and interpretable results when
 #' using a dataset that has one row per patient, with each column being a
 #' feature.
+#'
+#' @references
+#'
+#' Boyd, C. R., Tolson, M. A., & Copes, W. S. (1987). Evaluating trauma care:
+#' The TRISS method: Trauma Score and the Injury Severity Score. The Journal of
+#' Trauma, 27(4), 370-378.
+#'
+#' Champion, H. R., Copes, W. S., Sacco, W. J., Lawnick, M. M., Keast, S. L., &
+#' Frey, C. F. (1990). The Major Trauma Outcome Study: Establishing national
+#' norms for trauma care. The Journal of Trauma, 30(11), 1356-1365.
+#'
+#' Flora, J. D. (1978). A method for comparing survival of burn patients to a
+#' standard survival curve. The Journal of Trauma, 18(10), 701-705.
 #'
 #' @examples
 #' # Generate example data

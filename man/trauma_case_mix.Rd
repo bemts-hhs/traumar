@@ -11,10 +11,14 @@ trauma_case_mix(df, Ps_col, outcome_col)
 \item{df}{A data frame containing patient data.}
 
 \item{Ps_col}{The name of the column containing the probability of survival
-(Ps) values.}
+(Ps). The values should be numeric and between 0 and 1.}
 
-\item{outcome_col}{The name of the column containing the binary outcome data
-(valid values are 1 or TRUE for alive, 0 or FALSE for dead).}
+\item{outcome_col}{The name of the column containing the binary outcome data.
+
+The column should contain binary values indicating the patient outcome.
+Valid values include 1 (dead) and 0 (alive), or TRUE (dead) and FALSE
+(alive). The function will check values in this column and expects them to
+represent the outcome in a binary form.}
 }
 \value{
 A data frame containing:
@@ -24,11 +28,11 @@ A data frame containing:
 dataset within each Ps range.
 \item \code{MTOS_distribution}: The reference distribution of patients in
 each Ps range based on the MTOS study.
-\item \code{survivals}: The number of observed survivors (outcome = 1) in
+\item \code{survivals}: The number of observed survivors (outcome = 0) in
 each Ps range.
 \item \code{predicted_survivals}: The sum of predicted survivals (sum of
 Ps values) in each Ps range.
-\item \code{deaths}: The number of observed deaths (outcome = 0) in each
+\item \code{deaths}: The number of observed deaths (outcome = 1) in each
 Ps range.
 \item \code{predicted_deaths}: The sum of predicted deaths (sum of 1 - Ps
 values) in each Ps range.
@@ -45,7 +49,7 @@ used in these calculations, please see Flora (1978) and Boyd et al. (1987).
 \details{
 The function checks whether the \code{outcome_col} contains values representing a
 binary outcome. It also ensures that \code{Ps_col} contains numeric values within
-the range 0 to 1. If any values exceed 1, a warning is issued. The patients
+the range 0 to 1. If any values exceed 1, an error is issued. The patients
 are then grouped into predefined Ps ranges, and the function compares the
 fraction of patients in each range with the MTOS case mix distribution.
 
@@ -118,6 +122,18 @@ data <- data.frame(Ps = Ps, survival = survival_outcomes, groups = groups) |>
 # Compare the current case mix with the MTOS case mix
 trauma_case_mix(data, Ps_col = Ps, outcome_col = death)
 
+}
+\references{
+Boyd, C. R., Tolson, M. A., & Copes, W. S. (1987). Evaluating trauma care:
+The TRISS method: Trauma Score and the Injury Severity Score. The Journal of
+Trauma, 27(4), 370-378.
+
+Champion, H. R., Copes, W. S., Sacco, W. J., Lawnick, M. M., Keast, S. L., &
+Frey, C. F. (1990). The Major Trauma Outcome Study: Establishing national
+norms for trauma care. The Journal of Trauma, 30(11), 1356-1365.
+
+Flora, J. D. (1978). A method for comparing survival of burn patients to a
+standard survival curve. The Journal of Trauma, 18(10), 701-705.
 }
 \author{
 Nicolas Foss, Ed.D., MS

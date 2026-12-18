@@ -16,8 +16,7 @@ trauma_performance(
 \item{df}{A data frame containing patient data.}
 
 \item{Ps_col}{The name of the column containing the probability of survival
-(Ps). The values should be numeric and between 0 and 1. Values greater than
-1 will be automatically converted to decimal format by dividing by 100.}
+(Ps). The values should be numeric and between 0 and 1.}
 
 \item{outcome_col}{The name of the column containing the binary outcome data.
 
@@ -55,12 +54,22 @@ that the patient mix is more similar to MTOS, while a lower score indicates a
 dissimilar mix. Based on the MTOS literature, an M_Score >= 0.88 indicates
 that the Z_Score comes from distribution similar enough to the MTOS Ps
 distribution.
-\item \code{Z_Score}: The Z-score, which quantifies the difference between the
-actual and predicted mortality (if \code{z_method = "mortality"}) or survival (if
-\code{z_method = "survival"}). A Z-score > 1.96 is considered to point to the
-statistical significance of the W-Score at alpha = 0.05 level for survival.
-The positive Z_Score indicates that more patients survived than predicted,
-while a negative Z-score indicates fewer survivors than predicted.
+\item \code{Z_Score}: The Z-score quantifies the standardized difference between
+observed and expected outcomes. When \code{z_method = "survival"}, the Z-score
+compares observed survivors to predicted survivors. Positive values indicate
+more survivors than expected, while negative values indicate fewer survivors
+than expected. When \code{z_method = "mortality"}, the Z-score compares observed
+deaths to predicted deaths. Positive values indicate more deaths than
+expected, while negative values indicate fewer deaths than expected.
+
+In either method, absolute values greater than approximately 1.96 suggest a
+statistically significant difference between observed and expected outcomes
+at the 0.05 significance level. Interpretation of the direction should be
+based on the selected \code{z_method}.
+
+For trauma program evaluation, a positive Z-score is generally desirable when
+analyzing survival and a negative Z-score is generally desirable when
+analyzing mortality.
 }
 }
 \description{
@@ -148,6 +157,18 @@ data <- data.frame(Ps = Ps, survival = survival_outcomes, groups = groups) |>
 # Calculate trauma performance (W, M, Z scores)
 trauma_performance(data, Ps_col = Ps, outcome_col = death)
 
+}
+\references{
+Boyd, C. R., Tolson, M. A., & Copes, W. S. (1987). Evaluating trauma care:
+The TRISS method: Trauma Score and the Injury Severity Score. The Journal of
+Trauma, 27(4), 370-378.
+
+Champion, H. R., Copes, W. S., Sacco, W. J., Lawnick, M. M., Keast, S. L., &
+Frey, C. F. (1990). The Major Trauma Outcome Study: Establishing national
+norms for trauma care. The Journal of Trauma, 30(11), 1356-1365.
+
+Flora, J. D. (1978). A method for comparing survival of burn patients to a
+standard survival curve. The Journal of Trauma, 18(10), 701-705.
 }
 \author{
 Nicolas Foss, Ed.D., MS

@@ -850,28 +850,58 @@ testthat::test_that("RMM is calculated correctly", {
 })
 
 testthat::test_that("confidence intervals are correctly computed in final RMM", {
-  set.seed(10232015)
+  ###___________________________________________________________________________
+  # Test data ----
+  ###___________________________________________________________________________
+  # Generate example data
+  set.seed(123)
 
-  # Test missing Ps_col
-  set.seed(10232015)
+  # Parameters
+  n_patients <- 5000 # Total number of patients
 
-  df <- tibble::tibble(
-    Ps = plogis(rnorm(10000, mean = 2, sd = 1.5))
-  ) |>
-    dplyr::mutate(
-      true_ps = pmin(
-        0.999,
-        pmax(0.001, Ps + rnorm(dplyr::n(), mean = 0, sd = 0.05))
-      ),
-      survival = rbinom(dplyr::n(), size = 1, prob = true_ps)
-    ) |>
-    dplyr::select(
-      Ps,
-      survival
-    )
+  groups <- sample(x = LETTERS[1:2], size = n_patients, replace = TRUE) # Arbitrary group labels
+
+  trauma_type_values <- sample(
+    x = c("Blunt", "Penetrating"),
+    size = n_patients,
+    replace = TRUE
+  ) # Trauma types
+
+  rts_values <- sample(
+    x = seq(from = 0, to = 7.8408, by = 0.005),
+    size = n_patients,
+    replace = TRUE
+  ) # RTS values
+
+  ages <- sample(
+    x = seq(from = 0, to = 100, by = 1),
+    size = n_patients,
+    replace = TRUE
+  ) # patient ages
+
+  iss_scores <- sample(
+    x = seq(from = 0, to = 75, by = 1),
+    size = n_patients,
+    replace = TRUE
+  ) # ISS scores
+
+  # Generate survival probabilities (Ps)
+  Ps <- traumar::probability_of_survival(
+    trauma_type = trauma_type_values,
+    age = ages,
+    rts = rts_values,
+    iss = iss_scores
+  )
+
+  # Simulate survival outcomes based on Ps
+  survival_outcomes <- rbinom(n_patients, size = 1, prob = Ps)
+
+  # Create data frame
+  data <- data.frame(Ps = Ps, survival = survival_outcomes, groups = groups) |>
+    dplyr::mutate(death = dplyr::if_else(survival == 1, 0, 1))
 
   rmm_result <- rm_bin_summary(
-    data = df,
+    data = data,
     Ps_col = Ps,
     outcome_col = survival,
     n_samples = 100,

@@ -2,37 +2,26 @@
 
 ## New Features
 
-* Added SEQIC indicator for antibiotic administration within 60 minutes for pediatric patients with open long bone fractures ([#32](https://github.com/bemts-hhs/traumar/issues/32)).
+- Added five new SEQIC pediatric quality indicators:
+  - Antibiotic administration within 60 minutes for pediatric patients with open long bone fractures ([#32](https://github.com/bemts-hhs/traumar/issues/32))
+  - Transfer of pediatric patients with neurotrauma or major multisystem trauma to a Pediatric Trauma Center (PTC) ([#33](https://github.com/bemts-hhs/traumar/issues/33))
+  - Transfer of pediatric patients with major orthopedic trauma to a Pediatric Trauma Center (PTC) ([#34](https://github.com/bemts-hhs/traumar/issues/34))
+  - Tranexamic acid (TXA) administration within 3 hours for pediatric patients with major trauma requiring transfusion ([#35](https://github.com/bemts-hhs/traumar/issues/35))
+  - Documentation of a complete emergency department vital sign assessment ([#36](https://github.com/bemts-hhs/traumar/issues/36))
 
-* Added SEQIC indicator for transfer of pediatric patients with neurotrauma or major multisystem trauma to a Pediatric Trauma Center (PTC) ([#33](https://github.com/bemts-hhs/traumar/issues/33)).
-
-* Added SEQIC indicator for transfer of pediatric patients with major orthopedic trauma to a Pediatric Trauma Center (PTC) ([#34](https://github.com/bemts-hhs/traumar/issues/34)).
-
-* Added SEQIC indicator for tranexamic acid (TXA) administration within 3 hours for pediatric patients with major trauma requiring transfusion ([#35](https://github.com/bemts-hhs/traumar/issues/35)).
-
-* Added SEQIC indicator for documentation of a complete emergency department vital sign assessment ([#36](https://github.com/bemts-hhs/traumar/issues/36)).
-
-* Added flexible age-group reporting support for pediatric quality indicators using configurable age group definitions.
+- Added flexible age-group reporting support for pediatric quality indicators using configurable age group definitions.
 
 ## Enhancements
 
 ### `is_it_normal()`
 
-* Expanded grouped summary output from `is_it_normal()` to include tenth and ninetieth percentiles and Median Absolute Deviation (MAD), improving support for robust distributional assessment and outlier detection ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
+- Expanded grouped summary output to include 10th and 90th percentiles and Median Absolute Deviation (MAD), improving support for robust distribution assessment and outlier detection ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
 
-* Improved `is_it_normal()` reporting by retaining full precision for summary
-  statistics rather than applying internal rounding ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
+- Summary statistics now retain full precision rather than being internally rounded ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
 
-* Refactored plotting infrastructure by extracting nested plotting utilities
-  into standalone internal helper functions, improving maintainability,
-  consistency, and testability
-  ([#37](https://github.com/bemts-hhs/traumar/issues/37),
-  [#39](https://github.com/bemts-hhs/traumar/issues/39),
-  [#40](https://github.com/bemts-hhs/traumar/issues/40),
-  [#41](https://github.com/bemts-hhs/traumar/issues/41),
-  [#42](https://github.com/bemts-hhs/traumar/issues/42), [#43](https://github.com/bemts-hhs/traumar/issues/43))
+- Refactored plotting infrastructure into reusable internal helper functions, improving maintainability, consistency, and testability ([#37](https://github.com/bemts-hhs/traumar/issues/37), [#39](https://github.com/bemts-hhs/traumar/issues/39), [#40](https://github.com/bemts-hhs/traumar/issues/40), [#41](https://github.com/bemts-hhs/traumar/issues/41), [#42](https://github.com/bemts-hhs/traumar/issues/42), [#43](https://github.com/bemts-hhs/traumar/issues/43)).
 
-* Added new internal helpers:
+- Added new internal plotting helpers:
   - `is_valid_for_plotting()`
   - `calculate_histogram_binwidth()`
   - `make_density_plot()`
@@ -40,130 +29,56 @@
   - `make_boxplot()`
   - `make_qq_plot()`
 
-* Histogram generation now uses the Freedman-Diaconis rule for automatic bin width calculation through the new internal helper `calculate_histogram_binwidth()` ([#38](https://github.com/bemts-hhs/traumar/issues/38)).
+- Histogram bin widths are now determined automatically using the Freedman-Diaconis rule ([#38](https://github.com/bemts-hhs/traumar/issues/38)).
 
-* Standardized plotting helper interfaces by adopting a common argument structure across all internal plotting utilities, reducing code duplication and simplifying maintenance ([#43](https://github.com/bemts-hhs/traumar/issues/43)).
+- Improved diagnostic plot readability by simplifying titles, centralizing annotations, reducing redundant text, and displaying grouping information at the patchwork level ([#44](https://github.com/bemts-hhs/traumar/issues/44), [#45](https://github.com/bemts-hhs/traumar/issues/45), [#46](https://github.com/bemts-hhs/traumar/issues/46), [#47](https://github.com/bemts-hhs/traumar/issues/47)).
 
-* Improved internal documentation for plotting helpers with expanded roxygen2
-  documentation, implementation notes, and method-specific comments describing
-  statistical and graphical approaches
-  ([#37](https://github.com/bemts-hhs/traumar/issues/37), 
-  [#38](https://github.com/bemts-hhs/traumar/issues/38),
-  [#39](https://github.com/bemts-hhs/traumar/issues/39),
-  [#40](https://github.com/bemts-hhs/traumar/issues/40),
-  [#41](https://github.com/bemts-hhs/traumar/issues/41),
-  [#42](https://github.com/bemts-hhs/traumar/issues/42), [#48](https://github.com/bemts-hhs/traumar/issues/48))
+- Expanded internal documentation and standardized plotting helper interfaces to improve maintainability and consistency ([#37](https://github.com/bemts-hhs/traumar/issues/37), [#38](https://github.com/bemts-hhs/traumar/issues/38), [#39](https://github.com/bemts-hhs/traumar/issues/39), [#40](https://github.com/bemts-hhs/traumar/issues/40), [#41](https://github.com/bemts-hhs/traumar/issues/41), [#42](https://github.com/bemts-hhs/traumar/issues/42), [#43](https://github.com/bemts-hhs/traumar/issues/43), [#48](https://github.com/bemts-hhs/traumar/issues/48)).
 
-* Refactored diagnostic plot labeling to improve readability and reduce visual clutter ([#44](https://github.com/bemts-hhs/traumar/issues/44), [#45](https://github.com/bemts-hhs/traumar/issues/45), [#46](https://github.com/bemts-hhs/traumar/issues/46), [#47](https://github.com/bemts-hhs/traumar/issues/47)):
-  - Individual plots now display concise titles describing only the plot type.
-  - Variable names are displayed once at the patchwork level.
-  - Diagnostic plot collections now include a standardized subtitle,
-    `"Exploratory assessment of distributional assumptions"`.
-  - Grouping context is displayed using patchwork captions rather than repeated within individual panel titles.
+### Relative Mortality Metric (`rmm()` and `rm_bin_summary()`)
 
-* Improved patchwork-based visualization output by centralizing plot annotations and reducing redundant text across multi-panel diagnostic displays ([#44](https://github.com/bemts-hhs/traumar/issues/44), [#45](https://github.com/bemts-hhs/traumar/issues/45), [#46](https://github.com/bemts-hhs/traumar/issues/46), [#47](https://github.com/bemts-hhs/traumar/issues/47)).
+- Added a new `confidence_level` argument, allowing arbitrary confidence levels instead of a fixed 95% confidence interval ([#54](https://github.com/bemts-hhs/traumar/issues/54)).
 
-* Updated internal plotting documentation and comments to reflect the new annotation strategy and helper-based plotting architecture [#48](https://github.com/bemts-hhs/traumar/issues/48).
+- Updated confidence interval methodology to:
+  - Use dynamically computed quantiles rather than hard-coded z-scores
+  - Implement Napoli et al. (2017) empirical confidence interval propagation
+  - Return confidence interval half-widths
+  - Honor user-specified confidence levels throughout
+  ([#54](https://github.com/bemts-hhs/traumar/issues/54))
 
-### Relative Mortality Metric (RMM) Improvements
+- Replaced standard-error-based bootstrap confidence intervals with percentile bootstrap intervals derived directly from the bootstrap distribution, improving performance for skewed and bounded RMM distributions ([#54](https://github.com/bemts-hhs/traumar/issues/54)).
 
-The Relative Mortality Metric functions (`rmm()` and `rm_bin_summary()`) received substantial updates to improve statistical rigor, reproducibility, validation, and documentation.
+- Improved reproducibility by replacing `set.seed()` with `withr::local_seed()`, preventing modification of the caller's RNG state while preserving deterministic results ([#58](https://github.com/bemts-hhs/traumar/issues/58)).
 
-#### Statistical Methodology
+- Added validation for threshold ordering (`Threshold_1 < Threshold_2`) and divisor requirements (`Divisor1 >= 1`, `Divisor2 >= 1`) with improved error messages ([#55](https://github.com/bemts-hhs/traumar/issues/55), [#56](https://github.com/bemts-hhs/traumar/issues/56)).
 
-##### Confidence Interval Enhancements
+- Improved numerical stability and handling of confidence interval edge cases near the theoretical RMM bounds of `[-1, 1]` ([#57](https://github.com/bemts-hhs/traumar/issues/57)).
 
-- Added a new `confidence_level` argument to `rmm()` and `rm_bin_summary()`
-  allowing users to specify arbitrary confidence levels rather than relying on a
-  fixed 95% confidence interval. ([#54](https://github.com/bemts-hhs/traumar/issues/54))
-- Replaced hard-coded Z-scores (`1.96`) with dynamically computed quantiles
-  using `stats::qnorm()`. ([#54](https://github.com/bemts-hhs/traumar/issues/54))
-- Updated empirical confidence interval calculations to align with the
-  methodology described by Napoli et al. (2017). ([#54](https://github.com/bemts-hhs/traumar/issues/54))
-- Implemented Napoli et al. (2017) confidence interval propagation using
-  bin-level mortality error estimates (`E_b`) for population RMM confidence
-  limits. ([#54](https://github.com/bemts-hhs/traumar/issues/54))
-- Updated confidence interval reporting to return interval half-widths for both
-  empirical and bootstrap confidence intervals. ([#54](https://github.com/bemts-hhs/traumar/issues/54))
+- Refactored bootstrap processing and confidence interval calculations, improving consistency between `rmm()` and `rm_bin_summary()` implementations.
 
-##### Bootstrap Confidence Intervals
+## Bug Fixes and Documentation
 
-- Replaced standard-error-based bootstrap confidence intervals with percentile
-  bootstrap confidence intervals. ([#54](https://github.com/bemts-hhs/traumar/issues/54))
-- Bootstrap limits now derive directly from the empirical bootstrap
-  distribution. ([#54](https://github.com/bemts-hhs/traumar/issues/54)
-- Bootstrap confidence limits automatically honor the user-specified
-  `confidence_level`. ([#54](https://github.com/bemts-hhs/traumar/issues/54)
-- Improved confidence interval behavior for skewed and bounded RMM
-  distributions. ([#54](https://github.com/bemts-hhs/traumar/issues/54)
+- Fixed documentation inconsistencies in `trauma_performance()` and `trauma_case_mix()` related to outcome coding and validation of survival probability (`Ps`) values ([#60](https://github.com/bemts-hhs/traumar/issues/60), [#61](https://github.com/bemts-hhs/traumar/issues/61)).
 
-#### Reproducibility
+- Fixed incorrect survivor and death counts reported by `trauma_case_mix()`. Survivors are now correctly coded as `0` and decedents as `1`, consistent with package conventions and documentation ([#61](https://github.com/bemts-hhs/traumar/issues/61)).
 
-##### RNG Isolation
+- `Ps_range` is now explicitly converted to an ordered factor in `trauma_case_mix()` to ensure stable category ordering ([#61](https://github.com/bemts-hhs/traumar/issues/61)).
 
-- Replaced direct calls to `set.seed()` with `withr::local_seed()`. ([#58](https://github.com/bemts-hhs/traumar/issues/58))
-- Prevents `rmm()` and `rm_bin_summary()` from modifying the caller's random
-  number generator state. ([#58](https://github.com/bemts-hhs/traumar/issues/58)
-- Maintains reproducibility while avoiding unintended side effects in downstream
-  analyses. ([#58](https://github.com/bemts-hhs/traumar/issues/58)
-
-#### Input Validation
-
-##### Threshold Validation
-
-- Added validation ensuring `Threshold_1` must be strictly less than
-  `Threshold_2`. ([#55](https://github.com/bemts-hhs/traumar/issues/55))
-- Improved error messaging for invalid threshold combinations. ([#55](https://github.com/bemts-hhs/traumar/issues/55))
-
-##### Divisor Validation
-
-- Added validation requiring `Divisor1 >= 1`. ([#56](https://github.com/bemts-hhs/traumar/issues/56))
-- Added validation requiring `Divisor2 >= 1`.
-- Validation now matches documented argument requirements. ([#56](https://github.com/bemts-hhs/traumar/issues/56))
-
-#### Reliability Improvements
-
-##### Numerical Stability
-
-- Reviewed RMM denominator calculations and added safeguards around confidence
-  interval generation and clipping behavior. ([#57](https://github.com/bemts-hhs/traumar/issues/57))
-- Improved handling of edge cases where confidence limits approach the
-  theoretical RMM bounds of [-1, 1]. ([#57](https://github.com/bemts-hhs/traumar/issues/57)
-
-#### Internal Refactoring
-
-- Consolidated bootstrap-related processing to improve maintainability.
-- Simplified confidence interval calculations and reporting.
-- Improved consistency between `rmm()` and `rm_bin_summary()` implementations.
-- Standardized confidence interval terminology throughout the package.
-
-## Documentation
-
-### `rmm()` and `rm_bin_summary()`
-- Updated function documentation to reflect:
+- Updated documentation for `rmm()` and `rm_bin_summary()` to reflect:
   - Napoli-style empirical confidence intervals
-  - percentile bootstrap confidence intervals
-  - configurable confidence levels
-  - confidence interval half-width reporting
-- Corrected documentation describing bootstrap confidence interval methodology.
-- Improved descriptions of confidence limit interpretation for both empirical and bootstrap results.
+  - Percentile bootstrap confidence intervals
+  - Configurable confidence levels
+  - Confidence interval half-width reporting
 
-## Testing and Internal Improvements
+- Added and expanded test coverage for:
+  - Threshold and divisor validation
+  - Confidence interval generation
+  - RNG reproducibility and state preservation
+  - Empirical and bootstrap confidence interval calculations
+  ([#54](https://github.com/bemts-hhs/traumar/issues/54),
+   [#55](https://github.com/bemts-hhs/traumar/issues/55),
+   [#58](https://github.com/bemts-hhs/traumar/issues/58))
 
-* Added tests to ensure `validate_names()` correctly rejects missing (`NA`)
-  column names supplied through grouping arguments.
-
-### `rmm()` and `rm_bin_summary()`
-- Added validation tests for:
-  - threshold ordering (`Threshold_1 < Threshold_2`) ([#55](https://github.com/bemts-hhs/traumar/issues/55))
-  - positive divisor requirements
-  - confidence interval generation ([#54](https://github.com/bemts-hhs/traumar/issues/54))
-  - RNG reproducibility ([#58](https://github.com/bemts-hhs/traumar/issues/58))
-  - RNG state preservation ([#58](https://github.com/bemts-hhs/traumar/issues/58))
-- Updated regression tests to reflect percentile bootstrap confidence interval methodology.
-- Added additional coverage around empirical and bootstrap confidence interval calculations.
-
-* Simplified internal Git SHA extraction used in the package development environment.
 
 # traumar 1.2.7
 - Deprecated `%not_in%` in favor of the `base` R `%notin%` operator (available

@@ -9,17 +9,13 @@
 #' compares it to the MTOS distribution. For more information on the methods
 #' used in these calculations, please see Flora (1978) and Boyd et al. (1987).
 #'
-#' @param df A data frame containing patient data.
-#' @param Ps_col The name of the column containing the probability of survival
-#'   (Ps) values.
-#' @param outcome_col The name of the column containing the binary outcome data
-#'   (valid values are 1 or TRUE for alive, 0 or FALSE for dead).
+#' @inheritParams trauma_performance
 #'
 #' @details
 #'
 #' The function checks whether the `outcome_col` contains values representing a
 #' binary outcome. It also ensures that `Ps_col` contains numeric values within
-#' the range 0 to 1. If any values exceed 1, a warning is issued. The patients
+#' the range 0 to 1. If any values exceed 1, an error is issued. The patients
 #' are then grouped into predefined Ps ranges, and the function compares the
 #' fraction of patients in each range with the MTOS case mix distribution.
 #'
@@ -37,11 +33,11 @@
 #'     dataset within each Ps range.
 #'     \item \code{MTOS_distribution}: The reference distribution of patients in
 #'     each Ps range based on the MTOS study.
-#'     \item \code{survivals}: The number of observed survivors (outcome = 1) in
+#'     \item \code{survivals}: The number of observed survivors (outcome = 0) in
 #'     each Ps range.
 #'     \item \code{predicted_survivals}: The sum of predicted survivals (sum of
 #'     Ps values) in each Ps range.
-#'     \item \code{deaths}: The number of observed deaths (outcome = 0) in each
+#'     \item \code{deaths}: The number of observed deaths (outcome = 1) in each
 #'     Ps range.
 #'     \item \code{predicted_deaths}: The sum of predicted deaths (sum of 1 - Ps
 #'     values) in each Ps range.
@@ -53,6 +49,19 @@
 #' This function will produce the most reliable and interpretable results when
 #' using a dataset that has one row per patient, with each column being a
 #' feature.
+#'
+#' @references
+#'
+#' Boyd, C. R., Tolson, M. A., & Copes, W. S. (1987). Evaluating trauma care:
+#' The TRISS method: Trauma Score and the Injury Severity Score. The Journal of
+#' Trauma, 27(4), 370-378.
+#'
+#' Champion, H. R., Copes, W. S., Sacco, W. J., Lawnick, M. M., Keast, S. L., &
+#' Frey, C. F. (1990). The Major Trauma Outcome Study: Establishing national
+#' norms for trauma care. The Journal of Trauma, 30(11), 1356-1365.
+#'
+#' Flora, J. D. (1978). A method for comparing survival of burn patients to a
+#' standard survival curve. The Journal of Trauma, 18(10), 701-705.
 #'
 #' @examples
 #' # Generate example data
@@ -254,16 +263,17 @@ trauma_case_mix <- function(df, Ps_col, outcome_col) {
         {{ Ps_col }} >= 0.51 ~ "0.51 - 0.75", # Ps_col >= 0.51
         {{ Ps_col }} >= 0.26 ~ "0.26 - 0.50", # Ps_col >= 0.26
         TRUE ~ "0.00 - 0.25" # Default case for Ps_col < 0.26
-      )
+      ),
+      Ps_range = factor(Ps_range, levels = Ps_range_order)
     ) |>
     # Summarize the dataframe to calculate various statistics ----
     dplyr::summarize(
       # Calculate the number of survivals
-      survivals = sum({{ outcome_col }} == 1, na.rm = TRUE),
+      survivals = sum({{ outcome_col }} == 0, na.rm = TRUE),
       # Calculate the predicted number of survivals
       predicted_survivals = sum({{ Ps_col }}, na.rm = TRUE),
       # Calculate the number of deaths
-      deaths = sum({{ outcome_col }} == 0, na.rm = TRUE),
+      deaths = sum({{ outcome_col }} == 1, na.rm = TRUE),
       # Calculate the predicted number of deaths
       predicted_deaths = sum(1 - {{ Ps_col }}, na.rm = TRUE),
       # Count the number of rows in each Ps_range
