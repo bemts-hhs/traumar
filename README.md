@@ -270,7 +270,7 @@ rmm(
 #> # A tibble: 1 × 8
 #>   population_RMM_LL population_RMM population_RMM_UL population_CI
 #>               <dbl>          <dbl>             <dbl>         <dbl>
-#> 1            -0.106        0.00247             0.111         0.108
+#> 1           -0.0484        0.00247            0.0533        0.0508
 #> # ℹ 4 more variables: bootstrap_RMM_LL <dbl>, bootstrap_RMM <dbl>,
 #> #   bootstrap_RMM_UL <dbl>, bootstrap_CI <dbl>
 
@@ -285,16 +285,16 @@ rmm(
   pivot = TRUE
 )
 #> # A tibble: 8 × 2
-#>   stat                  value
-#>   <chr>                 <dbl>
-#> 1 population_RMM_LL -0.106   
-#> 2 population_RMM     0.00247 
-#> 3 population_RMM_UL  0.111   
-#> 4 population_CI      0.108   
-#> 5 bootstrap_RMM_LL   0.000492
-#> 6 bootstrap_RMM      0.00218 
-#> 7 bootstrap_RMM_UL   0.00386 
-#> 8 bootstrap_CI       0.00168
+#>   stat                 value
+#>   <chr>                <dbl>
+#> 1 population_RMM_LL -0.0484 
+#> 2 population_RMM     0.00247
+#> 3 population_RMM_UL  0.0533 
+#> 4 population_CI      0.0508 
+#> 5 bootstrap_RMM_LL  -0.0232 
+#> 6 bootstrap_RMM      0.00218
+#> 7 bootstrap_RMM_UL   0.0300 
+#> 8 bootstrap_CI       0.0266
 
 # RMM calculated by non-linear bin range
 # `rm_bin_summary()` function
@@ -306,20 +306,21 @@ rm_bin_summary(
   Divisor2 = 4,
   n_samples = 250
 )
-#> # A tibble: 8 × 19
-#>   bin_number  TA_b  TD_b   N_b  EM_b AntiS_b AntiM_b bin_start bin_end midpoint
-#>        <int> <int> <int> <int> <dbl>   <dbl>   <dbl>     <dbl>   <dbl>    <dbl>
-#> 1          1     9  1107  1116 0.992 0.00935  0.991   0.000202  0.0256   0.0129
-#> 2          2    72  1043  1115 0.935 0.0732   0.927   0.0256    0.146    0.0856
-#> 3          3   300   815  1115 0.731 0.293    0.707   0.146     0.484    0.315 
-#> 4          4   805   309  1114 0.277 0.697    0.303   0.484     0.900    0.692 
-#> 5          5   115    10   125 0.08  0.916    0.0844  0.900     0.929    0.914 
-#> 6          6   116     9   125 0.072 0.940    0.0600  0.929     0.952    0.940 
-#> 7          7   119     6   125 0.048 0.963    0.0372  0.952     0.972    0.962 
-#> 8          8   165     0   165 0     0.984    0.0162  0.972     0.997    0.985 
-#> # ℹ 9 more variables: R_b <dbl>, population_RMM_LL <dbl>, population_RMM <dbl>,
-#> #   population_RMM_UL <dbl>, population_CI <dbl>, bootstrap_RMM_LL <dbl>,
-#> #   bootstrap_RMM <dbl>, bootstrap_RMM_UL <dbl>, bootstrap_CI <dbl>
+#> # A tibble: 8 × 20
+#>   bin_number  TA_b  TD_b   N_b  EM_b AntiS_b AntiM_b     E_b bin_start bin_end
+#>        <int> <int> <int> <int> <dbl>   <dbl>   <dbl>   <dbl>     <dbl>   <dbl>
+#> 1          1     9  1107  1116 0.992 0.00935  0.991  0.00565  0.000202  0.0256
+#> 2          2    72  1043  1115 0.935 0.0732   0.927  0.0153   0.0256    0.146 
+#> 3          3   300   815  1115 0.731 0.293    0.707  0.0267   0.146     0.484 
+#> 4          4   805   309  1114 0.277 0.697    0.303  0.0270   0.484     0.900 
+#> 5          5   115    10   125 0.08  0.916    0.0844 0.0487   0.900     0.929 
+#> 6          6   116     9   125 0.072 0.940    0.0600 0.0416   0.929     0.952 
+#> 7          7   119     6   125 0.048 0.963    0.0372 0.0332   0.952     0.972 
+#> 8          8   165     0   165 0     0.984    0.0162 0.0192   0.972     0.997 
+#> # ℹ 10 more variables: midpoint <dbl>, R_b <dbl>, population_RMM_LL <dbl>,
+#> #   population_RMM <dbl>, population_RMM_UL <dbl>, population_CI <dbl>,
+#> #   bootstrap_RMM_LL <dbl>, bootstrap_RMM <dbl>, bootstrap_RMM_UL <dbl>,
+#> #   bootstrap_CI <dbl>
 ```
 
 ## Code of Conduct
