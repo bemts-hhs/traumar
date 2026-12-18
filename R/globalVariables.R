@@ -18,6 +18,7 @@ utils::globalVariables(c(
   "AntiM_b",
   "N_b",
   "R_b",
+  "E_b",
   "EM_b",
   "numerator",
   "denominator",

@@ -853,19 +853,39 @@ testthat::test_that("confidence intervals are correctly computed in final RMM", 
   set.seed(10232015)
 
   # Test missing Ps_col
-  df <- tibble::tibble(
-    Ps = plogis(rnorm(10000, mean = 2, sd = 1.5)),
-    survival = rbinom(10000, 1, prob = 0.9)
-  )
+  set.seed(10232015)
 
-  rmm_result <- rm_bin_summary(df, Ps, survival, n_samples = 100)
+  df <- tibble::tibble(
+    Ps = plogis(rnorm(10000, mean = 2, sd = 1.5))
+  ) |>
+    dplyr::mutate(
+      true_ps = pmin(
+        0.999,
+        pmax(0.001, Ps + rnorm(dplyr::n(), mean = 0, sd = 0.05))
+      ),
+      survival = rbinom(dplyr::n(), size = 1, prob = true_ps)
+    ) |>
+    dplyr::select(
+      Ps,
+      survival
+    )
+
+  rmm_result <- rm_bin_summary(
+    data = df,
+    Ps_col = Ps,
+    outcome_col = survival,
+    n_samples = 100,
+    Divisor1 = 5,
+    Divisor2 = 5,
+    seed = 11072019
+  )
 
   testthat::expect_true("bootstrap_RMM_LL" %in% names(rmm_result))
   testthat::expect_true("bootstrap_RMM_UL" %in% names(rmm_result))
   testthat::expect_true("bootstrap_CI" %in% names(rmm_result))
   testthat::expect_true(all(
     rmm_result$population_RMM_UL >= rmm_result$population_RMM_LL
-  )) # CI upper should be greater than lower
+  )) # CI upper should be greater than or equal to lower
 
   testthat::expect_true(
     all(
