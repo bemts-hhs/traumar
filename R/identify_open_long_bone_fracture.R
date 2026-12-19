@@ -12,7 +12,7 @@
 #'
 #' Included fracture groups:
 #'
-#' - Humerus: S42.0 and S42.2-S42.4
+#' - Humerus: S42.2-S42.4
 #' - Radius and ulna: S52.*
 #' - Femur: S72.0-S72.4 and S72.8-S72.9
 #' - Tibia and fibula: S82.1-S82.4, S82.6, and S82.9
@@ -25,7 +25,6 @@
 #' identification for SEQIC Indicator 14.
 #'
 #' @param x A character vector of ICD-10-CM diagnosis codes.
-#' @param ... Additional parameters passed to `base::grepl()`.
 #'
 #' @return
 #' A logical vector indicating whether each diagnosis code represents an
@@ -47,7 +46,7 @@
 #' @keywords internal
 #'
 #' @noRd
-is_open_long_bone_fracture <- function(x, ...) {
+is_open_long_bone_fracture <- function(x) {
   # Remove ICD-10-CM decimal separators so both ----
   # "S42.301B" and "S42301B" evaluate identically.
   x_normalized <- gsub(pattern = "\\.", replacement = "", x = x)
@@ -57,7 +56,7 @@ is_open_long_bone_fracture <- function(x, ...) {
   # the SEQIC definition for Indicator 14. The regular expression is built from
   # ICD-10-CM code stems representing:
 
-  #   - Humerus fractures (S42.0, S42.2-S42.4)
+  #   - Humerus fractures (S42.2-S42.4)
   #   - Radius and ulna fractures (S52.*)
   #   - Femur fractures (S72.0-S72.4, S72.8-S72.9)
   #   - Tibia and fibula fractures (S82.1-S82.4, S82.6, S82.9)

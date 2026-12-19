@@ -7,7 +7,7 @@
 # the SEQIC definition for Indicator 14. The regular expression is built from
 # ICD-10-CM code stems representing:
 
-#   - Humerus fractures (S42.0, S42.2-S42.4)
+#   - Humerus fractures (S42.2-S42.4)
 #   - Radius and ulna fractures (S52.*)
 #   - Femur fractures (S72.0-S72.4, S72.8-S72.9)
 #   - Tibia and fibula fractures (S82.1-S82.4, S82.6, S82.9)
@@ -20,7 +20,6 @@ long_bone_stems <- paste0(
   paste(
     c(
       # Humerus fractures
-      "S420",
       "S422",
       "S423",
       "S424",
