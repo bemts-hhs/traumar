@@ -23,14 +23,14 @@ Continuous Quality Improvement (CQI) and Process Improvement (PI) are
 essential pillars of healthcare, particularly in the care of injured
 patients. However, hospitals, trauma systems, and their trauma program
 managers (TPMs) often lack access to standardized quality measures
-derived from academic literature. The {traumar} package addresses this
+derived from academic literature. The `traumar` package addresses this
 gap by providing tools to calculate quality measures from trauma center
 or trauma system effectiveness and efficiency, to relative mortality
-efficiently and accurately. By automating these calculations, {traumar}
+efficiently and accurately. By automating these calculations, `traumar`
 empowers hospital systems, trauma networks, and TPMs to focus their
 efforts on analyzing outcomes and driving meaningful improvements in
 patient care. Whether you’re seeking to enhance PI initiatives or
-streamline CQI processes, {traumar} serves as a valuable resource for
+streamline CQI processes, `traumar` serves as a valuable resource for
 advancing trauma care quality.
 
 ## Installation
@@ -51,9 +51,9 @@ install.packages("traumar")
 
 ## Helper Functions
 
-{traumar} has many functions to help you in your data analysis journey!
+`traumar` has many functions to help you in your data analysis journey!
 In particular, if you do not presently have access to probability of
-survival data, {traumar} provides the `probability_of_survival()`
+survival data, `traumar` provides the `probability_of_survival()`
 function to do just that using the TRISS method. Check out the
 additional package documentation at
 <https://bemts-hhs.github.io/traumar/> where you can find examples of
@@ -61,7 +61,7 @@ each function the package has to offer.
 
 ## Trauma System Evaluation and Quality Improvement
 
-{traumar} includes functions to allow users to calculate the efficiency
+`traumar` includes functions to allow users to calculate the efficiency
 and effectiveness of one or more trauma centers, or even a trauma
 system. The `seqic_indicator_*` family of functions affords users the
 logic and formulas to assess their center or system on topics of
@@ -76,7 +76,7 @@ importance such as:
   time from decision to physical discharge
 - Trauma team activations
 - Under and over triage
-- …among many others. Please check the {traumar}
+- …among many others. Please check the `traumar`
   <https://bemts-hhs.github.io/traumar/> documentation to explore all
   these analytical opportunities
 
@@ -84,7 +84,7 @@ importance such as:
 
 The W-Score tells us how many survivals (or deaths) on average out of
 every 100 cases seen in a trauma center. Using R, we can do this with
-the {traumar} package.
+the `traumar` package.
 
 ### First, we will create the data for these examples
 
@@ -166,7 +166,7 @@ trauma_performance(data, Ps_col = Ps, outcome_col = death) |>
 The M and Z scores are calculated using methods defined in the
 literature (Champion et al., 1990, Flora, 1978) may not be meaningful if
 the distribution of the probability of survival measure is not similar
-enough to the Major Trauma Outcomes Study distribution. {traumar}
+enough to the Major Trauma Outcomes Study distribution. `traumar`
 provides a way to check this in your data analysis script, or even from
 the console. The `trauma_performance()` function does this under the
 hood for you, so you can get a read out of how much confidence you can
@@ -212,7 +212,7 @@ The Relative Mortality Metric (RMM) has a scale from -1 to 1.
 
 An important part of the approach Napoli et al. (2017) took was to
 modify the M-Score approach of looking at linear bins of the probability
-of survival distribution, and make it non-linear. The {traumar} package
+of survival distribution, and make it non-linear. The `traumar` package
 does this for you using Dr. Napoli’s method:
 
 ``` r
@@ -256,7 +256,7 @@ The RMM is sensitive to higher acuity patients, meaning that if a trauma
 center struggles with these patients, it will be reflected in the RMM.
 In contrast, the W-Score may mask declines in performance due to the
 influence of lower acuity patients via the MTOS Distribution. The
-{traumar} package automates RMM calculation as a single score using the
+`traumar` package automates RMM calculation as a single score using the
 nonlinear binning method from Napoli et al. (2017). The `rmm()` and
 `rm_bin_summary()` functions internally call `nonlinear_bins()` to
 generate the non-linear binning process. The function uses bootstrap
@@ -330,9 +330,41 @@ rm_bin_summary(
 #> #   bootstrap_CI <dbl>
 ```
 
+## Important Concepts
+
+### Record-Level Analysis
+
+Unless otherwise stated, `traumar` performs analyses at the record
+level.
+
+Counts, proportions, and quality indicators are calculated using the
+records supplied to a function after any internal filtering or
+deduplication steps. While many functions include a `unique_incident_id`
+argument and may remove duplicate records, users remain responsible for
+ensuring that their dataset represents the analytic unit of interest.
+
+For patient-level analyses, users should provide data that have already
+been deduplicated so that each incident or patient encounter appears
+only once.
+
+### Recommended Data Structure
+
+Many trauma quality indicators are most accurately calculated when:
+
+- each row represents a single trauma record or encounter;
+- each incident appears only once in the dataset;
+- diagnosis codes for a record are stored on that same row across
+  diagnosis fields (e.g., `dx1`, `dx2`, `dx3`, …);
+- joins that may create duplicate records or Cartesian product have been
+  resolved before analysis.
+
+Providing data in this format will generally produce results that most
+closely align with user expectations and published indicator
+definitions.
+
 ## Code of Conduct
 
-Please note that the traumar project is released with a [Contributor
+Please note that the `traumar` project is released with a [Contributor
 Code of
 Conduct](https://bemts-hhs.github.io/traumar/CODE_OF_CONDUCT.html). By
 contributing to this project, you agree to abide by its terms.

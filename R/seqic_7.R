@@ -4,10 +4,10 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Computes SEQIC Indicator 7, which measures the proportion of trauma patients
-#' arriving at the definitive care facility trauma centers (level I–IV) more
-#' than 180 minutes after injury. This indicator identifies delays in definitive
-#' care.
+#' Computes SEQIC Indicator 7, which measures the proportion of trauma records
+#' containing documentation of patients arriving at the definitive care facility
+#' trauma centers (level I–IV) more than 180 minutes after injury. This
+#' indicator identifies delays in definitive care.
 #'
 #' @inheritParams seqic_indicator_1
 #' @inheritParams seqic_indicator_6

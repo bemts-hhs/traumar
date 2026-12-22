@@ -68,8 +68,9 @@ levels. Optionally computes confidence intervals.
 \details{
 This function:
 \itemize{
-\item Filters to include only patients treated at trauma centers with
-levels specified in \code{included_levels} (default: Levels I–IV).
+\item Filters to include only records identifying patients treated at
+trauma centers with levels specified in \code{included_levels} (default: Levels
+I–IV).
 \item Deduplicates the dataset using \code{unique_incident_id} to ensure each
 incident is counted only once.
 \item Flags records with a \code{validity_score} greater than or equal to the

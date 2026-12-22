@@ -4,10 +4,11 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Calculates the proportion of EMS-transferred trauma patients who experienced
-#' delayed transfer from the emergency department (ED) based on disposition and
-#' decision-to-transfer time frames. This includes both overall rates and
-#' stratified results by trauma team activation status, with optional confidence
+#' Calculates the proportion of records containing documentation of
+#' EMS-transferred trauma patients who experienced delayed transfer from the
+#' emergency department (ED) based on disposition and decision-to-transfer time
+#' frames. This includes both overall rates and stratified results by trauma
+#' team activation status, with optional confidence
 #' intervals.
 #'
 #' @inheritParams seqic_indicator_1

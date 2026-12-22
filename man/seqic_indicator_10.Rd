@@ -71,13 +71,14 @@ include 95\% confidence intervals.
 Calculates three trauma system quality indicators related to trauma team
 activations where the patient was kept at the facility:
 \itemize{
-\item 10a: Proportion of patients meeting triage criteria (based on Injury
-Severity Score or Need For Trauma Intervention) who received low-level
-or no activation (undertriage).
-\item 10b: Proportion of patients not meeting triage criteria who received
-highest-level trauma activation (overtriage).
-\item 10c: Proportion of major trauma patients receiving a full activation
-(undertriage via Peng & Xiang, 2019).
+\item 10a: Proportion of records containing documentation of patients
+meeting triage criteria (based on Injury Severity Score or Need For Trauma
+Intervention) who received low-level or no activation (undertriage).
+\item 10b: Proportion of records containing documentation of patients not
+meeting triage criteria who received highest-level trauma activation
+(overtriage).
+\item 10c: Proportion of major trauma records containing documentation of
+patients receiving a full activation (undertriage via Peng & Xiang, 2019).
 
 (10a, 10b, 10c can be based on Injury Severity Score or Need For Trauma
 Intervention based on user choice)

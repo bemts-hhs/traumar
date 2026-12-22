@@ -78,8 +78,8 @@ timely documentation expectations.
 \details{
 This function:
 \itemize{
-\item Filters to include only patients treated at Level I–IV trauma
-centers.
+\item Filters to include only records identifying patients treated at Level
+I–IV trauma centers.
 \item Excludes records from facilities specified by the user, if
 applicable.
 \item Deduplicates by \code{unique_incident_id} to ensure each incident is

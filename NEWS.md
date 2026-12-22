@@ -58,6 +58,12 @@
 
 ## Bug Fixes and Documentation
 
+- Improved documentation in functions that previously referred to "patients"
+  to clarify that traumar analyzes records rather than individuals. Counts,
+  proportions, and other summary measures are calculated at the record level
+  unless the user supplies a dataset that has been deduplicated to the patient
+  level using `unique_incident_id` or another appropriate identifier.
+  
 - Fixed documentation inconsistencies in `trauma_performance()` and `trauma_case_mix()` related to outcome coding and validation of survival probability (`Ps`) values ([#60](https://github.com/bemts-hhs/traumar/issues/60), [#61](https://github.com/bemts-hhs/traumar/issues/61)).
 
 - Fixed incorrect survivor and death counts reported by `trauma_case_mix()`. Survivors are now correctly coded as `0` and decedents as `1`, consistent with package conventions and documentation ([#61](https://github.com/bemts-hhs/traumar/issues/61)).

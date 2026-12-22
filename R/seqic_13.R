@@ -20,8 +20,9 @@
 #'
 #' This function:
 #' \itemize{
-#'   \item Filters to include only patients treated at trauma centers with
-#'   levels specified in `included_levels` (default: Levels I–IV).
+#'   \item Filters to include only records identifying patients treated at
+#'   trauma centers with levels specified in `included_levels` (default: Levels
+#'   I–IV).
 #'   \item Deduplicates the dataset using `unique_incident_id` to ensure each
 #'   incident is counted only once.
 #'   \item Flags records with a `validity_score` greater than or equal to the

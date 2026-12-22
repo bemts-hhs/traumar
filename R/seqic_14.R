@@ -24,7 +24,7 @@
 #'   bare column names using `c()`. The supplied diagnosis fields are evaluated
 #'   using `is_open_long_bone_fracture()`. A patient is included in the
 #'   denominator when at least one diagnosis field contains a qualifying open
-#'   long bone fracture ICD-10-CM code.
+#'   long bone fracture ICD-10-CM code. See Details.
 #' @param antibiotic_therapy Character or factor variable indicating whether
 #'   antibiotic therapy was administered. This function assumes a value of
 #'   `"Yes"` indicates documented antibiotic administration. All other values,
@@ -35,21 +35,30 @@
 #'   administration.
 #'
 #' @details
+#'
+#' Records are deduplicated using `unique_incident_id`; however, users should
+#' ensure their input dataset is structured with one row per patient encounter
+#' whenever possible. Datasets containing multiple rows per incident due to
+#' joins, expanded diagnosis tables, or Cartesian product may yield unexpected
+#' results despite internal deduplication. Best results are obtained when each
+#' incident appears only once and all available diagnosis codes are stored
+#' within diagnosis fields on the same record (e.g. comma separated).
+#'
 #' This function:
 #' \itemize{
 #'   \item Filters records to the specified trauma center levels.
 #'   \item Deduplicates records using `unique_incident_id`.
 #'   \item Searches one or more ICD-10-CM diagnosis fields for qualifying open
 #'   long bone fractures using `is_open_long_bone_fracture()`.
-#'   \item Identifies patients with documented antibiotic administration.
-#'   \item Identifies patients receiving antibiotics within 60 minutes of
+#'   \item Identifies patient records with documented antibiotic administration.
+#'   \item Identifies patient records receiving antibiotics within 60 minutes of
 #'   arrival.
 #'   \item Calculates the primary SEQIC Indicator 14 performance measure:
-#'   percent of qualifying open long bone fracture patients receiving
+#'   percent of qualifying open long bone fracture patient records receiving
 #'   antibiotics within 60 minutes of arrival.
 #'   \item Calculates additional supporting measures describing antibiotic
-#'   administration rates, timeliness among patients receiving antibiotics,
-#'   and missing door-to-antibiotic documentation.
+#'   administration rates, timeliness among patient records receiving
+#'   antibiotics, and missing door-to-antibiotic documentation.
 #'   \item Optionally calculates 95\% confidence intervals for the primary
 #'   SEQIC Indicator 14 measure using Wilson or Clopper-Pearson methods.
 #' }
@@ -77,34 +86,34 @@
 #' A list `seqic_14` containing:
 #' \itemize{
 #'   \item `numerator_14` - Number of qualifying open long bone fracture
-#'   patients receiving antibiotics within 60 minutes.
+#'   patient records receiving antibiotics within 60 minutes.
 #'   \item `denominator_14` - Total number of qualifying open long bone
-#'   fracture patients.
+#'   fracture patient records.
 #'   \item `seqic_14` - Primary SEQIC Indicator 14 performance estimate.
 #' }
 #'
 #' A second list `seqic_14_supplemental` containing:
 #' \itemize{
-#'   \item `total_antibiotics` - Number of patients with documented antibiotic
-#'   administration regardless of diagnosis.
-#'   \item `antibiotics_documented` - Number of qualifying patients with
+#'   \item `total_antibiotics` - Number of patient records with documented
+#'   antibiotic administration regardless of diagnosis.
+#'   \item `antibiotics_documented` - Number of qualifying patient records with
 #'   documented antibiotic administration.
-#'   \item `pct_antibiotics_documented` - Percent of qualifying patients with
-#'   documented antibiotic administration.
-#'   \item `antibiotics_not_documented` - Number of qualifying patients
+#'   \item `pct_antibiotics_documented` - Percent of qualifying patient records
+#'   with documented antibiotic administration.
+#'   \item `antibiotics_not_documented` - Number of qualifying patient records
 #'   without documented antibiotic administration.
-#'   \item `pct_antibiotics_not_documented` - Percent of qualifying patients
-#'   without documented antibiotic administration.
-#'   \item `abx_le_60_documented` - Number of patients receiving
+#'   \item `pct_antibiotics_not_documented` - Percent of qualifying patient
+#'   records without documented antibiotic administration.
+#'   \item `abx_le_60_documented` - Number of patient records receiving
 #'   antibiotics within 60 minutes among those with documented antibiotic
 #'   administration.
 #'   \item `pct_abx_le_60_documented` - Percent receiving antibiotics within
 #'   60 minutes among those with documented antibiotic administration.
-#'   \item `missing_door_to_abx` - Number of qualifying patients with missing
-#'   door-to-antibiotic times.
-#'   \item `pct_missing_door_to_abx` - Percent of qualifying patients with
+#'   \item `missing_door_to_abx` - Number of qualifying patient records with
 #'   missing door-to-antibiotic times.
-#'   \item `missing_door_to_abx_documented` - Number of patients with
+#'   \item `pct_missing_door_to_abx` - Percent of qualifying patient records
+#'   with missing door-to-antibiotic times.
+#'   \item `missing_door_to_abx_documented` - Number of patient records with
 #'   documented antibiotic administration but missing door-to-antibiotic
 #'   times.
 #'   \item `pct_missing_door_to_abx_documented` - Percent of documented

@@ -75,10 +75,10 @@ confidence intervals are provided optionally.
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
 Computes SEQIC Indicator 4a and 4b for trauma center performance. Indicator
-4a captures the proportion of deceased trauma patients at trauma level I–IV
-facilities who had an autopsy performed. Indicator 4b identifies deceased
-trauma patients with a prolonged length of stay (LOS > 3 days) but without an
-autopsy.
+4a captures the proportion of records that document deceased trauma patients
+at trauma level I–IV facilities who had an autopsy performed. Indicator 4b
+identifies records that document deceased trauma patients with a prolonged
+length of stay (LOS > 3 days) but without an autopsy.
 }
 \details{
 This function:
@@ -88,11 +88,11 @@ This function:
 disposition.
 \item Deduplicates by \code{unique_incident_id} to ensure one record per
 incident.
-\item For Indicator 4a, calculates the proportion of deceased patients who
-received an autopsy.
-\item For Indicator 4b, calculates the proportion of deceased patients with
-a hospital or ED length of stay greater than 72 hours (4320 minutes) and no
-autopsy performed.
+\item For Indicator 4a, calculates the proportion of records containing
+documentation of deceased patients who received an autopsy.
+\item For Indicator 4b, calculates the proportion of records containing
+documentation of deceased patients with a hospital or ED length of stay
+greater than 72 hours (4320 minutes) and no autopsy performed.
 }
 }
 \note{

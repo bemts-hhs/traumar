@@ -29,7 +29,7 @@ Description: Hospitals, hospital systems, and even trauma systems that
     trauma hospital populations and samples, please see the following
     publications - Peng & Xiang (2016) <doi:10.1016/j.ajem.2016.08.061>,
     Beam et al. (2022) <doi:10.23937/2474-3674/1510136>, Roden-Foreman et
-    al. (2017) <doi:10.1097/JTN.0000000000000283>.
+    al. (2017) <doi:10.1097/JTN.0000000000000283>. 
 License: MIT + file LICENSE
 URL: https://bemts-hhs.github.io/traumar/,
     https://github.com/bemts-hhs/traumar

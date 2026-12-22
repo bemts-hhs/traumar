@@ -4,9 +4,9 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Calculates the proportion of patients who survived based on risk groups
-#' existing in the data among trauma patients transported to Level I–IV trauma
-#' centers.
+#' Calculates the proportion of records containing documentation of patients who
+#' survived based on risk groups existing in the data among trauma patients
+#' transported to Level I–IV trauma centers. 
 #'
 #' @inheritParams seqic_indicator_1
 #' @param mortality_indicator A logical, character, or factor variable

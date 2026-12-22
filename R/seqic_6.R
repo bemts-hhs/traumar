@@ -5,10 +5,11 @@
 #' `r lifecycle::badge("experimental")`
 #'
 #' Computes SEQIC Indicator 6 for trauma system quality monitoring. This
-#' indicator measures the proportion of patients presenting with a Glasgow Coma
-#' Scale (GCS) score < 9 who arrive at a trauma level I–IV center more than 180
-#' minutes after injury. It excludes patients transferred out of the facility
-#' and focuses on those transferred into a facility.
+#' indicator measures the proportion of records containing documentation of
+#' patients presenting with a Glasgow Coma Scale (GCS) score < 9 who arrive at a
+#' trauma level I–IV center more than 180 minutes after injury. It excludes
+#' patients transferred out of the facility and focuses on those transferred
+#' into a facility.
 #'
 #' @inheritParams seqic_indicator_1
 #' @param transfer_out_indicator Column name indicating whether the patient was
@@ -33,11 +34,12 @@
 #'   \item Deduplicates records using `unique_incident_id`.
 #'   \item Calculates:
 #'     \itemize{
-#'       \item {Numerator:} Patients with low GCS (< 9) who arrived more than
+#'       \item {Numerator:} Records containing documentation of patients with
+#'       low GCS (< 9) who arrived more than
 #'         180 minutes after injury, were transferred in, and not transferred
 #'         out.
-#'       \item {Denominator:} All patients with low GCS (< 9) who were
-#'         transferred in and not transferred out.
+#'       \item {Denominator:} All records containing documentation of patients
+#'       with low GCS (< 9) who were transferred in and not transferred out.
 #'     }
 #'   \item Optionally calculates Wilson or Clopper-Pearson confidence intervals
 #'     for the resulting proportion if `calculate_ci` is specified.

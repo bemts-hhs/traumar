@@ -74,10 +74,11 @@ intervals.
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
 Computes SEQIC Indicator 6 for trauma system quality monitoring. This
-indicator measures the proportion of patients presenting with a Glasgow Coma
-Scale (GCS) score < 9 who arrive at a trauma level I–IV center more than 180
-minutes after injury. It excludes patients transferred out of the facility
-and focuses on those transferred into a facility.
+indicator measures the proportion of records containing documentation of
+patients presenting with a Glasgow Coma Scale (GCS) score < 9 who arrive at a
+trauma level I–IV center more than 180 minutes after injury. It excludes
+patients transferred out of the facility and focuses on those transferred
+into a facility.
 }
 \details{
 This function:
@@ -87,11 +88,12 @@ I–IV.
 \item Deduplicates records using \code{unique_incident_id}.
 \item Calculates:
 \itemize{
-\item {Numerator:} Patients with low GCS (< 9) who arrived more than
+\item {Numerator:} Records containing documentation of patients with
+low GCS (< 9) who arrived more than
 180 minutes after injury, were transferred in, and not transferred
 out.
-\item {Denominator:} All patients with low GCS (< 9) who were
-transferred in and not transferred out.
+\item {Denominator:} All records containing documentation of patients
+with low GCS (< 9) who were transferred in and not transferred out.
 }
 \item Optionally calculates Wilson or Clopper-Pearson confidence intervals
 for the resulting proportion if \code{calculate_ci} is specified.

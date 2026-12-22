@@ -25,12 +25,12 @@
 #'     incident.
 #'   \item Calculates four sub-measures:
 #'     \itemize{
-#'       \item {Indicator 5a:} Proportion of patients with a blood
-#'         alcohol test performed.
+#'       \item {Indicator 5a:} Proportion of records containing documentation
+#'       of a blood alcohol test performed.
 #'       \item {Indicator 5b:} Among those tested, the proportion with
 #'         BAC > 0.
-#'       \item {Indicator 5c:} Proportion of patients with any recorded
-#'         drug screen result.
+#'       \item {Indicator 5c:} Proportion of records containing documentation
+#'       of any recorded drug screen result.
 #'       \item {Indicator 5d:} Among those with a drug result, the
 #'         proportion that included a known positive drug (e.g., opioids,
 #'         cocaine, THC).

@@ -4,13 +4,14 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Calculates SEQIC Indicator 11, which estimates the proportion of minor trauma
-#' patients who were transferred into a trauma center and remained in the
-#' Emergency Department for less than 24 hours. This indicator is designed to
-#' identify potential overtriage events within the trauma system. Minor trauma
-#' patients are identified using the Injury Severity Score (ISS < 9). Patients
-#' must not have been transferred out and must have been received at a trauma
-#' center level included in `included_levels`.
+#' Calculates SEQIC Indicator 11, which estimates the proportion of records
+#' containing documentation of minor trauma patients who were transferred into a
+#' trauma center and remained in the Emergency Department for less than 24
+#' hours. This indicator is designed to identify potential overtriage events
+#' within the trauma system. Minor trauma patients are identified using the
+#' Injury Severity Score (ISS < 9). Patients must not have been transferred out
+#' and must have been received at a trauma center level included in
+#' `included_levels`.
 #'
 #' @inheritParams seqic_indicator_1
 #' @inheritParams seqic_indicator_4
@@ -19,17 +20,17 @@
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
 #' @returns A tibble summarizing the numerator, denominator, and proportion of
-#'   overtriaged patients (Indicator 11), with optional 95% confidence
-#'   intervals.
+#'   records with overtriaged patients (Indicator 11), with optional 95%
+#'   confidence intervals.
 #'
 #' @details
 #'
 #' This function:
 #' \itemize{
-#'   \item Filters the dataset to include only patients treated at trauma
-#'   centers designated Level I through IV.
-#'   \item Excludes patients transferred out and retains only those received by
-#'   the trauma center.
+#'   \item Filters the dataset to include only records containing documentation
+#'   of patients treated at trauma centers designated Level I through IV.
+#'   \item Excludes records containing documentation of patients transferred out
+#'   and retains only those received by the trauma center.
 #'   \item Deduplicates incident-level records using `unique_incident_id`.
 #'   \item Classifies patients as low-risk based on the  Injury Severity Score
 #'   (ISS < 9).
