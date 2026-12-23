@@ -39,7 +39,11 @@
 #' @param response_time Numeric variable representing the time (in minutes)
 #'   to provider response.
 #' @param trauma_team_activation_provider Column identifying the responding
-#'   provider for trauma activation.
+#'   trauma team member. This variable is used to distinguish individual trauma
+#'   team member response records within the same incident. Indicators 1c and 1f
+#'   use the combination of `unique_incident_id` and
+#'   `trauma_team_activation_provider` to count unique responding trauma team
+#'   members when determining missing response-time documentation.
 #' @param groups Additional columns passed as a vector of strings to
 #'   `dplyr::summarize()` via the `.by` argument for grouped summaries. Defaults
 #'   to `NULL`.
@@ -50,21 +54,40 @@
 #'   `NULL`.
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
-#' @details This function filters and summarizes trauma records to calculate
-#' SEQIC Indicators 1a through 1f:
+#' @details
+#'
+#' Data are expected to be structured at the trauma team member level, where a
+#' single trauma activation (incident) may have multiple associated trauma team
+#' member records. For indicators assessing timeliness of response (1a, 1b, 1d,
+#' and 1e), the function identifies the first eligible provider response within
+#' an incident and evaluates whether that response met the specified time
+#' threshold. For indicators assessing missing documentation (1c and 1f), trauma
+#' team members meeting the inclusion criteria are counted individually after
+#' deduplication by incident and provider.
+#'
+#' This function filters and summarizes trauma records to calculate SEQIC
+#' Indicators 1a through 1f:
 #' \itemize{
 #'   \item 1a: Proportion of Level 1 activations at Level I/II centers with
 #'   surgical response <= 15 minutes.
 #'   \item 1b: Same as 1a, but includes Level III centers and uses <= 30 minutes.
-#'   \item 1c: Proportion of Level 1 activations with missing surgical response
-#'   time.
+#'   \item 1c: 1c: Proportion of eligible Surgery/Trauma team member response
+#'   records among Level 1 activations with a missing response time.
 #'   \item 1d/e: Response within 5 and 20 minutes, respectively, for specific
 #'   provider types and activation levels, includes level I-IV trauma centers.
-#'   \item 1f: Proportion of missing response times among the group in 1d/e,
-#'   includes level I-IV trauma centers.
+#'   \item 1f: 1f: Proportion of eligible trauma team member response records
+#'   included in 1d/e with a missing response time.
 #' }
 #'
-#' @note This function:
+#' @note
+#'
+#' For measures evaluating missing response-time documentation (1c and 1f), the
+#' unit of analysis is the trauma team member rather than the trauma activation.
+#' If multiple eligible trauma team members are documented for a single
+#' incident, each unique incident-provider combination contributes to the
+#' denominator.
+#'
+#' This function:
 #' \itemize{
 #'   \item Filters trauma records to those with a trauma team activation level
 #'   of "Level 1" and/or "Level 2" based on the indicator.

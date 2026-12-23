@@ -4,26 +4,34 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' This function calculates Indicator 3, a measure of the proportion of trauma
-#' incidents where the probability of survival is recorded. It filters the data
-#' by trauma center level (I-IV), excluding burn cases, and computes the
-#' proportion of incidents with a valid probability of survival value.
+#' This function calculates SEQIC Indicator 3, which measures the proportion of
+#' eligible trauma incidents with a documented probability of survival value.
+#' The measure includes trauma incidents from Level I-IV trauma centers,
+#' excludes burn injuries, and evaluates documentation completeness after
+#' reducing the data to one record per unique incident.
 #'
 #' @inheritParams seqic_indicator_1
 #' @param trauma_type A column name indicating the type of trauma. The function
 #'   filters out "Burn" cases.
-#' @param probability_of_survival A column name for the probability of survival
-#'   for each incident.
+#' @param probability_of_survival A column name containing the probability of
+#'   survival for each incident.
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
-#' @details This function:
+#' @details
+#'
+#' Data may contain multiple records associated with the same trauma incident.
+#' Because Indicator 3 is an incident-level measure, records are deduplicated
+#' using `unique_incident_id` before calculating the numerator and
+#' denominator. Each eligible incident contributes only once to the measure.
+#'
+#' This function:
 #' \itemize{
 #'   \item Filters trauma records to those with a trauma center level of I–IV.
 #'   \item Excludes records with a trauma type of "Burn".
 #'   \item Deduplicates by `unique_incident_id` to ensure one record per
 #'   incident.
-#'   \item Calculates the proportion of records with a non-missing
-#'   `probability_of_survival`.
+#'   \item Calculates the proportion of eligible trauma incidents with a
+#'   documented (non-missing) `probability_of_survival` value.
 #' }
 #'
 #' @note

@@ -57,15 +57,23 @@ intervals are provided optionally.
 
 This function calculates System Evaluation and Quality Improvement Committee
 (SEQIC) Indicator 2. This indicator evaluates the proportion of trauma
-incidents with missing documented incident time across Level I–IV trauma
-centers.
+incidents with a missing documented incident time across Level I–IV trauma
+centers. When multiple records exist for the same trauma incident, records
+are collapsed to a single incident prior to calculation.
 }
 \details{
+Data may contain multiple records for the same trauma incident (e.g.,
+multiple trauma team members associated with a single activation). Because
+SEQIC Indicator 2 evaluates documentation completeness at the incident level,
+records are deduplicated using \code{unique_incident_id} before calculating the
+measure.
+
 This function:
 \itemize{
 \item Filters trauma records to those with a trauma center level of I–IV.
-\item Deduplicates by \code{unique_incident_id} to ensure one record per
-incident.
+\item Deduplicates records by \code{unique_incident_id}, retaining a single
+record for each trauma incident regardless of the number of associated
+trauma team member records.
 \item Calculates the proportion of cases missing \code{incident_time}.
 }
 }

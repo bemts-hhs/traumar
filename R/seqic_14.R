@@ -21,10 +21,14 @@
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
 #' @param icd10_dx_cols One or more ICD-10-CM diagnosis columns supplied as
-#'   bare column names using `c()`. The supplied diagnosis fields are evaluated
-#'   using `is_open_long_bone_fracture()`. A patient is included in the
-#'   denominator when at least one diagnosis field contains a qualifying open
-#'   long bone fracture ICD-10-CM code. See Details.
+#'   bare column names using `c()`. Each supplied column should contain all
+#'   diagnosis codes associated with a record for that field. Diagnosis fields
+#'   are evaluated using `is_open_long_bone_fracture()`. A record is included
+#'   in the denominator when at least one supplied diagnosis field contains a
+#'   qualifying open long bone fracture ICD-10-CM code. For best results,
+#'   datasets should follow a one-row-per-record structure, with diagnosis
+#'   information stored in one or more diagnosis columns rather than spread
+#'   across multiple rows. See Details.
 #' @param antibiotic_therapy Character or factor variable indicating whether
 #'   antibiotic therapy was administered. This function assumes a value of
 #'   `"Yes"` indicates documented antibiotic administration. All other values,
