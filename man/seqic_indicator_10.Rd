@@ -38,11 +38,15 @@ indicate no transfer out.}
 activation level (e.g., \code{"Level 1"}, \code{"Level 2"}, \code{"Level 3"},
 \code{"Consultation"}). Must be character or factor.}
 
-\item{iss}{Optional numeric column representing the Injury Severity Score.}
+\item{iss}{Optional numeric column containing the Injury Severity Score
+(ISS). When supplied, triage appropriateness is evaluated using the
+Cribari methodology, where ISS > 15 indicates major trauma and ISS < 9
+indicates minor trauma.}
 
-\item{nfti}{Optional column indicating Need For Trauma Intervention
-classification of positive or negative. Should be character, factor, or
-logical.}
+\item{nfti}{Optional column containing Need For Trauma Intervention (NFTI)
+classifications. When supplied, positive NFTI records are treated as
+major trauma and negative NFTI records are treated as minor trauma for
+triage evaluation.}
 
 \item{groups}{Optional character vector of column names used for grouping
 results.}
@@ -88,12 +92,41 @@ Users may stratify results by one or more grouping variables and optionally
 compute confidence intervals.
 }
 \details{
+Data may contain multiple rows associated with the same trauma record.
+Because Indicator 10 is a record-level measure, records are deduplicated
+using \code{unique_incident_id} prior to calculation. Each eligible trauma
+record contributes only once to the numerator and denominator for each
+sub-measure.
+
 This function:
 \itemize{
 \item Restricts analysis to Level I–IV trauma centers.
 \item Removes duplicate incidents using \code{unique_incident_id}.
 \item Classifies each record as meeting or not meeting triage criteria
 based on ISS or NFTI logic.
+\item Restricts analysis to trauma records retained at the reporting
+facility (i.e., not transferred out).
+\item Classifies trauma records as major or minor trauma using either
+ISS- or NFTI-based methodology.
+\item Defines a full trauma team activation as an activation level
+matching \code{"Level 1"}. All other activation levels and missing activation
+values are treated as limited or no activation.
+\item Restricts analysis to trauma records retained at the reporting
+facility (i.e., not transferred out).
+\item Classifies trauma records as major or minor trauma using either
+ISS- or NFTI-based methodology.
+\item Calculates the following measures:
+\itemize{
+\item {10a (Undertriage):} Major trauma records receiving limited or
+no trauma team activation divided by all records receiving limited or
+no trauma team activation.
+\item {10b (Overtriage):} Minor trauma records receiving a full trauma
+team activation divided by all records receiving a full trauma team
+activation.
+\item {10c (Undertriage, Peng & Xiang):} Major trauma records
+receiving limited or no trauma team activation divided by all major
+trauma records.
+}
 \item Optionally computes 95\% confidence intervals for each indicator.
 }
 

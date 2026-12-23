@@ -4,16 +4,24 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Computes SEQIC Indicator 7, which measures the proportion of trauma records
-#' containing documentation of patients arriving at the definitive care facility
-#' trauma centers (level I–IV) more than 180 minutes after injury. This
-#' indicator identifies delays in definitive care.
+#' Computes SEQIC Indicator 7, which measures the proportion of eligible trauma
+#' records in which patients arrived at the definitive care trauma center more
+#' than 180 minutes after injury. This indicator is intended to identify delays
+#' in arrival to definitive trauma care among patients who were not transferred
+#' out of the reporting facility.
 #'
 #' @inheritParams seqic_indicator_1
 #' @inheritParams seqic_indicator_6
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
-#' @details This function:
+#' @details
+#'
+#' Data may contain multiple rows associated with the same trauma record.
+#' Because Indicator 7 is a record-level measure, records are deduplicated
+#' using `unique_incident_id` prior to calculation. Each eligible trauma
+#' record contributes only once to the numerator and denominator.
+#'
+#' This function:
 #' \itemize{
 #'   \item Filters the dataset to trauma center levels I through IV.
 #'   \item Deduplicates the dataset by `unique_incident_id`.
@@ -21,8 +29,13 @@
 #'   after injury.
 #'   \item Identifies definitive care records where the patient arrived greater
 #'   than 180 minutes after the time of injury.
-#'   \item Returns a summarized tibble with the number of such cases
-#'   (numerator), total eligible records (denominator), and the proportion.
+#'   \item Calculates the measure using the following definitions:
+#'     \itemize{
+#'       \item {Numerator:} Eligible trauma records with a documented
+#'       `time_from_injury_to_arrival` greater than 180 minutes.
+#'       \item {Denominator:} Eligible trauma records not transferred out of
+#'       the reporting facility.
+#'     }
 #'   \item Optionally includes 95% confidence intervals if `calculate_ci` is
 #'   specified.
 #' }
@@ -31,6 +44,10 @@
 #'
 #' The user must ensure all columns are correctly passed and that time values
 #' are numeric and measured in minutes.
+#'
+#' Trauma records are considered eligible when
+#' `transfer_out_indicator` is coded as `FALSE` or `"No"`. Records
+#' indicating transfer out are excluded from the denominator.
 #'
 #' @return A tibble summarizing SEQIC Indicator 7 results. Includes numerator,
 #'   denominator, and proportion. 95% confidence intervals are included if

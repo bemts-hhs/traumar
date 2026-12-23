@@ -20,26 +20,36 @@
 #'   patient was transferred into the trauma center. Logical, character, or
 #'   factor type. Values representing "Yes" (e.g., TRUE, "Yes") indicate
 #'   transfer in.
-#' @param low_GCS_indicator Column name for identifying patients with a
-#'   Glasgow Coma Scale score less than 9. Logical, character, or factor type.
+#' @param low_GCS_indicator Column indicating whether a patient met the low GCS
+#'   criterion (GCS < 9). Indicator 6 does not calculate the Glasgow Coma Scale
+#'   threshold internally; users must supply a variable identifying qualifying
+#'   patients.
 #' @param time_from_injury_to_arrival Column name representing the time
 #'   in minutes from injury occurrence to arrival at the trauma center. Numeric
 #'   type.
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
-#' @details This function:
+#' @details
+#'
+#' Data may contain multiple rows associated with the same trauma record.
+#' Because Indicator 6 is an record-level measure, records are deduplicated
+#' using `unique_incident_id` prior to calculation. Each eligible trauma
+#' record contributes only once to the numerator and denominator for each
+#' sub-measure.
+#'
+#' This function:
 #' \itemize{
 #'   \item Filters to trauma center records from facilities at trauma levels
 #'   I–IV.
 #'   \item Deduplicates records using `unique_incident_id`.
 #'   \item Calculates:
 #'     \itemize{
-#'       \item {Numerator:} Records containing documentation of patients with
-#'       low GCS (< 9) who arrived more than
-#'         180 minutes after injury, were transferred in, and not transferred
-#'         out.
+#'       \item {Numerator:} Eligible trauma records involving patients with a
+#'         low GCS (< 9), transfer into the reporting trauma center, no
+#'         transfer out, and a documented injury-to-arrival time greater than
+#'         180 minutes.
 #'       \item {Denominator:} All records containing documentation of patients
-#'       with low GCS (< 9) who were transferred in and not transferred out.
+#'         with low GCS (< 9) who were transferred in and not transferred out.
 #'     }
 #'   \item Optionally calculates Wilson or Clopper-Pearson confidence intervals
 #'     for the resulting proportion if `calculate_ci` is specified.
@@ -50,6 +60,10 @@
 #' Users must ensure input columns are appropriately coded and standardized.
 #' Transfer and GCS indicators should use consistent logical or textual
 #' representations.
+#'
+#' Transfer status is determined using values equal to `TRUE` or `"Yes"` for
+#' `receiving_indicator` and values equal to `FALSE` or `"No"` for
+#' `transfer_out_indicator`.
 #'
 #' @return A tibble summarizing SEQIC Indicator 6 results. Includes numerator,
 #'   denominator, calculated proportion, and optionally 95% confidence

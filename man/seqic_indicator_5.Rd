@@ -27,14 +27,15 @@ include in the analysis.  Defaults to \code{c("I", "II", "III", "IV")}.}
 
 \item{unique_incident_id}{Unique identifier for each record.}
 
-\item{blood_alcohol_content}{Unquoted column name for blood alcohol
-concentration. Numeric. A non-missing value indicates a test was performed.
-Values greater than zero are considered positive results.}
+\item{blood_alcohol_content}{Unquoted column containing blood alcohol
+concentration results. A non-missing value is interpreted as evidence that
+alcohol testing was performed. Values greater than zero are considered
+positive alcohol screens for Indicator 5b.}
 
-\item{drug_screen}{Unquoted column name for the drug screen result. Character
-or factor. May contain keywords (e.g., "opioid", "cocaine", "none"). The
-keywords used in this function correspond to the National Trauma Data Bank
-(NTDB) field values for the corresponding data element.}
+\item{drug_screen}{Unquoted column containing drug screen results. Indicator
+5c identifies documented drug screening results using NTDB-related keyword
+matching. Indicator 5d identifies positive drug screens using a predefined
+set of substance-related keywords (e.g., opioids, cocaine, THC,}
 
 \item{groups}{Additional columns passed as a vector of strings to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
@@ -63,11 +64,17 @@ Optionally includes 95\% confidence intervals.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Computes SEQIC Indicator 5a–5d for trauma system quality monitoring. These
-indicators measure alcohol and drug screening rates among trauma patients at
-trauma level I–IV facilities.
+Computes SEQIC Indicators 5a–5d for trauma system quality monitoring. These
+indicators evaluate alcohol and drug screening documentation and positivity
+rates among trauma records treated at Level I-IV trauma centers.
 }
 \details{
+Data may contain multiple rows associated with the same trauma record.
+Because Indicator 5 is an record-level measure, records are deduplicated
+using \code{unique_incident_id} prior to calculation. Each eligible trauma
+record contributes only once to the numerator and denominator for each
+sub-measure.
+
 This function:
 \itemize{
 \item Filters to trauma records at trauma levels I–IV.
@@ -93,6 +100,10 @@ of known substances. Matching is case-insensitive.
 Users must ensure input columns are correctly named and contain standardized
 values where applicable. Drug screen values should ideally use consistent
 naming or be mapped to recognizable substance terms prior to function use.
+
+Drug screen measures are based on keyword matching rather than clinical
+interpretation. Values not matching the predefined keyword set used by the
+function will not be counted in Indicators 5c or 5d.
 }
 \examples{
 # Packages

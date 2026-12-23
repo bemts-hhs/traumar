@@ -4,12 +4,10 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Calculates the proportion of records containing documentation of
-#' EMS-transferred trauma patients who experienced delayed transfer from the
-#' emergency department (ED) based on disposition and decision-to-transfer time
-#' frames. This includes both overall rates and stratified results by trauma
-#' team activation status, with optional confidence
-#' intervals.
+#' Calculates ED transfer timeliness measures for trauma records that include
+#' patients that were transferred out of a Level I-IV trauma center after
+#' arrival by a qualifying EMS transport method. Results are reported overall
+#' and stratified by trauma team activation status and risk group.
 #'
 #' @inheritParams seqic_indicator_1
 #' @inheritParams seqic_indicator_4
@@ -31,6 +29,12 @@
 #'
 #' @details
 #'
+#' Data may contain multiple rows associated with the same trauma record.
+#' Because Indicator 9 is a record-level measure, records are deduplicated
+#' using `unique_incident_id` prior to calculation. Each eligible trauma
+#' record contributes only once to the numerator and denominator for each
+#' sub-measure.
+#'
 #'  This function:
 #' \itemize{
 #'   \item Filters the dataset to include only transfers out from trauma centers
@@ -45,20 +49,36 @@
 #'   \item Stratifies results by trauma team activation status and
 #'   one or more grouping variables.
 #'   \item Stratifies results by risk groups and one or more grouping variables.
-#'   \item Returns a summarized tibble with the number of delayed cases
-#'   (numerator), eligible records (denominator), and the proportion for each
-#'   delay threshold.
+#'   \item Restricts analysis to trauma records from included trauma center
+#'   levels that were transferred out of the reporting facility and arrived by
+#'   a qualifying EMS transport method.
+#'   \item Calculates the following measures:
+#'     \itemize{
+#'       \item {9a:} ED length of stay greater than 120 minutes.
+#'       \item {9b:} ED length of stay greater than 180 minutes.
+#'       \item {9c:} Time from ED arrival to transfer decision greater than
+#'       60 minutes.
+#'       \item {9d:} Time from ED arrival to transfer decision greater than
+#'       120 minutes.
+#'       \item {9e:} Time from transfer decision to ED departure greater than
+#'       60 minutes.
+#'       \item {9f:} Time from transfer decision to ED departure greater than
+#'       120 minutes.
+#'     }
+#'   \item For all six measures, the denominator consists of eligible trauma
+#'   records meeting the transfer and EMS transport inclusion criteria.
 #'   \item Optionally includes 95% confidence intervals if `calculate_ci =
 #'   TRUE`.
 #' }
 #'
 #' @note
 #'
-#' This function calculates discharge timeliness outcomes for patients
-#' transported to trauma centers, stratified by risk of mortality. Risk
-#' groups—low, moderate, and high— are defined by the Iowa System Evaluation and
-#' Quality Improvement Committee (SEQIC) as described below. Users may also
-#' apply alternative risk stratification methods if preferred.
+#' This function evaluates timeliness of interfacility transfer processes for
+#' trauma records related to patients requiring transfer from the reporting
+#' trauma center. Risk groups—low, moderate, and high— are defined by the Iowa
+#' System Evaluation and Quality Improvement Committee (SEQIC) as described
+#' below. Users may also apply alternative risk stratification methods if
+#' preferred.
 #'
 #' \itemize{
 #'   \item Abnormal Physiology Criteria: GCS 3–5; Respirations <5 or >30 per
@@ -73,17 +93,24 @@
 #' pre-processed to include the necessary fields without missing critical
 #' identifiers or timestamps.
 #'
+#' Records transported by private vehicle, public vehicle, walk-in arrival, or
+#' transport methods documented as unknown, not recorded, not applicable, or
+#' other are excluded from analysis.
+#'
+#' Indicator 9 does not derive risk groups internally. Users must provide a
+#' pre-calculated risk classification through `risk_group`.
+#'
 #' @returns
 #' A list of four tibbles, with optional 95% confidence intervals:
 #' \itemize{
-#'   \item{`seqic_9_all`}: Proportion of transferred trauma patients with ED
+#'   \item{`all`}: Proportion of transferred trauma patients with ED
 #'   discharge or decision delays >2 or >3 hours, grouped by optional
 #'   variables.
-#'   \item{`seqic_9_activations`}: Same proportions as above, further stratified
+#'   \item{`activations`}: Same proportions as above, further stratified
 #'   by trauma team activation status.
-#'   \item{`seqic_9_risk`}: Same proportions as above, further stratified by
+#'   \item{`risk_groups`}: Same proportions as above, further stratified by
 #'   risk groups.
-#'   \item{`seqic_9_activations_risk`}: Same proportions as above, further
+#'   \item{`activations_risk_groups`}: Same proportions as above, further
 #'   stratified by risk groups and trauma team activation status.
 #' }
 #'

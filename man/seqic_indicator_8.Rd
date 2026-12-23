@@ -29,10 +29,12 @@ include in the analysis.  Defaults to \code{c("I", "II", "III", "IV")}.}
 
 \item{mortality_indicator}{A logical, character, or factor variable
 indicating whether the patient died at the trauma center. Accepts values
-like \code{TRUE}/\code{FALSE} or \code{"Yes"}/\code{"No"}.}
+like \code{TRUE}/\code{FALSE} or \code{"Yes"}/\code{"No"}. Survivors are defined as records
+where \code{mortality_indicator} is not equal to \code{TRUE} or \code{"Yes"}.}
 
-\item{risk_group}{A character or factor column indicating the patient's risk
-group (e.g., "High", "Moderate", "Low"). See risk definitions below.}
+\item{risk_group}{A character or factor column containing the risk category
+assigned to each trauma record. Indicator 8 does not derive risk groups
+internally; users must supply a pre-calculated risk classification.}
 
 \item{groups}{Additional columns passed as a vector of strings to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
@@ -56,8 +58,9 @@ Wilson intervals. Defaults to \code{TRUE}.}
 \value{
 A named list with two tibbles:
 
-\code{overall}: A tibble summarizing overall mortality among trauma patients,
-grouped by the variables specified in \code{groups}. Columns include:
+\code{overall}: A tibble summarizing overall mortality documented in supplied
+trauma records, grouped by the variables specified in \code{groups}. Columns
+include:
 
 \itemize{
 \item \code{numerator_8_all} (number of survivors),
@@ -85,11 +88,16 @@ specified).
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Calculates the proportion of records containing documentation of patients who
-survived based on risk groups existing in the data among trauma patients
-transported to Level I–IV trauma centers.
+Calculates overall survival and risk-stratified survival among trauma
+records from Level I-IV trauma centers. Results are reported for all eligible
+trauma records combined and separately by the supplied \code{risk_group} variable.
 }
 \details{
+Data may contain multiple rows associated with the same trauma record.
+Because Indicator 8 is a record-level measure, records are deduplicated
+using \code{unique_incident_id} prior to calculation. Each eligible trauma
+record contributes only once to the numerator and denominator for overall
+
 \itemize{
 \item Filters the dataset to include only trauma center levels I through
 IV.
@@ -99,8 +107,16 @@ record per incident.
 factor, and identifies survivors as those with values of \code{FALSE} or \code{"No"}.
 \item Requires a predefined \code{risk_group} variable representing categories
 such as "Low", "Moderate", or "High" risk.
-\item Calculates overall survival proportions and survival proportions
-stratified by risk group.
+\item Calculates the measure using the following definitions:
+\itemize{
+\item {Overall survival numerator:} Trauma records not identified as
+deceased (\code{mortality_indicator} not equal to \code{TRUE} or \code{"Yes"}).
+\item {Overall survival denominator:} All eligible trauma records.
+\item {Risk-stratified numerator:} Trauma records not identified as
+deceased within each level of \code{risk_group}.
+\item {Risk-stratified denominator:} All eligible trauma records
+within each level of \code{risk_group}.
+}
 \item Optionally includes 95\% confidence intervals using binomial methods
 if \code{calculate_ci} is specified.
 }
@@ -111,6 +127,11 @@ to trauma centers, stratified by risk of mortality. Risk groups—low,
 moderate, and high— are defined by the Iowa System Evaluation and Quality
 Improvement Committee (SEQIC) as described below. Users may also apply
 alternative risk stratification methods if preferred.
+
+The function does not validate that the supplied risk groups conform to
+SEQIC definitions. Any user-supplied risk classification may be used,
+although SEQIC-defined categories are recommended for statewide reporting
+and benchmarking.
 
 \itemize{
 \item Abnormal Physiology Criteria: GCS 3–5; Respirations <5 or >30 per

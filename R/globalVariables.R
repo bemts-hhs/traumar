@@ -1,4 +1,24 @@
+###___________________________________________________________________________
+# Declare non-standard evaluation (NSE) variables used throughout the package.
+# These variables are referenced dynamically by dplyr, tidyselect, and related
+# tidyverse workflows, which can trigger "no visible binding for global
+# variable" NOTES during R CMD check. Registering them here informs CRAN checks
+# that these symbols are intentionally created or referenced at runtime and
+# should not be treated as undefined objects.
+###___________________________________________________________________________
 utils::globalVariables(c(
+  "abx_le_60_documented",
+  "abx_within_60",
+  "antibiotic_documented",
+  "antibiotics_documented",
+  "antibiotics_not_documented",
+  "denominator_14",
+  "missing_door_to_abx",
+  "missing_door_to_abx_documented",
+  "numerator_14",
+  "open_long_bone_fracture",
+  "pct_missing_door_to_abx_documented",
+  "total_missing_door_to_abx",
   "MTOS_distribution",
   "valid_trauma_types",
   "type",

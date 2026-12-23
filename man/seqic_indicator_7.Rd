@@ -63,12 +63,18 @@ requested.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Computes SEQIC Indicator 7, which measures the proportion of trauma records
-containing documentation of patients arriving at the definitive care facility
-trauma centers (level I–IV) more than 180 minutes after injury. This
-indicator identifies delays in definitive care.
+Computes SEQIC Indicator 7, which measures the proportion of eligible trauma
+records in which patients arrived at the definitive care trauma center more
+than 180 minutes after injury. This indicator is intended to identify delays
+in arrival to definitive trauma care among patients who were not transferred
+out of the reporting facility.
 }
 \details{
+Data may contain multiple rows associated with the same trauma record.
+Because Indicator 7 is a record-level measure, records are deduplicated
+using \code{unique_incident_id} prior to calculation. Each eligible trauma
+record contributes only once to the numerator and denominator.
+
 This function:
 \itemize{
 \item Filters the dataset to trauma center levels I through IV.
@@ -77,8 +83,13 @@ This function:
 after injury.
 \item Identifies definitive care records where the patient arrived greater
 than 180 minutes after the time of injury.
-\item Returns a summarized tibble with the number of such cases
-(numerator), total eligible records (denominator), and the proportion.
+\item Calculates the measure using the following definitions:
+\itemize{
+\item {Numerator:} Eligible trauma records with a documented
+\code{time_from_injury_to_arrival} greater than 180 minutes.
+\item {Denominator:} Eligible trauma records not transferred out of
+the reporting facility.
+}
 \item Optionally includes 95\% confidence intervals if \code{calculate_ci} is
 specified.
 }
@@ -86,6 +97,10 @@ specified.
 \note{
 The user must ensure all columns are correctly passed and that time values
 are numeric and measured in minutes.
+
+Trauma records are considered eligible when
+\code{transfer_out_indicator} is coded as \code{FALSE} or \code{"No"}. Records
+indicating transfer out are excluded from the denominator.
 }
 \examples{
 # Packages

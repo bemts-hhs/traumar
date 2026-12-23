@@ -44,8 +44,11 @@ measured in minutes.}
 
 \item{unique_incident_id}{Unique identifier for each record.}
 
-\item{autopsy}{Unquoted column name indicating whether an autopsy was
-performed. Expected values: \code{"Yes"} or \code{NA}.}
+\item{autopsy}{Unquoted column indicating whether an autopsy was performed.
+Indicator 4a considers records with a value of \code{"Yes"} as having a
+documented autopsy. Indicator 4b identifies eligible records indicating
+deceased patients where the autopsy field is missing or not equal to
+\code{"Yes"}.}
 
 \item{groups}{Additional columns passed as a vector of strings to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
@@ -81,13 +84,19 @@ identifies records that document deceased trauma patients with a prolonged
 length of stay (LOS > 3 days) but without an autopsy.
 }
 \details{
+Data may contain multiple rows associated with the same trauma record.
+Because Indicators 4a and 4b are record-level measures, records are
+deduplicated using \code{unique_incident_id} before calculation. Each eligible
+deceased trauma patient record contributes only once to the numerator and
+denominator.
+
 This function:
 \itemize{
 \item Filters trauma records to those with a trauma center level of I–IV.
-\item Identifies records where the patient died, based on ED or hospital
-disposition.
-\item Deduplicates by \code{unique_incident_id} to ensure one record per
-incident.
+\item Identifies trauma records where either the ED disposition or
+hospital disposition is documented as \code{"Deceased/Expired"}.
+\item Deduplicates records by \code{unique_incident_id}, retaining one record
+for each unique trauma record.
 \item For Indicator 4a, calculates the proportion of records containing
 documentation of deceased patients who received an autopsy.
 \item For Indicator 4b, calculates the proportion of records containing
@@ -99,6 +108,13 @@ greater than 72 hours (4320 minutes) and no autopsy performed.
 Users must ensure appropriate column names are passed and data is
 pre-processed to include the necessary fields without missing critical
 identifiers or timestamps.
+
+Records indicating a deceased trauma patient are identified when either
+\code{ed_disposition} or \code{hospital_disposition} is documented as
+\code{"Deceased/Expired"}.
+
+For Indicator 4b, a record is considered to have a prolonged length of stay
+case when either \code{ed_LOS} or \code{hospital_LOS} exceeds 4,320 minutes (72 hours).
 }
 \examples{
 # Packages

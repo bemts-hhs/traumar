@@ -61,24 +61,24 @@ intervals are provided optionally.
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
 This function calculates SEQIC Indicator 3, which measures the proportion of
-eligible trauma incidents with a documented probability of survival value.
-The measure includes trauma incidents from Level I-IV trauma centers,
+eligible trauma records with a documented probability of survival value.
+The measure includes trauma records from Level I-IV trauma centers,
 excludes burn injuries, and evaluates documentation completeness after
-reducing the data to one record per unique incident.
+reducing the data to one record per unique record.
 }
 \details{
-Data may contain multiple records associated with the same trauma incident.
-Because Indicator 3 is an incident-level measure, records are deduplicated
+Data may contain multiple rows associated with the same trauma record.
+Because Indicator 3 is an record-level measure, records are deduplicated
 using \code{unique_incident_id} before calculating the numerator and
-denominator. Each eligible incident contributes only once to the measure.
+denominator. Each eligible record contributes only once to the measure.
 
 This function:
 \itemize{
 \item Filters trauma records to those with a trauma center level of I–IV.
 \item Excludes records with a trauma type of "Burn".
 \item Deduplicates by \code{unique_incident_id} to ensure one record per
-incident.
-\item Calculates the proportion of eligible trauma incidents with a
+record.
+\item Calculates the proportion of eligible trauma records with a
 documented (non-missing) \code{probability_of_survival} value.
 }
 }

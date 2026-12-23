@@ -21,17 +21,28 @@
 #'   documented as "Deceased/Expired".
 #' @param hospital_LOS Column for the calculated hospital length of stay,
 #'   measured in minutes.
-#' @param autopsy Unquoted column name indicating whether an autopsy was
-#'   performed. Expected values: `"Yes"` or `NA`.
+#' @param autopsy Unquoted column indicating whether an autopsy was performed.
+#'   Indicator 4a considers records with a value of `"Yes"` as having a
+#'   documented autopsy. Indicator 4b identifies eligible records indicating
+#'   deceased patients where the autopsy field is missing or not equal to
+#'   `"Yes"`.
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
-#' @details This function:
+#' @details
+#'
+#' Data may contain multiple rows associated with the same trauma record.
+#' Because Indicators 4a and 4b are record-level measures, records are
+#' deduplicated using `unique_incident_id` before calculation. Each eligible
+#' deceased trauma patient record contributes only once to the numerator and
+#' denominator.
+#'
+#' This function:
 #' \itemize{
 #'   \item Filters trauma records to those with a trauma center level of I–IV.
-#'   \item Identifies records where the patient died, based on ED or hospital
-#'   disposition.
-#'   \item Deduplicates by `unique_incident_id` to ensure one record per
-#'   incident.
+#'   \item Identifies trauma records where either the ED disposition or
+#'   hospital disposition is documented as `"Deceased/Expired"`.
+#'   \item Deduplicates records by `unique_incident_id`, retaining one record
+#'   for each unique trauma record.
 #'   \item For Indicator 4a, calculates the proportion of records containing
 #'   documentation of deceased patients who received an autopsy.
 #'   \item For Indicator 4b, calculates the proportion of records containing
@@ -44,6 +55,14 @@
 #' Users must ensure appropriate column names are passed and data is
 #' pre-processed to include the necessary fields without missing critical
 #' identifiers or timestamps.
+#'
+#' Records indicating a deceased trauma patient are identified when either
+#' `ed_disposition` or `hospital_disposition` is documented as
+#' `"Deceased/Expired"`.
+#'
+#'
+#' For Indicator 4b, a record is considered to have a prolonged length of stay
+#' case when either `ed_LOS` or `hospital_LOS` exceeds 4,320 minutes (72 hours).
 #'
 #' @return A tibble summarizing SEQIC Indicator 4a and 4b results. Includes
 #'   numerator, denominator, and performance rate for the indicator. 95%
