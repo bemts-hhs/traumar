@@ -4,11 +4,8 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' This function calculates SEQIC Indicator 3, which measures the proportion of
-#' eligible trauma records with a documented probability of survival value.
-#' The measure includes trauma records from Level I-IV trauma centers,
-#' excludes burn injuries, and evaluates documentation completeness after
-#' reducing the data to one record per unique record.
+#' This function calculates SEQIC Indicator 3, measures documentation
+#' completeness for the probability-of-survival field.
 #'
 #' @inheritParams seqic_indicator_1
 #' @param trauma_type A column name indicating the type of trauma. The function
@@ -29,7 +26,7 @@
 #'   \item Filters trauma records to those with a trauma center level of I–IV.
 #'   \item Excludes records with a trauma type of "Burn".
 #'   \item Deduplicates by `unique_incident_id` to ensure one record per
-#'   record.
+#'   `unique_incident_id`.
 #'   \item Calculates the proportion of eligible trauma records with a
 #'   documented (non-missing) `probability_of_survival` value.
 #' }

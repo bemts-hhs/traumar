@@ -4,12 +4,8 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Computes SEQIC Indicator 6 for trauma system quality monitoring. This
-#' indicator measures the proportion of records containing documentation of
-#' patients presenting with a Glasgow Coma Scale (GCS) score < 9 who arrive at a
-#' trauma level I–IV center more than 180 minutes after injury. It excludes
-#' patients transferred out of the facility and focuses on those transferred
-#' into a facility.
+#' Computes SEQIC Indicator 6 for trauma system quality monitoring, which
+#' measures delayed arrival among eligible trauma patient records.
 #'
 #' @inheritParams seqic_indicator_1
 #' @param transfer_out_indicator Column name indicating whether the patient was

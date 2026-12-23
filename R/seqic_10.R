@@ -56,10 +56,6 @@
 #'   \item Defines a full trauma team activation as an activation level
 #'   matching `"Level 1"`. All other activation levels and missing activation
 #'   values are treated as limited or no activation.
-#'   \item Restricts analysis to trauma records retained at the reporting
-#'   facility (i.e., not transferred out).
-#'   \item Classifies trauma records as major or minor trauma using either
-#'   ISS- or NFTI-based methodology.
 #'   \item Calculates the following measures:
 #'     \itemize{
 #'       \item {10a (Undertriage):} Major trauma records receiving limited or

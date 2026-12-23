@@ -63,11 +63,8 @@ requested.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Computes SEQIC Indicator 7, which measures the proportion of eligible trauma
-records in which patients arrived at the definitive care trauma center more
-than 180 minutes after injury. This indicator is intended to identify delays
-in arrival to definitive trauma care among patients who were not transferred
-out of the reporting facility.
+Computes SEQIC Indicator 7, which measures delays in arrival to definitive
+trauma care.
 }
 \details{
 Data may contain multiple rows associated with the same trauma record.
@@ -79,10 +76,6 @@ This function:
 \itemize{
 \item Filters the dataset to trauma center levels I through IV.
 \item Deduplicates the dataset by \code{unique_incident_id}.
-\item Creates a logical flag for arrivals occurring more than 180 minutes
-after injury.
-\item Identifies definitive care records where the patient arrived greater
-than 180 minutes after the time of injury.
 \item Calculates the measure using the following definitions:
 \itemize{
 \item {Numerator:} Eligible trauma records with a documented
@@ -99,8 +92,7 @@ The user must ensure all columns are correctly passed and that time values
 are numeric and measured in minutes.
 
 Trauma records are considered eligible when
-\code{transfer_out_indicator} is coded as \code{FALSE} or \code{"No"}. Records
-indicating transfer out are excluded from the denominator.
+\code{transfer_out_indicator} is coded as \code{FALSE} or \code{"No"}.
 }
 \examples{
 # Packages

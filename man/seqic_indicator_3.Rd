@@ -60,11 +60,8 @@ intervals are provided optionally.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-This function calculates SEQIC Indicator 3, which measures the proportion of
-eligible trauma records with a documented probability of survival value.
-The measure includes trauma records from Level I-IV trauma centers,
-excludes burn injuries, and evaluates documentation completeness after
-reducing the data to one record per unique record.
+This function calculates SEQIC Indicator 3, measures documentation
+completeness for the probability-of-survival field.
 }
 \details{
 Data may contain multiple rows associated with the same trauma record.
@@ -77,7 +74,7 @@ This function:
 \item Filters trauma records to those with a trauma center level of I–IV.
 \item Excludes records with a trauma type of "Burn".
 \item Deduplicates by \code{unique_incident_id} to ensure one record per
-record.
+\code{unique_incident_id}.
 \item Calculates the proportion of eligible trauma records with a
 documented (non-missing) \code{probability_of_survival} value.
 }

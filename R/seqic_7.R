@@ -4,11 +4,8 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Computes SEQIC Indicator 7, which measures the proportion of eligible trauma
-#' records in which patients arrived at the definitive care trauma center more
-#' than 180 minutes after injury. This indicator is intended to identify delays
-#' in arrival to definitive trauma care among patients who were not transferred
-#' out of the reporting facility.
+#' Computes SEQIC Indicator 7, which measures delays in arrival to definitive
+#' trauma care.
 #'
 #' @inheritParams seqic_indicator_1
 #' @inheritParams seqic_indicator_6
@@ -25,10 +22,6 @@
 #' \itemize{
 #'   \item Filters the dataset to trauma center levels I through IV.
 #'   \item Deduplicates the dataset by `unique_incident_id`.
-#'   \item Creates a logical flag for arrivals occurring more than 180 minutes
-#'   after injury.
-#'   \item Identifies definitive care records where the patient arrived greater
-#'   than 180 minutes after the time of injury.
 #'   \item Calculates the measure using the following definitions:
 #'     \itemize{
 #'       \item {Numerator:} Eligible trauma records with a documented
@@ -46,8 +39,7 @@
 #' are numeric and measured in minutes.
 #'
 #' Trauma records are considered eligible when
-#' `transfer_out_indicator` is coded as `FALSE` or `"No"`. Records
-#' indicating transfer out are excluded from the denominator.
+#' `transfer_out_indicator` is coded as `FALSE` or `"No"`.
 #'
 #' @return A tibble summarizing SEQIC Indicator 7 results. Includes numerator,
 #'   denominator, and proportion. 95% confidence intervals are included if

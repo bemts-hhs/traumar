@@ -74,14 +74,8 @@ confidence intervals.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Calculates SEQIC Indicator 11, which estimates the proportion of records
-containing documentation of minor trauma patients who were transferred into a
-trauma center and remained in the Emergency Department for less than 24
-hours. This indicator is designed to identify potential overtriage events
-within the trauma system. Minor trauma patients are identified using the
-Injury Severity Score (ISS < 9). Patients must not have been transferred out
-and must have been received at a trauma center level included in
-\code{included_levels}.
+Calculates SEQIC Indicator 11, which identifies potential overtriage among
+minor-trauma patients with short ED stays.
 }
 \details{
 This function:
@@ -96,9 +90,6 @@ and retains only those received by the trauma center.
 \item Flags low-risk patients who were discharged from the ED in under 24
 hours.
 \item Stratifies results by one or more user-defined grouping variables.
-\item Returns a summarized tibble with the number of eligible low-risk
-short-stay discharges (numerator), all received patients meeting inclusion
-criteria (denominator), and the resulting proportion.
 \item Optionally includes 95\% confidence intervals if \code{calculate_ci} is
 specified.
 }

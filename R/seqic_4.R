@@ -4,11 +4,9 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Computes SEQIC Indicator 4a and 4b for trauma center performance. Indicator
-#' 4a captures the proportion of records that document deceased trauma patients
-#' at trauma level I–IV facilities who had an autopsy performed. Indicator 4b
-#' identifies records that document deceased trauma patients with a prolonged
-#' length of stay (LOS > 3 days) but without an autopsy.
+#' Computes SEQIC Indicator 4a and 4b for trauma center performance, which is
+#' the evaluation of autopsy documentation and prolonged stays without autopsy
+#' among trauma records that indicate deceased patients.
 #'
 #' @inheritParams seqic_indicator_1
 #' @param ed_disposition Column representing the emergency department
@@ -59,10 +57,6 @@
 #' Records indicating a deceased trauma patient are identified when either
 #' `ed_disposition` or `hospital_disposition` is documented as
 #' `"Deceased/Expired"`.
-#'
-#'
-#' For Indicator 4b, a record is considered to have a prolonged length of stay
-#' case when either `ed_LOS` or `hospital_LOS` exceeds 4,320 minutes (72 hours).
 #'
 #' @return A tibble summarizing SEQIC Indicator 4a and 4b results. Includes
 #'   numerator, denominator, and performance rate for the indicator. 95%

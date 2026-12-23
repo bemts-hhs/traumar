@@ -77,11 +77,9 @@ confidence intervals are provided optionally.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Computes SEQIC Indicator 4a and 4b for trauma center performance. Indicator
-4a captures the proportion of records that document deceased trauma patients
-at trauma level I–IV facilities who had an autopsy performed. Indicator 4b
-identifies records that document deceased trauma patients with a prolonged
-length of stay (LOS > 3 days) but without an autopsy.
+Computes SEQIC Indicator 4a and 4b for trauma center performance, which is
+the evaluation of autopsy documentation and prolonged stays without autopsy
+among trauma records that indicate deceased patients.
 }
 \details{
 Data may contain multiple rows associated with the same trauma record.
@@ -112,9 +110,6 @@ identifiers or timestamps.
 Records indicating a deceased trauma patient are identified when either
 \code{ed_disposition} or \code{hospital_disposition} is documented as
 \code{"Deceased/Expired"}.
-
-For Indicator 4b, a record is considered to have a prolonged length of stay
-case when either \code{ed_LOS} or \code{hospital_LOS} exceeds 4,320 minutes (72 hours).
 }
 \examples{
 # Packages
