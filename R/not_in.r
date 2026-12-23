@@ -37,7 +37,7 @@
 #'
 `%not_in%` <- function(x, y) {
   # this function is now deprecated as of 1.2.7
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     when = "1.2.7",
     what = "`%not_in%`()",
     with = "base::`%notin%`()",

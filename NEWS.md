@@ -98,6 +98,11 @@
    [#55](https://github.com/bemts-hhs/traumar/issues/55),
    [#58](https://github.com/bemts-hhs/traumar/issues/58))
 
+## Deprecation
+
+- `%not_in%` will now produce a deprecation error. Users are still encouraged to
+  use `%notin%` from `base`. 
+
 
 # traumar 1.2.7
 - Deprecated `%not_in%` in favor of the `base` R `%notin%` operator (available
