@@ -72,21 +72,11 @@ include 95\% confidence intervals.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Calculates three trauma system quality indicators related to trauma team
-activations where the patient was kept at the facility:
-\itemize{
-\item 10a: Proportion of records containing documentation of patients
-meeting triage criteria (based on Injury Severity Score or Need For Trauma
-Intervention) who received low-level or no activation (undertriage).
-\item 10b: Proportion of records containing documentation of patients not
-meeting triage criteria who received highest-level trauma activation
-(overtriage).
-\item 10c: Proportion of major trauma records containing documentation of
-patients receiving a full activation (undertriage via Peng & Xiang, 2019).
-
-(10a, 10b, 10c can be based on Injury Severity Score or Need For Trauma
-Intervention based on user choice)
-}
+Calculates SEQIC Indicator 10, a set of trauma team activation
+appropriateness measures used to evaluate undertriage and overtriage among
+trauma records retained at the reporting trauma center. Triage performance
+may be assessed using either Injury Severity Score (ISS)-based or Need For
+Trauma Intervention (NFTI)-based methodology.
 
 Users may stratify results by one or more grouping variables and optionally
 compute confidence intervals.
@@ -133,6 +123,10 @@ trauma records.
 Users must ensure appropriate column names are passed and data is
 pre-processed to include the necessary fields without missing critical
 identifiers or timestamps.
+}
+\note{
+Exactly one of \code{iss} or \code{nfti} must be supplied. Providing both variables
+or neither variable will result in an error.
 }
 \examples{
 # Packages
