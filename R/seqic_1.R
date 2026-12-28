@@ -8,7 +8,10 @@
 #' (SEQIC) Indicator 1 (subparts a through f). These indicators assess the
 #' timeliness and type of provider response (e.g., surgeon, mid-level,
 #' physician) to trauma alerts based on trauma team activation level, hospital
-#' trauma level, and time to provider presence. Confidence intervals can
+#' trauma level, and time to provider presence.  The first eligible provider is
+#' determined from documented response times only. Missing response time
+#' documentation is evaluated separately through indicators 1c and 1f and is not
+#' included in timeliness measure denominators. Confidence intervals can
 #' optionally be calculated for the proportion, using either the Wilson or
 #' Clopper-Pearson method.
 #'
@@ -78,6 +81,10 @@
 #'   \item 1f: 1f: Proportion of eligible trauma team member response records
 #'   included in 1d/e with a missing response time.
 #' }
+#'
+#' For indicators 1a, 1b, 1d, and 1e, records with missing response times are
+#' excluded prior to identifying the first eligible responding provider for an
+#' incident.
 #'
 #' @note
 #'
@@ -311,15 +318,20 @@ seqic_indicator_1 <- function(
   seqic_1a <- data |>
     dplyr::filter(
       {{ trauma_team_activation_level }} == "Level 1",
-      {{ trauma_team_physician_service_type }} == "Surgery/Trauma",
-      {{ level }} %in% c("I", "II")
+      grepl(
+        pattern = provider_group_1ac,
+        x = {{ trauma_team_physician_service_type }},
+        ignore.case = TRUE
+      ),
+      {{ level }} %in% c("I", "II"),
+      !is.na({{ response_time }})
     ) |>
     dplyr::group_by({{ unique_incident_id }}) |>
     dplyr::slice_min({{ response_time }}, n = 1, with_ties = FALSE) |>
     dplyr::ungroup() |>
     dplyr::summarize(
       numerator_1a = sum({{ response_time }} <= 15, na.rm = TRUE),
-      denominator_1a = sum(!is.na({{ response_time }})),
+      denominator_1a = dplyr::n(),
       seqic_1a = dplyr::if_else(
         denominator_1a > 0,
         numerator_1a / denominator_1a,
@@ -349,7 +361,11 @@ seqic_indicator_1 <- function(
   seqic_1b <- data |>
     dplyr::filter(
       {{ trauma_team_activation_level }} == "Level 1",
-      {{ trauma_team_physician_service_type }} == "Surgery/Trauma",
+      grepl(
+        pattern = provider_group_1ac,
+        x = {{ trauma_team_physician_service_type }},
+        ignore.case = TRUE
+      ),
       {{ level }} %in% c("I", "II", "III"),
       !is.na({{ response_time }})
     ) |>
@@ -358,7 +374,7 @@ seqic_indicator_1 <- function(
     dplyr::ungroup() |>
     dplyr::summarize(
       numerator_1b = sum({{ response_time }} <= 30, na.rm = TRUE),
-      denominator_1b = sum(!is.na({{ response_time }})),
+      denominator_1b = dplyr::n(),
       seqic_1b = dplyr::if_else(
         denominator_1b > 0,
         numerator_1b / denominator_1b,
@@ -388,7 +404,11 @@ seqic_indicator_1 <- function(
   seqic_1c <- data |>
     dplyr::filter(
       {{ trauma_team_activation_level }} == "Level 1",
-      {{ trauma_team_physician_service_type }} == "Surgery/Trauma",
+      grepl(
+        pattern = provider_group_1ac,
+        x = {{ trauma_team_physician_service_type }},
+        ignore.case = TRUE
+      ),
       {{ level }} %in% c("I", "II", "III")
     ) |>
     dplyr::distinct(
@@ -437,39 +457,32 @@ seqic_indicator_1 <- function(
       dplyr::full_join(seqic_1c, by = dplyr::join_by(!!!rlang::syms(groups)))
   }
 
-  # Create a provider group string vector to clean up code ----
-  provider_group_1de <- c(
-    "Surgery/Trauma",
-    "Emergency Medicine",
-    "Family Practice",
-    "Nurse Practitioner",
-    "Physician Assistant",
-    "Surgery Senior Resident",
-    "Hospitalist",
-    "Internal Medicine"
-  )
-
   # Indicators 1d and 1e – Broader provider group, Level I-IV centers. ----
   # 1d: Arrival within 5 minutes; 1e: Arrival within 20 minutes.
   seqic_1de <- data |>
     dplyr::filter(
       {{ trauma_team_activation_level }} %in% c("Level 1", "Level 2"),
-      {{ trauma_team_physician_service_type }} %in% provider_group_1de,
-      {{ level }} %in% {{ included_levels }}
+      grepl(
+        pattern = provider_group_1de,
+        x = {{ trauma_team_physician_service_type }},
+        ignore.case = TRUE
+      ),
+      {{ level }} %in% {{ included_levels }},
+      !is.na({{ response_time }})
     ) |>
     dplyr::group_by({{ unique_incident_id }}) |>
     dplyr::slice_min({{ response_time }}, n = 1, with_ties = FALSE) |>
     dplyr::ungroup() |>
     dplyr::summarize(
       numerator_1d = sum({{ response_time }} <= 5, na.rm = TRUE),
-      denominator_1d = sum(!is.na({{ response_time }})),
+      denominator_1d = dplyr::n(),
       seqic_1d = dplyr::if_else(
         denominator_1d > 0,
         numerator_1d / denominator_1d,
         NA_real_
       ),
       numerator_1e = sum({{ response_time }} <= 20, na.rm = TRUE),
-      denominator_1e = sum(!is.na({{ response_time }})),
+      denominator_1e = dplyr::n(),
       seqic_1e = dplyr::if_else(
         denominator_1e > 0,
         numerator_1e / denominator_1e,
@@ -510,7 +523,11 @@ seqic_indicator_1 <- function(
   seqic_1f <- data |>
     dplyr::filter(
       {{ trauma_team_activation_level }} %in% c("Level 1", "Level 2"),
-      {{ trauma_team_physician_service_type }} %in% provider_group_1de,
+      grepl(
+        pattern = provider_group_1de,
+        x = {{ trauma_team_physician_service_type }},
+        ignore.case = TRUE
+      ),
       {{ level }} %in% {{ included_levels }}
     ) |>
     dplyr::distinct(

@@ -14,15 +14,16 @@
 #'   alcohol testing was performed. Values greater than zero are considered
 #'   positive alcohol screens for Indicator 5b.
 #' @param drug_screen Unquoted column containing drug screen results. Indicator
-#'   5c identifies documented drug screening results using NTDB-related keyword
-#'   matching. Indicator 5d identifies positive drug screens using a predefined
-#'   set of substance-related keywords (e.g., opioids, cocaine, THC,
+#'   Indicator 5c identifies documented drug screening results using a
+#'   predefined set of NTDB-aligned drug-screen values. Indicator 5d identifies
+#'   positive drug screens using a predefined set of substance-related values
+#'   (e.g., opioids, cocaine, THC, benzodiazepines, methamphetamine).
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
 #' @details
 #'
 #' Data may contain multiple rows associated with the same trauma record.
-#' Because Indicator 5 is an record-level measure, records are deduplicated
+#' Because Indicator 5 is a record-level measure, records are deduplicated
 #' using `unique_incident_id` prior to calculation. Each eligible trauma
 #' record contributes only once to the numerator and denominator for each
 #' sub-measure.
@@ -54,9 +55,10 @@
 #' values where applicable. Drug screen values should ideally use consistent
 #' naming or be mapped to recognizable substance terms prior to function use.
 #'
-#' Drug screen measures are based on keyword matching rather than clinical
-#' interpretation. Values not matching the predefined keyword set used by the
-#' function will not be counted in Indicators 5c or 5d.
+#' Drug screen measures are based on matching documented drug-screen values to a
+#' predefined NTDB-aligned value set. Values not matching the predefined value
+#' set will not be counted as documented drug-screen results for Indicators 5c
+#' or 5d.
 #'
 #' @return A tibble summarizing SEQIC Indicator 5a–5d results. Includes
 #'   numerator, denominator, and calculated proportion for each measure.
@@ -92,7 +94,6 @@
 #' @author Nicolas Foss, Ed.D., MS
 #'
 #' @export
-
 seqic_indicator_5 <- function(
   data,
   level,
@@ -207,57 +208,6 @@ seqic_indicator_5 <- function(
     type = "error",
     logic = "or"
   )
-
-  ###___________________________________________________________________________
-  ### Set up drug-related keyword matching via regular expressions ----
-  ###___________________________________________________________________________
-
-  # Options are consistent with the National Trauma Data Bank ----
-  # responses as of the 2025 release
-  # Define keyword vectors
-  drug_keywords <- c(
-    "alcohol",
-    "bzo",
-    "benzodiazepine",
-    "amp",
-    "amphetamine",
-    "coc",
-    "cocaine",
-    "thc",
-    "cannabinoid",
-    "opi",
-    "opioid",
-    "pcp",
-    "phencyclidine",
-    "bar",
-    "barbiturate",
-    "mamp",
-    "methamphetamine",
-    "mdma",
-    "ectasy",
-    "mtd",
-    "methadone",
-    "tca",
-    "tricyclic antidepressant",
-    "oxy",
-    "oxycodone",
-    "none",
-    "other"
-  )
-
-  # keywords for a positive test ----
-  positive_drug_keywords <- setdiff(drug_keywords, "none")
-
-  # Collapse into regular expression strings ----
-  drug_pattern_terms <- stringr::str_c(drug_keywords, collapse = "|")
-  positive_drug_pattern_terms <- stringr::str_c(
-    positive_drug_keywords,
-    collapse = "|"
-  )
-
-  # Final patterns (case-insensitive, non-capturing) ----
-  drug_pattern <- sprintf("(?:%s)", drug_pattern_terms)
-  positive_drug_pattern <- sprintf("(?:%s)", positive_drug_pattern_terms)
 
   ###___________________________________________________________________________
   ### Calculations ----

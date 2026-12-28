@@ -33,9 +33,10 @@ alcohol testing was performed. Values greater than zero are considered
 positive alcohol screens for Indicator 5b.}
 
 \item{drug_screen}{Unquoted column containing drug screen results. Indicator
-5c identifies documented drug screening results using NTDB-related keyword
-matching. Indicator 5d identifies positive drug screens using a predefined
-set of substance-related keywords (e.g., opioids, cocaine, THC,}
+Indicator 5c identifies documented drug screening results using a
+predefined set of NTDB-aligned drug-screen values. Indicator 5d identifies
+positive drug screens using a predefined set of substance-related values
+(e.g., opioids, cocaine, THC, benzodiazepines, methamphetamine).}
 
 \item{groups}{Additional columns passed as a vector of strings to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
@@ -70,7 +71,7 @@ rates among trauma records treated at Level I-IV trauma centers.
 }
 \details{
 Data may contain multiple rows associated with the same trauma record.
-Because Indicator 5 is an record-level measure, records are deduplicated
+Because Indicator 5 is a record-level measure, records are deduplicated
 using \code{unique_incident_id} prior to calculation. Each eligible trauma
 record contributes only once to the numerator and denominator for each
 sub-measure.
@@ -101,9 +102,10 @@ Users must ensure input columns are correctly named and contain standardized
 values where applicable. Drug screen values should ideally use consistent
 naming or be mapped to recognizable substance terms prior to function use.
 
-Drug screen measures are based on keyword matching rather than clinical
-interpretation. Values not matching the predefined keyword set used by the
-function will not be counted in Indicators 5c or 5d.
+Drug screen measures are based on matching documented drug-screen values to a
+predefined NTDB-aligned value set. Values not matching the predefined value
+set will not be counted as documented drug-screen results for Indicators 5c
+or 5d.
 }
 \examples{
 # Packages

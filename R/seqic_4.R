@@ -45,7 +45,7 @@
 #'   documentation of deceased patients who received an autopsy.
 #'   \item For Indicator 4b, calculates the proportion of records containing
 #'   documentation of deceased patients with a hospital or ED length of stay
-#'   greater than 72 hours (4320 minutes) and no autopsy performed.
+#'   greater than 72 hours (4320 minutes) and no autopsy documented autopsy.
 #' }
 #'
 #' @note
@@ -291,14 +291,21 @@ seqic_indicator_4 <- function(
       # Include cases where ED or hospital disposition is "Deceased/Expired"
       dplyr::if_any(
         c({{ ed_disposition }}, {{ hospital_disposition }}),
-        ~ . == "Deceased/Expired"
+        ~ grepl(pattern = deceased_expired_regex, x = ., ignore.case = TRUE)
       )
     ) |>
     # Ensure unique incidents (in case of duplicated records)
     dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
     # Compute numerator (autopsies = "Yes") and denominator
     dplyr::summarize(
-      numerator_4a = sum({{ autopsy }} == "Yes", na.rm = TRUE),
+      numerator_4a = sum(
+        grepl(
+          pattern = respond_yes_regex,
+          x = {{ autopsy }},
+          ignore.case = TRUE
+        ),
+        na.rm = TRUE
+      ),
       denominator_4a = dplyr::n(),
       seqic_4a = dplyr::if_else(
         denominator_4a > 0,
@@ -334,7 +341,7 @@ seqic_indicator_4 <- function(
       {{ level }} %in% included_levels,
       dplyr::if_any(
         c({{ ed_disposition }}, {{ hospital_disposition }}),
-        ~ . == "Deceased/Expired"
+        ~ grepl(pattern = deceased_expired_regex, x = ., ignore.case = TRUE)
       ),
       # Long LOS (> 72 hours = 4320 minutes)
       dplyr::if_any(c({{ ed_LOS }}, {{ hospital_LOS }}), ~ . > 4320)
@@ -342,7 +349,14 @@ seqic_indicator_4 <- function(
     dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
     # Numerator = no autopsy or autopsy not "Yes"
     dplyr::summarize(
-      numerator_4b = sum(is.na({{ autopsy }}) | {{ autopsy }} != "Yes"),
+      numerator_4b = sum(
+        is.na({{ autopsy }}) |
+          !grepl(
+            pattern = respond_yes_regex,
+            x = {{ autopsy }},
+            ignore.case = TRUE
+          )
+      ),
       denominator_4b = dplyr::n(),
       seqic_4b = dplyr::if_else(
         denominator_4b > 0,

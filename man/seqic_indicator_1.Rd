@@ -90,7 +90,10 @@ This function calculates System Evaluation and Quality Improvement Committee
 (SEQIC) Indicator 1 (subparts a through f). These indicators assess the
 timeliness and type of provider response (e.g., surgeon, mid-level,
 physician) to trauma alerts based on trauma team activation level, hospital
-trauma level, and time to provider presence. Confidence intervals can
+trauma level, and time to provider presence.  The first eligible provider is
+determined from documented response times only. Missing response time
+documentation is evaluated separately through indicators 1c and 1f and is not
+included in timeliness measure denominators. Confidence intervals can
 optionally be calculated for the proportion, using either the Wilson or
 Clopper-Pearson method.
 }
@@ -117,6 +120,10 @@ provider types and activation levels, includes level I-IV trauma centers.
 \item 1f: 1f: Proportion of eligible trauma team member response records
 included in 1d/e with a missing response time.
 }
+
+For indicators 1a, 1b, 1d, and 1e, records with missing response times are
+excluded prior to identifying the first eligible responding provider for an
+incident.
 }
 \note{
 For measures evaluating missing response-time documentation (1c and 1f), the

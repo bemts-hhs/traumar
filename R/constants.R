@@ -2,6 +2,93 @@
 # Constants within the traumar package for reference in functions as helpers ----
 ###___________________________________________________________________________
 
+# Create a provider group string vector to clean up code, 1ac ----
+# For use in seqic_indicator_1
+provider_group_1ac <- "^\\s*surgery\\s*/\\s*trauma\\s*$"
+
+# Create a provider group string vector to clean up code, 1de ----
+# For use in seqic_indicator_1
+provider_group_1de <-
+  paste0(
+    "^\\s*(?:",
+    "surgery\\s*/\\s*trauma|",
+    "emergency\\s*medicine|",
+    "family\\s*practice|",
+    "nurse\\s*practitioner|",
+    "physician\\s*assistant|",
+    "surgery\\s*senior\\s*resident|",
+    "hospitalist|",
+    "internal\\s*medicine",
+    ")\\s*$"
+  )
+
+# Yes and no responses for applicable indicators ----
+# Helpful for indicator 4
+respond_yes_regex <- "^\\s*yes\\s*$"
+respond_no_regex <- "^\\s*no\\s*$"
+
+# Deceased/expired responses ----
+# Helpful for indicator 4
+deceased_expired_regex <- "^\\s*deceased\\s*/\\s*expired\\s*$"
+
+###___________________________________________________________________________
+### Set up drug-related keyword matching via regular expressions ----
+###___________________________________________________________________________
+
+# Options are consistent with the National Trauma Data Bank ----
+# responses as of the 2025 release
+# Define keyword vectors
+drug_keywords <- c(
+  "alcohol",
+  "bzo",
+  "benzodiazepine",
+  "amp",
+  "amphetamine",
+  "coc",
+  "cocaine",
+  "thc",
+  "cannabinoid",
+  "cannabis",
+  "opi",
+  "opioid",
+  "pcp",
+  "phencyclidine",
+  "bar",
+  "barbiturate",
+  "mamp",
+  "methamphetamine",
+  "mdma",
+  "ecstasy",
+  "mtd",
+  "methadone",
+  "tca",
+  "tricyclic antidepressant",
+  "oxy",
+  "oxycodone",
+  "none",
+  "other"
+)
+
+# keywords for a positive test ----
+positive_drug_keywords <- setdiff(drug_keywords, "none")
+
+# Collapse into regular expression strings ----
+drug_pattern_terms <- stringr::str_c(drug_keywords, collapse = "|")
+positive_drug_pattern_terms <- stringr::str_c(
+  positive_drug_keywords,
+  collapse = "|"
+)
+
+# Final patterns (case-insensitive, non-capturing) ----
+drug_pattern <- sprintf(
+  "^\\s*(?:%s)\\s*$",
+  drug_pattern_terms
+)
+positive_drug_pattern <- sprintf(
+  "^\\s*(?:%s)\\s*$",
+  positive_drug_pattern_terms
+)
+
 # Identify diagnosis codes ----
 # corresponding to long bone fractures included in
 # the SEQIC definition for Indicator 14. The regular expression is built from

@@ -4,15 +4,21 @@
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Computes SEQIC Indicator 7, which measures delays in arrival to definitive
-#' trauma care.
+#' Computes SEQIC Indicator 7, which measures delays in arrival to the final
+#' trauma center encounter in a patient's course of care.
 #'
 #' @inheritParams seqic_indicator_1
 #' @inheritParams seqic_indicator_6
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
 #' @details
-#'
+#' 
+#' Indicator 7 evaluates the final trauma center destination associated with a
+#' trauma record. Records subsequently transferred to another facility are
+#' excluded. As a result, the measure reflects injury-to-arrival time at the
+#' terminal trauma center encounter rather than intermediate trauma center
+#' stops occurring earlier in the patient's course of care.
+#' 
 #' Data may contain multiple rows associated with the same trauma record.
 #' Because Indicator 7 is a record-level measure, records are deduplicated
 #' using `unique_incident_id` prior to calculation. Each eligible trauma
@@ -26,8 +32,9 @@
 #'     \itemize{
 #'       \item {Numerator:} Eligible trauma records with a documented
 #'       `time_from_injury_to_arrival` greater than 180 minutes.
-#'       \item {Denominator:} Eligible trauma records not transferred out of
-#'       the reporting facility.
+#'       \item {Denominator:} Eligible trauma records representing the final
+#'       trauma center encounter (i.e., records not subsequently transferred
+#'       out of the reporting facility).
 #'     }
 #'   \item Optionally includes 95% confidence intervals if `calculate_ci` is
 #'   specified.
@@ -39,8 +46,11 @@
 #' are numeric and measured in minutes.
 #'
 #' Trauma records are considered eligible when
-#' `transfer_out_indicator` is coded as `FALSE` or `"No"`.
-#'
+#' `transfer_out_indicator` is coded as `FALSE` or `"No"`. This restriction
+#' limits the analysis to the final trauma center encounter associated with a
+#' trauma record and excludes intermediate facilities from which the patient
+#' was later transferred.
+#' 
 #' @return A tibble summarizing SEQIC Indicator 7 results. Includes numerator,
 #'   denominator, and proportion. 95% confidence intervals are included if
 #'   requested.

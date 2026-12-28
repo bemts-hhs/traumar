@@ -99,7 +99,7 @@ for each unique trauma record.
 documentation of deceased patients who received an autopsy.
 \item For Indicator 4b, calculates the proportion of records containing
 documentation of deceased patients with a hospital or ED length of stay
-greater than 72 hours (4320 minutes) and no autopsy performed.
+greater than 72 hours (4320 minutes) and no autopsy documented autopsy.
 }
 }
 \note{

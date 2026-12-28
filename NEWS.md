@@ -33,7 +33,36 @@
 
 - Improved diagnostic plot readability by simplifying titles, centralizing annotations, reducing redundant text, and displaying grouping information at the patchwork level ([#44](https://github.com/bemts-hhs/traumar/issues/44), [#45](https://github.com/bemts-hhs/traumar/issues/45), [#46](https://github.com/bemts-hhs/traumar/issues/46), [#47](https://github.com/bemts-hhs/traumar/issues/47)).
 
-- Expanded internal documentation and standardized plotting helper interfaces to improve maintainability and consistency ([#37](https://github.com/bemts-hhs/traumar/issues/37), [#38](https://github.com/bemts-hhs/traumar/issues/38), [#39](https://github.com/bemts-hhs/traumar/issues/39), [#40](https://github.com/bemts-hhs/traumar/issues/40), [#41](https://github.com/bemts-hhs/traumar/issues/41), [#42](https://github.com/bemts-hhs/traumar/issues/42), [#43](https://github.com/bemts-hhs/traumar/issues/43), [#48](https://github.com/bemts-hhs/traumar/issues/48)).
+- Expanded internal documentation and standardized plotting helper interfaces to
+  improve maintainability and consistency
+  ([#37](https://github.com/bemts-hhs/traumar/issues/37),
+  [#38](https://github.com/bemts-hhs/traumar/issues/38),
+  [#39](https://github.com/bemts-hhs/traumar/issues/39),
+  [#40](https://github.com/bemts-hhs/traumar/issues/40),
+  [#41](https://github.com/bemts-hhs/traumar/issues/41),
+  [#42](https://github.com/bemts-hhs/traumar/issues/42),
+  [#43](https://github.com/bemts-hhs/traumar/issues/43),
+  [#48](https://github.com/bemts-hhs/traumar/issues/48)).
+
+- Updated `seqic_indicator_1()` to consistently exclude records with missing
+  provider response times before identifying the first eligible provider
+  response for SEQIC Indicators 1a, 1b, 1d, and 1e.
+
+- Improved internal consistency of timeliness calculations across SEQIC
+  Indicator 1 submeasures by applying a common response-time eligibility
+  definition prior to performance assessment.
+
+- Replaced hard-coded provider service type matching in
+  `seqic_indicator_1()` with centralized regular-expression-based matching,
+  improving tolerance to capitalization and spacing differences while
+  preserving NTDS-aligned measure populations.
+
+- Simplified denominator calculations for timeliness measures in
+  `seqic_indicator_1()` following response-time eligibility filtering.
+
+- Updated `seqic_indicator_4()` to use centralized regular-expression-based
+  matching for deceased patient dispositions and autopsy documentation,
+  improving robustness to capitalization and formatting differences.
 
 ### Relative Mortality Metric (`rmm()` and `rm_bin_summary()`)
 
@@ -97,6 +126,24 @@
   ([#54](https://github.com/bemts-hhs/traumar/issues/54),
    [#55](https://github.com/bemts-hhs/traumar/issues/55),
    [#58](https://github.com/bemts-hhs/traumar/issues/58))
+
+- Clarified that timeliness indicators (1a, 1b, 1d, and 1e) are based on the
+  first documented eligible provider response and exclude records with missing
+  response-time documentation.
+
+- Clarified that missing response-time documentation is assessed separately
+  through SEQIC Indicators 1c and 1f.
+
+- Improved documentation consistency for SEQIC Indicator 4 regarding autopsy
+  documentation and deceased patient identification criteria.
+
+- Improved SEQIC indicator documentation throughout the package by clarifying
+  units of analysis, record deduplication procedures, measure definitions,
+  numerator and denominator specifications, and eligibility criteria.
+
+- Clarified SEQIC Indicator 7 to explicitly describe evaluation of the final
+  trauma center encounter associated with a trauma record and to distinguish
+  this measure from analyses of intermediate transfer facilities.
 
 ## Deprecation
 

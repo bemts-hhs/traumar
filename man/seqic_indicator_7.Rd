@@ -63,10 +63,16 @@ requested.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Computes SEQIC Indicator 7, which measures delays in arrival to definitive
-trauma care.
+Computes SEQIC Indicator 7, which measures delays in arrival to the final
+trauma center encounter in a patient's course of care.
 }
 \details{
+Indicator 7 evaluates the final trauma center destination associated with a
+trauma record. Records subsequently transferred to another facility are
+excluded. As a result, the measure reflects injury-to-arrival time at the
+terminal trauma center encounter rather than intermediate trauma center
+stops occurring earlier in the patient's course of care.
+
 Data may contain multiple rows associated with the same trauma record.
 Because Indicator 7 is a record-level measure, records are deduplicated
 using \code{unique_incident_id} prior to calculation. Each eligible trauma
@@ -80,8 +86,9 @@ This function:
 \itemize{
 \item {Numerator:} Eligible trauma records with a documented
 \code{time_from_injury_to_arrival} greater than 180 minutes.
-\item {Denominator:} Eligible trauma records not transferred out of
-the reporting facility.
+\item {Denominator:} Eligible trauma records representing the final
+trauma center encounter (i.e., records not subsequently transferred
+out of the reporting facility).
 }
 \item Optionally includes 95\% confidence intervals if \code{calculate_ci} is
 specified.
@@ -92,7 +99,10 @@ The user must ensure all columns are correctly passed and that time values
 are numeric and measured in minutes.
 
 Trauma records are considered eligible when
-\code{transfer_out_indicator} is coded as \code{FALSE} or \code{"No"}.
+\code{transfer_out_indicator} is coded as \code{FALSE} or \code{"No"}. This restriction
+limits the analysis to the final trauma center encounter associated with a
+trauma record and excludes intermediate facilities from which the patient
+was later transferred.
 }
 \examples{
 # Packages
