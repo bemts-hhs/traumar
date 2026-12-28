@@ -82,6 +82,11 @@ Users may stratify results by one or more grouping variables and optionally
 compute confidence intervals.
 }
 \details{
+When ISS-based methodology is used, trauma records with ISS values from 9
+through 15 are not classified as either major or minor trauma under the
+Cribari method. These records therefore do not contribute to overtriage or
+undertriage classifications.
+
 Data may contain multiple rows associated with the same trauma record.
 Because Indicator 10 is a record-level measure, records are deduplicated
 using \code{unique_incident_id} prior to calculation. Each eligible trauma

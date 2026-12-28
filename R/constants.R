@@ -31,6 +31,26 @@ respond_no_regex <- "^\\s*no\\s*$"
 # Helpful for indicator 4
 deceased_expired_regex <- "^\\s*deceased\\s*/\\s*expired\\s*$"
 
+# Get vector of transport methods as strings that will not be included ----
+# For Indicator 9
+excluded_transport_methods <- paste(
+  "private vehicle",
+  "public vehicle",
+  "walk[\\s-]in",
+  "not\\s(?:known|recorded|applicable)",
+  "other",
+  "unknown",
+  sep = "|"
+)
+
+# Create a regex from `excluded_transport_methods` ----
+# For Indicator 9
+excluded_transport_methods_regex <- paste0(
+  "^\\s*(?:",
+  excluded_transport_methods,
+  ")\\s*$"
+)
+
 ###___________________________________________________________________________
 ### Set up drug-related keyword matching via regular expressions ----
 ###___________________________________________________________________________

@@ -27,6 +27,18 @@
   `risk_group` when grouped summaries are requested, providing more consistent
   and deterministic reporting output.
 
+- Standardized categorical response handling in `seqic_indicator_9()`
+  through reuse of centralized regular-expression helpers defined in
+  `R/constants.R`.
+
+- Centralized transport-method exclusion definitions used by
+  `seqic_indicator_9()` within `R/constants.R`, reducing duplicated
+  pattern construction logic and improving maintainability.
+
+- Improved consistency of `seqic_indicator_9()` overall,
+  trauma-team-activation, risk-group, and combined stratified outputs
+  through normalized trauma team activation grouping.
+
 ### `is_it_normal()`
 
 - Expanded grouped summary output to include tenth and ninetieth percentiles and Median Absolute Deviation (MAD), improving support for robust distribution assessment and outlier detection ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
@@ -106,6 +118,22 @@
   to align with the regex-based handling of categorical responses adopted
   in other SEQIC indicators
 
+- Updated `seqic_indicator_9()` to use centralized regular-expression-based
+  matching for transfer-out indicators, improving robustness to
+  capitalization, whitespace differences, and heterogeneous registry
+  coding conventions.
+
+- Standardized trauma team activation classification within
+  `seqic_indicator_9()` by normalizing logical and Yes/No response values
+  into a common activation indicator prior to stratified reporting.
+
+- In `seqic_indicator_9()`, expanded transport-method exclusion handling to
+  recognize additional non-EMS transport values, including `"Unknown"`,
+  improving consistency with documented inclusion and exclusion criteria.
+
+- Moved transport-method exclusion patterns to centralized constants in
+  `R/constants.R`, improving maintainability and consistency across SEQIC
+  indicator implementations.
 
 ### Relative Mortality Metric (`rmm()` and `rm_bin_summary()`)
 
@@ -205,6 +233,20 @@
   survivors are records not identified as deceased through logical `TRUE`
   values or case-insensitive matching of `"Yes"` responses.
 
+- Clarified `seqic_indicator_9()` handling of trauma team activation
+  variables, including support for logical values and case-insensitive
+  Yes/No responses.
+
+- Improved `seqic_indicator_9()` documentation describing transfer-out
+  eligibility criteria and alignment with standardized response matching
+  used elsewhere in the package.
+
+- Updated `seqic_indicator_9()` confidence-interval documentation to
+  reflect that confidence intervals are included when requested rather
+  than implying a logical `TRUE/FALSE` interface.
+
+- Improved alignment between documented transport-method exclusions and
+  the implemented exclusion logic used by `seqic_indicator_9()`.
 
 ## Deprecation
 

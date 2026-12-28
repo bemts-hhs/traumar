@@ -37,6 +37,11 @@
 #'
 #' @details
 #'
+#' When ISS-based methodology is used, trauma records with ISS values from 9
+#' through 15 are not classified as either major or minor trauma under the
+#' Cribari method. These records therefore do not contribute to overtriage or
+#' undertriage classifications.
+#'
 #' Data may contain multiple rows associated with the same trauma record.
 #' Because Indicator 10 is a record-level measure, records are deduplicated
 #' using `unique_incident_id` prior to calculation. Each eligible trauma
@@ -329,7 +334,12 @@ seqic_indicator_10 <- function(
     dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
     dplyr::filter(
       {{ level }} %in% included_levels,
-      {{ transfer_out_indicator }} %in% c("No", FALSE)
+      ({{ transfer_out_indicator }} == FALSE |
+        grepl(
+          pattern = respond_no_regex,
+          x = {{ transfer_out_indicator }},
+          ignore.case = TRUE
+        ))
     ) |>
     dplyr::mutate(
       # Define cases with highest-level activation (Level 1)
@@ -350,10 +360,16 @@ seqic_indicator_10 <- function(
         )
     )
 
+  # identify use of iss or nfti ----
+  iss_supplied <- !rlang::quo_is_null(rlang::enquo(iss))
+  iss_not_supplied <- rlang::quo_is_null(rlang::enquo(iss))
+  nfti_supplied <- !rlang::quo_is_null(rlang::enquo(nfti))
+  nfti_not_supplied <- rlang::quo_is_null(rlang::enquo(nfti))
+
   # Dynamically classify patients using either ISS or NFTI logic ----
   if (
-    !rlang::quo_is_null(rlang::enquo(iss)) &&
-      rlang::quo_is_null(rlang::enquo(nfti))
+    iss_supplied &&
+      nfti_not_supplied
   ) {
     data_prep <- data_prep |>
       dplyr::mutate(
@@ -367,8 +383,8 @@ seqic_indicator_10 <- function(
         undertriage = limited_no_activation & major_trauma
       )
   } else if (
-    rlang::quo_is_null(rlang::enquo(iss)) &&
-      !rlang::quo_is_null(rlang::enquo(nfti))
+    iss_not_supplied &&
+      nfti_supplied
   ) {
     data_prep <- data_prep |>
       dplyr::mutate(
@@ -390,20 +406,11 @@ seqic_indicator_10 <- function(
 
   # Get an identifier of how the triage classification was performed ----
   # Determine triage logic source as a scalar
-  triage_logic_source <- if (
-    !rlang::quo_is_null(rlang::enquo(nfti)) &&
-      rlang::quo_is_null(rlang::enquo(iss))
-  ) {
+  triage_logic_source <- if (nfti_supplied && iss_not_supplied) {
     "nfti"
-  } else if (
-    rlang::quo_is_null(rlang::enquo(nfti)) &&
-      !rlang::quo_is_null(rlang::enquo(iss))
-  ) {
+  } else if (nfti_not_supplied && iss_supplied) {
     "cribari"
-  } else if (
-    !rlang::quo_is_null(rlang::enquo(nfti)) &&
-      !rlang::quo_is_null(rlang::enquo(iss))
-  ) {
+  } else if (nfti_not_supplied && iss_not_supplied) {
     cli::cli_abort(
       "Please supply exactly one of {.var iss} or {.var nfti}."
     )

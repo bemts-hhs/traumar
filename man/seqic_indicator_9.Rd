@@ -42,7 +42,8 @@ arrival.}
 \item{unique_incident_id}{Unique identifier for each record.}
 
 \item{trauma_team_activated}{Column indicating whether the trauma team was
-activated (character, factor, or logical).}
+activated. Logical values and case-insensitive \code{"Yes"}/`"No"`` responses are
+supported.}
 
 \item{risk_group}{A character or factor column containing the risk category
 assigned to each trauma record. Indicator 8 does not derive risk groups
@@ -148,7 +149,7 @@ a qualifying EMS transport method.
 }
 \item For all six measures, the denominator consists of eligible trauma
 records meeting the transfer and EMS transport inclusion criteria.
-\item Optionally includes 95\% confidence intervals if \code{calculate_ci = TRUE}.
+\item Optionally includes 95\% confidence intervals when requested.
 }
 }
 \note{

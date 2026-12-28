@@ -19,7 +19,8 @@
 #'   ambulance, private vehicle). Used to exclude non-qualified modes of
 #'   arrival.
 #' @param trauma_team_activated Column indicating whether the trauma team was
-#'   activated (character, factor, or logical).
+#' activated. Logical values and case-insensitive `"Yes"`/`"No"`` responses are
+#' supported.
 #' @param ed_decision_LOS Numeric column representing minutes from ED arrival to
 #'   decision to transfer.
 #' @param ed_decision_discharge_LOS Numeric column representing minutes from ED
@@ -67,8 +68,7 @@
 #'     }
 #'   \item For all six measures, the denominator consists of eligible trauma
 #'   records meeting the transfer and EMS transport inclusion criteria.
-#'   \item Optionally includes 95% confidence intervals if `calculate_ci =
-#'   TRUE`.
+#'   \item Optionally includes 95% confidence intervals when requested.
 #' }
 #'
 #' @note
@@ -307,7 +307,7 @@ seqic_indicator_9 <- function(
     var_name = "ed_decision_discharge_LOS"
   )
 
-  #
+  # Validate `trauma_team_activated` ----
   trauma_team_activated_check <- validate_data_pull(
     input = data,
     col = {{ trauma_team_activated }},
@@ -368,23 +368,6 @@ seqic_indicator_9 <- function(
     logic = "or"
   )
 
-  # Get vector of transport methods as strings that will not be included ----
-  excluded_transport_methods <- paste(
-    "private vehicle",
-    "public vehicle",
-    "walk[\\s-]in",
-    "not\\s(?:known|recorded|applicable)",
-    "other",
-    sep = "|"
-  )
-
-  # Create a regex from `excluded_transport_methods` ----
-  excluded_transport_methods_regex <- paste0(
-    "(?:",
-    excluded_transport_methods,
-    ")"
-  )
-
   # Initiate the output list
   seqic_9 <- list()
 
@@ -396,7 +379,12 @@ seqic_indicator_9 <- function(
   data_prep <- data |>
     dplyr::filter(
       {{ level }} %in% included_levels,
-      {{ transfer_out_indicator }} %in% c("Yes", TRUE),
+      ({{ transfer_out_indicator }} == TRUE |
+        grepl(
+          pattern = respond_yes_regex,
+          x = {{ transfer_out_indicator }},
+          ignore.case = TRUE
+        )),
       !grepl(
         pattern = excluded_transport_methods_regex,
         x = {{ transport_method }},
@@ -405,6 +393,12 @@ seqic_indicator_9 <- function(
     ) |>
     dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
     dplyr::mutate(
+      Trauma_Team_Activated = ({{ trauma_team_activated }} == TRUE |
+        grepl(
+          pattern = respond_yes_regex,
+          x = {{ trauma_team_activated }},
+          ignore.case = TRUE
+        )),
       Delayed_DC_2hr = {{ ed_LOS }} > 120,
       Delayed_DC_3hr = {{ ed_LOS }} > 180,
       Delayed_Decision_1hr = {{ ed_decision_LOS }} > 60,
@@ -532,7 +526,7 @@ seqic_indicator_9 <- function(
         numerator_9f_activations / denominator_9f_activations,
         NA_real_
       ),
-      .by = c({{ groups }}, {{ trauma_team_activated }})
+      .by = c({{ groups }}, Trauma_Team_Activated)
     )
 
   ###___________________________________________________________________________
@@ -660,7 +654,7 @@ seqic_indicator_9 <- function(
         numerator_9f_activations_risk / denominator_9f_activations_risk,
         NA_real_
       ),
-      .by = c({{ groups }}, {{ trauma_team_activated }}, {{ risk_group }})
+      .by = c({{ groups }}, Trauma_Team_Activated, {{ risk_group }})
     )
 
   ###___________________________________________________________________________
@@ -1137,7 +1131,7 @@ seqic_indicator_9 <- function(
       tibble::add_column(data = "population/sample", .before = 1)
     seqic_9$activations <- seqic_9_activations |>
       tibble::add_column(data = "population/sample TTA groups", .before = 1) |>
-      dplyr::arrange({{ trauma_team_activated }})
+      dplyr::arrange(Trauma_Team_Activated)
     seqic_9$risk_groups <- seqic_9_risk |>
       tibble::add_column(data = "population/sample risk groups", .before = 1) |>
       dplyr::arrange({{ risk_group }})
@@ -1147,20 +1141,20 @@ seqic_indicator_9 <- function(
         .before = 1
       ) |>
       dplyr::arrange(
-        {{ trauma_team_activated }},
+        Trauma_Team_Activated,
         {{ risk_group }}
       )
   } else {
     seqic_9$overall <- seqic_9_all |>
       dplyr::arrange(!!!rlang::syms(groups))
     seqic_9$activations <- seqic_9_activations |>
-      dplyr::arrange(!!!rlang::syms(groups), {{ trauma_team_activated }})
+      dplyr::arrange(!!!rlang::syms(groups), Trauma_Team_Activated)
     seqic_9$risk_groups <- seqic_9_risk |>
       dplyr::arrange(!!!rlang::syms(groups), {{ risk_group }})
     seqic_9$activations_risk_groups <- seqic_9_activations_risk |>
       dplyr::arrange(
         !!!rlang::syms(groups),
-        {{ trauma_team_activated }},
+        Trauma_Team_Activated,
         {{ risk_group }}
       )
   }
