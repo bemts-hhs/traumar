@@ -80,7 +80,7 @@ measures delayed arrival among eligible trauma patient records.
 }
 \details{
 Data may contain multiple rows associated with the same trauma record.
-Because Indicator 6 is an record-level measure, records are deduplicated
+Because Indicator 6 is a record-level measure, records are deduplicated
 using \code{unique_incident_id} prior to calculation. Each eligible trauma
 record contributes only once to the numerator and denominator for each
 sub-measure.
@@ -108,8 +108,9 @@ Users must ensure input columns are appropriately coded and standardized.
 Transfer and GCS indicators should use consistent logical or textual
 representations.
 
-Transfer status is determined using values equal to \code{TRUE} or \code{"Yes"} for
-\code{receiving_indicator} and values equal to \code{FALSE} or \code{"No"} for
+Transfer status is determined using values equal to \code{TRUE} or case
+insensitive matching of \code{"Yes"} responses for \code{receiving_indicator} and
+values equal to \code{FALSE} or case insensitive matching of \code{"No"} responses for
 \code{transfer_out_indicator}.
 }
 \examples{

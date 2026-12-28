@@ -1,7 +1,7 @@
-#' Create a Boxplot with Overlayed Observations
+#' Create a Boxplot with Overlaid Observations
 #'
 #' Internal utility used by `is_it_normal()` to generate a boxplot with
-#' overlayed jittered observations for a numeric variable. The boxplot is
+#' overlaid jittered observations for a numeric variable. The boxplot is
 #' constructed using the standard Tukey boxplot methodology, displaying the
 #' median, interquartile range (IQR), and whiskers. Individual observations are
 #' displayed using jittering to aid visual assessment of sample size,

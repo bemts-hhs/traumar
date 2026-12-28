@@ -28,7 +28,7 @@
 #' @details
 #'
 #' Data may contain multiple rows associated with the same trauma record.
-#' Because Indicator 6 is an record-level measure, records are deduplicated
+#' Because Indicator 6 is a record-level measure, records are deduplicated
 #' using `unique_incident_id` prior to calculation. Each eligible trauma
 #' record contributes only once to the numerator and denominator for each
 #' sub-measure.
@@ -57,8 +57,9 @@
 #' Transfer and GCS indicators should use consistent logical or textual
 #' representations.
 #'
-#' Transfer status is determined using values equal to `TRUE` or `"Yes"` for
-#' `receiving_indicator` and values equal to `FALSE` or `"No"` for
+#' Transfer status is determined using values equal to `TRUE` or case
+#' insensitive matching of `"Yes"` responses for `receiving_indicator` and
+#' values equal to `FALSE` or case insensitive matching of `"No"` responses for
 #' `transfer_out_indicator`.
 #'
 #' @return A tibble summarizing SEQIC Indicator 6 results. Includes numerator,
@@ -259,24 +260,66 @@ seqic_indicator_6 <- function(
     dplyr::filter({{ level }} %in% included_levels) |>
     dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
     dplyr::summarize(
+      # Numerator:
+      # - Low GCS (< 9)
+      # - Received from another facility
+      # - Not transferred out
+      # - Arrival > 180 minutes from injury
       numerator_6 = sum(
-        {{ low_GCS_indicator }} == TRUE & # GCS < 9
-          {{ time_from_injury_to_arrival }} > 180 & # Time to arrival > 180 min
-          {{ receiving_indicator }} %in% c(TRUE, "Yes") & # Hospital received
-          {{ transfer_out_indicator }} %in% c(FALSE, "No"), # No transfer out
+        ({{ low_GCS_indicator }} == TRUE |
+          grepl(
+            pattern = respond_yes_regex,
+            x = {{ low_GCS_indicator }},
+            ignore.case = TRUE
+          )) &
+          {{ time_from_injury_to_arrival }} > 180 &
+          ({{ receiving_indicator }} == TRUE |
+            grepl(
+              pattern = respond_yes_regex,
+              x = {{ receiving_indicator }},
+              ignore.case = TRUE
+            )) &
+          ({{ transfer_out_indicator }} == FALSE |
+            grepl(
+              pattern = respond_no_regex,
+              x = {{ transfer_out_indicator }},
+              ignore.case = TRUE
+            )),
         na.rm = TRUE
       ),
+
+      # Denominator:
+      # - Low GCS (< 9)
+      # - Received from another facility
+      # - Not transferred out
       denominator_6 = sum(
-        {{ low_GCS_indicator }} == TRUE &
-          {{ receiving_indicator }} %in% c(TRUE, "Yes") &
-          {{ transfer_out_indicator }} %in% c(FALSE, "No"),
+        ({{ low_GCS_indicator }} == TRUE |
+          grepl(
+            pattern = respond_yes_regex,
+            x = {{ low_GCS_indicator }},
+            ignore.case = TRUE
+          )) &
+          ({{ receiving_indicator }} == TRUE |
+            grepl(
+              pattern = respond_yes_regex,
+              x = {{ receiving_indicator }},
+              ignore.case = TRUE
+            )) &
+          ({{ transfer_out_indicator }} == FALSE |
+            grepl(
+              pattern = respond_no_regex,
+              x = {{ transfer_out_indicator }},
+              ignore.case = TRUE
+            )),
         na.rm = TRUE
       ),
+
       seqic_6 = dplyr::if_else(
         denominator_6 > 0,
         numerator_6 / denominator_6,
         NA_real_
       ),
+
       .by = {{ groups }} # Grouping if applicable
     )
 

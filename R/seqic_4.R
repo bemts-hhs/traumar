@@ -11,11 +11,11 @@
 #' @inheritParams seqic_indicator_1
 #' @param ed_disposition Column representing the emergency department
 #'   disposition. For a record to be picked up in this function, the ED
-#'   dispostion must be documented as "Deceased/Expired".
+#'   disposition must be documented as "Deceased/Expired".
 #' @param ed_LOS Column for the calculated ED length of stay, measured in
 #'   minutes.
 #' @param hospital_disposition Column representing the hospital disposition. For
-#'   a record to be picked up in this function, the hospital dispostion must be
+#'   a record to be picked up in this function, the hospital disposition must be
 #'   documented as "Deceased/Expired".
 #' @param hospital_LOS Column for the calculated hospital length of stay,
 #'   measured in minutes.
