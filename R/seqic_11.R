@@ -16,8 +16,9 @@
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
 #' @returns A tibble summarizing the numerator, denominator, and proportion of
-#'   records with patients potentially transferred unnecessarily (Indicator 11),
-#'   with optional 95% confidence intervals.
+#' transferred trauma patients who were classified as low acuity (ISS < 9) and
+#' discharged from the emergency department within 24 hours of arrival
+#' (Indicator 11), with optional 95% confidence intervals.
 #'
 #' @details
 #'
@@ -28,7 +29,7 @@
 #'   \item Filters records to include trauma patients received from another
 #'   facility and excludes patients subsequently transferred out, thereby
 #'   restricting analysis to patients for whom the reporting trauma center
-#'   represents the final receiving facility. 
+#'   represents the final receiving facility.
 #'   \item Deduplicates incident-level records using `unique_incident_id`.
 #'   \item Classifies patients as low-risk based on the  Injury Severity Score
 #'   (ISS < 9).
