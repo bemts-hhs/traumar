@@ -188,6 +188,11 @@ Trauma Intervention and Improving Under-Triaging in Geriatric Trauma
 Patients: undertriaged or Misclassified. Int J Crit Care Emerg Med 8:136.
 doi.org/10.23937/2474-3674/1510136
 
+Dunham CM, Huang GS, Chance EA, Hileman BM. Injury Severity Score Precision
+for Determining Undertriage in Trauma Consultation Patients: A Retrospective
+Study. Cureus. 2024 Nov 9;16(11):e73341. doi: 10.7759/cureus.73341. PMID:
+39655110; PMCID: PMC11627297.
+
 Peng J, Xiang H. Trauma undertriage and overtriage rates: are we using the
 wrong formulas? Am J Emerg Med. 2016 Nov;34(11):2191-2192. doi:
 10.1016/j.ajem.2016.08.061. Epub 2016 Aug 31. PMID: 27615156; PMCID:

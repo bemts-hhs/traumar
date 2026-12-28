@@ -2,7 +2,7 @@
 % Please edit documentation in R/seqic_11.R
 \name{seqic_indicator_11}
 \alias{seqic_indicator_11}
-\title{SEQIC Indicator 11 – Overtriage for Minor Trauma Patients}
+\title{SEQIC Indicator 11 – Low-Acuity Transfer Patients}
 \usage{
 seqic_indicator_11(
   data,
@@ -70,22 +70,26 @@ Wilson intervals. Defaults to \code{TRUE}.}
 }
 \value{
 A tibble summarizing the numerator, denominator, and proportion of
-records with overtriaged patients (Indicator 11), with optional 95\%
-confidence intervals.
+records with patients potentially transferred unnecessarily (Indicator 11),
+with optional 95\% confidence intervals.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Calculates SEQIC Indicator 11, which identifies potential overtriage among
-minor-trauma patients with short ED stays.
+Calculates SEQIC Indicator 11, which is the proportion of records that
+contain documentation of transferred trauma patients who were classified as
+low acuity (ISS < 9) and discharged from the emergency department within 24
+hours of arrival.
 }
 \details{
 This function:
 \itemize{
 \item Filters the dataset to include only records containing documentation
 of patients treated at trauma centers designated Level I through IV.
-\item Excludes records containing documentation of patients transferred out
-and retains only those received by the trauma center.
+\item Filters records to include trauma patients received from another
+facility and excludes patients subsequently transferred out, thereby
+restricting analysis to patients for whom the reporting trauma center
+represents the final receiving facility.
 \item Deduplicates incident-level records using \code{unique_incident_id}.
 \item Classifies patients as low-risk based on the  Injury Severity Score
 (ISS < 9).
