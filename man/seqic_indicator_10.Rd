@@ -38,15 +38,22 @@ indicate no transfer out.}
 activation level (e.g., \code{"Level 1"}, \code{"Level 2"}, \code{"Level 3"},
 \code{"Consultation"}). Must be character or factor.}
 
-\item{iss}{Optional numeric column containing the Injury Severity Score
-(ISS). When supplied, triage appropriateness is evaluated using the
-Cribari methodology, where ISS > 15 indicates major trauma and ISS < 9
-indicates minor trauma.}
+\item{iss}{Optional numeric column containing a pre-calculated Injury
+Severity Score (ISS). \code{seqic_indicator_10()} does not calculate ISS
+values. Users are responsible for deriving ISS prior to analysis and for
+ensuring the accuracy of all ISS calculations. When supplied, triage
+appropriateness is evaluated using the Cribari methodology, where
+ISS >= 16 indicates major trauma and ISS < 16 indicates minor trauma.}
 
-\item{nfti}{Optional column containing Need For Trauma Intervention (NFTI)
-classifications. When supplied, positive NFTI records are treated as
-major trauma and negative NFTI records are treated as minor trauma for
-triage evaluation.}
+\item{nfti}{Optional column containing a pre-calculated Need For Trauma
+Intervention (NFTI) classification. \code{seqic_indicator_10()} does not
+derive NFTI classifications. Users are responsible for calculating NFTI
+values prior to analysis and for ensuring the accuracy of all NFTI
+classifications. When supplied, positive NFTI classifications (e.g.,
+\code{"Positive"}), logical \code{TRUE} values, and case-insensitive \code{"Yes"}
+responses are treated as major trauma. Negative NFTI classifications
+(e.g., \code{"Negative"}), logical \code{FALSE} values, and case-insensitive
+\code{"No"} responses are treated as minor trauma.}
 
 \item{groups}{Optional character vector of column names used for grouping
 results.}
@@ -82,11 +89,6 @@ Users may stratify results by one or more grouping variables and optionally
 compute confidence intervals.
 }
 \details{
-When ISS-based methodology is used, trauma records with ISS values from 9
-through 15 are not classified as either major or minor trauma under the
-Cribari method. These records therefore do not contribute to overtriage or
-undertriage classifications.
-
 Data may contain multiple rows associated with the same trauma record.
 Because Indicator 10 is a record-level measure, records are deduplicated
 using \code{unique_incident_id} prior to calculation. Each eligible trauma

@@ -1,11 +1,13 @@
-#' @title SEQIC Indicator 11 – Overtriage for Minor Trauma Patients
+#' @title SEQIC Indicator 11 – Low-Acuity Transfer Patients
 #'
 #' @description
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Calculates SEQIC Indicator 11, which identifies potential overtriage among
-#' minor-trauma patients with short ED stays.
+#' Calculates SEQIC Indicator 11, which is the proportion of records that
+#' contain documentation of transferred trauma patients who were classified as
+#' low acuity (ISS < 9) and discharged from the emergency department within 24
+#' hours of arrival.
 #'
 #' @inheritParams seqic_indicator_1
 #' @inheritParams seqic_indicator_4
@@ -14,8 +16,8 @@
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
 #' @returns A tibble summarizing the numerator, denominator, and proportion of
-#'   records with overtriaged patients (Indicator 11), with optional 95%
-#'   confidence intervals.
+#'   records with patients potentially transferred unnecessarily (Indicator 11),
+#'   with optional 95% confidence intervals.
 #'
 #' @details
 #'
@@ -23,8 +25,10 @@
 #' \itemize{
 #'   \item Filters the dataset to include only records containing documentation
 #'   of patients treated at trauma centers designated Level I through IV.
-#'   \item Excludes records containing documentation of patients transferred out
-#'   and retains only those received by the trauma center.
+#'   \item Filters records to include trauma patients received from another
+#'   facility and excludes patients subsequently transferred out, thereby
+#'   restricting analysis to patients for whom the reporting trauma center
+#'   represents the final receiving facility. 
 #'   \item Deduplicates incident-level records using `unique_incident_id`.
 #'   \item Classifies patients as low-risk based on the  Injury Severity Score
 #'   (ISS < 9).
@@ -244,12 +248,22 @@ seqic_indicator_11 <- function(
   data_prep <- data |>
     dplyr::filter(
       {{ level }} %in% included_levels,
-      {{ transfer_out_indicator }} %in% c("No", FALSE),
-      {{ receiving_indicator }} %in% c("Yes", TRUE)
+      ({{ transfer_out_indicator }} == FALSE |
+        grepl(
+          pattern = respond_no_regex,
+          x = {{ transfer_out_indicator }},
+          ignore.case = TRUE
+        )),
+      ({{ receiving_indicator }} == TRUE |
+        grepl(
+          pattern = respond_yes_regex,
+          x = {{ receiving_indicator }},
+          ignore.case = TRUE
+        ))
     ) |>
     dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
     dplyr::mutate(
-      # Patients who clearly did not require activation (ISS < 9)
+      # Likely low acuity patients (ISS < 9)
       minor_trauma = {{ iss }} < 9,
       los_less_24_hrs = {{ ed_LOS }} < 1440
     )

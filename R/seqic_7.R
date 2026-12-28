@@ -1,4 +1,4 @@
-#' @title SEQIC Indicator 7 - Delayed Arrival to Definitive Care
+#' @title SEQIC Indicator 7 - Delays in Arrival to the Final Trauma Center
 #'
 #' @description
 #'

@@ -39,10 +39,12 @@ transfer in.}
 
 \item{unique_incident_id}{Unique identifier for each record.}
 
-\item{iss}{Optional numeric column containing the Injury Severity Score
-(ISS). When supplied, triage appropriateness is evaluated using the
-Cribari methodology, where ISS > 15 indicates major trauma and ISS < 9
-indicates minor trauma.}
+\item{iss}{Optional numeric column containing a pre-calculated Injury
+Severity Score (ISS). \code{seqic_indicator_10()} does not calculate ISS
+values. Users are responsible for deriving ISS prior to analysis and for
+ensuring the accuracy of all ISS calculations. When supplied, triage
+appropriateness is evaluated using the Cribari methodology, where
+ISS >= 16 indicates major trauma and ISS < 16 indicates minor trauma.}
 
 \item{ed_LOS}{Column for the calculated ED length of stay, measured in
 minutes.}

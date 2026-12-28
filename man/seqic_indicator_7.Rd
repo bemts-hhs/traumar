@@ -2,7 +2,7 @@
 % Please edit documentation in R/seqic_7.R
 \name{seqic_indicator_7}
 \alias{seqic_indicator_7}
-\title{SEQIC Indicator 7 - Delayed Arrival to Definitive Care}
+\title{SEQIC Indicator 7 - Delays in Arrival to the Final Trauma Center}
 \usage{
 seqic_indicator_7(
   data,

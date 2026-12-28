@@ -131,9 +131,30 @@
   recognize additional non-EMS transport values, including `"Unknown"`,
   improving consistency with documented inclusion and exclusion criteria.
 
-- Moved transport-method exclusion patterns to centralized constants in
-  `R/constants.R`, improving maintainability and consistency across SEQIC
-  indicator implementations.
+- In `seqic_indicator_9()`, moved transport-method exclusion patterns to
+  centralized constants in `R/constants.R`, improving maintainability and
+  consistency across SEQIC indicator implementations.
+
+- Updated `seqic_indicator_10()` to support standardized transfer-out
+  indicator handling using centralized response-matching logic, improving
+  consistency with other SEQIC indicators.
+
+- Updated ISS-based triage classification in `seqic_indicator_10()` to use a
+  complete Cribari-based severity classification, where ISS >= 16 is treated
+  as major trauma and ISS < 16 is treated as minor trauma. The previous logic
+  utilized `iss < 9` for minor trauma and `iss > 15` for major trauma,
+  effectively leaving out patients with `iss <= 15 & iss >= 9`. This positions
+  `seqic_indicator_10()` squarely with existing literature on the Cribari
+  method, such as (Peng & Xiang,
+  2016)[https://pmc.ncbi.nlm.nih.gov/articles/PMC6469681/], and (Dunham et al. 2024)[https://pubmed.ncbi.nlm.nih.gov/39655110/]
+
+- Improved NFTI-based triage classification in `seqic_indicator_10()` by
+  supporting logical values and case-insensitive Positive/Negative and
+  Yes/No response formats.
+
+- Added centralized NFTI classification regular expressions in
+  `R/constants.R` and reused them within `seqic_indicator_10()` to improve
+  consistency and maintainability.
 
 ### Relative Mortality Metric (`rmm()` and `rm_bin_summary()`)
 
@@ -247,6 +268,20 @@
 
 - Improved alignment between documented transport-method exclusions and
   the implemented exclusion logic used by `seqic_indicator_9()`.
+
+- Clarified that `seqic_indicator_10()` requires pre-calculated ISS values
+  and does not derive Injury Severity Scores internally.
+
+- Clarified that `seqic_indicator_10()` requires pre-calculated NFTI
+  classifications and does not derive Need For Trauma Intervention
+  classifications internally.
+
+- Updated `seqic_indicator_10()` documentation to reflect the current
+  ISS-based triage classification methodology used by the function.
+
+- Expanded `seqic_indicator_10()` documentation describing accepted NFTI
+  value formats, including logical, `"Positive" or "Negative"`, and 
+  `"Yes" or "No"` classifications.
 
 ## Deprecation
 

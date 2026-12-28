@@ -20,14 +20,21 @@
 #' @param trauma_team_activation_level Column indicating the trauma team
 #'   activation level (e.g., `"Level 1"`, `"Level 2"`, `"Level 3"`,
 #'   `"Consultation"`). Must be character or factor.
-#' @param iss Optional numeric column containing the Injury Severity Score
-#'   (ISS). When supplied, triage appropriateness is evaluated using the
-#'   Cribari methodology, where ISS > 15 indicates major trauma and ISS < 9
-#'   indicates minor trauma.
-#' @param nfti Optional column containing Need For Trauma Intervention (NFTI)
-#'   classifications. When supplied, positive NFTI records are treated as
-#'   major trauma and negative NFTI records are treated as minor trauma for
-#'   triage evaluation.
+#' @param iss Optional numeric column containing a pre-calculated Injury
+#'   Severity Score (ISS). `seqic_indicator_10()` does not calculate ISS
+#'   values. Users are responsible for deriving ISS prior to analysis and for
+#'   ensuring the accuracy of all ISS calculations. When supplied, triage
+#'   appropriateness is evaluated using the Cribari methodology, where
+#'   ISS >= 16 indicates major trauma and ISS < 16 indicates minor trauma.
+#' @param nfti Optional column containing a pre-calculated Need For Trauma
+#'   Intervention (NFTI) classification. `seqic_indicator_10()` does not
+#'   derive NFTI classifications. Users are responsible for calculating NFTI
+#'   values prior to analysis and for ensuring the accuracy of all NFTI
+#'   classifications. When supplied, positive NFTI classifications (e.g.,
+#'   `"Positive"`), logical `TRUE` values, and case-insensitive `"Yes"`
+#'   responses are treated as major trauma. Negative NFTI classifications
+#'   (e.g., `"Negative"`), logical `FALSE` values, and case-insensitive
+#'   `"No"` responses are treated as minor trauma.
 #' @param groups Optional character vector of column names used for grouping
 #'   results.
 #' @param calculate_ci Optional; if not `NULL`, must be `"wilson"` or
@@ -36,11 +43,6 @@
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
 #' @details
-#'
-#' When ISS-based methodology is used, trauma records with ISS values from 9
-#' through 15 are not classified as either major or minor trauma under the
-#' Cribari method. These records therefore do not contribute to overtriage or
-#' undertriage classifications.
 #'
 #' Data may contain multiple rows associated with the same trauma record.
 #' Because Indicator 10 is a record-level measure, records are deduplicated
@@ -146,6 +148,11 @@
 #' Trauma Intervention and Improving Under-Triaging in Geriatric Trauma
 #' Patients: undertriaged or Misclassified. Int J Crit Care Emerg Med 8:136.
 #' doi.org/10.23937/2474-3674/1510136
+#'
+#' Dunham CM, Huang GS, Chance EA, Hileman BM. Injury Severity Score Precision
+#' for Determining Undertriage in Trauma Consultation Patients: A Retrospective
+#' Study. Cureus. 2024 Nov 9;16(11):e73341. doi: 10.7759/cureus.73341. PMID:
+#' 39655110; PMCID: PMC11627297.
 #'
 #' Peng J, Xiang H. Trauma undertriage and overtriage rates: are we using the
 #' wrong formulas? Am J Emerg Med. 2016 Nov;34(11):2191-2192. doi:
@@ -373,10 +380,10 @@ seqic_indicator_10 <- function(
   ) {
     data_prep <- data_prep |>
       dplyr::mutate(
-        # Patients who should have had activation based on Cribari ISS > 15
-        major_trauma = {{ iss }} > 15,
-        # Patients who clearly did not require activation (ISS < 9)
-        minor_trauma = {{ iss }} < 9,
+        # Patients who should have had activation based on Cribari ISS >= 16
+        major_trauma = {{ iss }} >= 16,
+        # Patients who clearly did not require activation (ISS < 16)
+        minor_trauma = {{ iss }} < 16,
         # Over triage = full activation and minor trauma
         overtriage = full_activation & minor_trauma,
         # Under triage = limited-to-no activation and major trauma
@@ -389,9 +396,19 @@ seqic_indicator_10 <- function(
     data_prep <- data_prep |>
       dplyr::mutate(
         # Patients flagged by NFTI as needing activation
-        major_trauma = {{ nfti }} %in% c("Positive", TRUE, "Yes"),
+        major_trauma = ({{ nfti }} == TRUE |
+          grepl(
+            pattern = nfti_positive_regex,
+            x = {{ nfti }},
+            ignore.case = TRUE
+          )),
         # Patients flagged by NFTI as NOT needing activation
-        minor_trauma = {{ nfti }} %in% c("Negative", FALSE, "No"),
+        minor_trauma = ({{ nfti }} == FALSE |
+          grepl(
+            pattern = nfti_negative_regex,
+            x = {{ nfti }},
+            ignore.case = TRUE
+          )),
         # Over triage = full activation and minor trauma
         overtriage = full_activation & minor_trauma,
         # Under triage = limited-to-no activation and major trauma
@@ -410,7 +427,7 @@ seqic_indicator_10 <- function(
     "nfti"
   } else if (nfti_not_supplied && iss_supplied) {
     "cribari"
-  } else if (nfti_not_supplied && iss_not_supplied) {
+  } else {
     cli::cli_abort(
       "Please supply exactly one of {.var iss} or {.var nfti}."
     )
