@@ -23,6 +23,10 @@
   matching definitions in `R/constants.R`, reducing duplication and improving
   consistency across SEQIC indicator implementations.
 
+- In `seqic_indicator_8()`, updated risk-group output ordering to include
+  `risk_group` when grouped summaries are requested, providing more consistent
+  and deterministic reporting output.
+
 ### `is_it_normal()`
 
 - Expanded grouped summary output to include tenth and ninetieth percentiles and Median Absolute Deviation (MAD), improving support for robust distribution assessment and outlier detection ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
@@ -92,6 +96,16 @@
   transfer-out indicators when identifying final trauma center encounters,
   improving consistency with Indicator 6 and reducing sensitivity to
   capitalization differences in registry data.
+
+- Updated `seqic_indicator_8()` to support case-insensitive matching of
+  mortality indicators using centralized Yes/No regular expressions,
+  improving compatibility with heterogeneous registry exports while
+  preserving existing measure definitions.
+
+- Standardized mortality classification logic in `seqic_indicator_8()`
+  to align with the regex-based handling of categorical responses adopted
+  in other SEQIC indicators
+
 
 ### Relative Mortality Metric (`rmm()` and `rm_bin_summary()`)
 
@@ -183,6 +197,14 @@
 - Clarified SEQIC Indicator 7 to explicitly describe evaluation of the final
   trauma center encounter associated with a trauma record and to distinguish
   this measure from analyses of intermediate transfer facilities.
+
+- In `seqic_indicator_8()`, clarified that mortality status may be represented
+  using logical values or case-insensitive Yes/No responses. 
+
+- Clarified the definition of survival used in Indicator 8, specifying that
+  survivors are records not identified as deceased through logical `TRUE`
+  values or case-insensitive matching of `"Yes"` responses.
+
 
 ## Deprecation
 

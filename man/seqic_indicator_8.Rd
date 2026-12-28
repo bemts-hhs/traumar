@@ -104,13 +104,15 @@ IV.
 \item Deduplicates the dataset using \code{unique_incident_id} to ensure one
 record per incident.
 \item Accepts a mortality indicator that may be logical, character, or
-factor, and identifies survivors as those with values of \code{FALSE} or \code{"No"}.
+factor, and identifies survivors as those with values of \code{FALSE} or a case
+insensitive match of \code{"No"}.
 \item Requires a predefined \code{risk_group} variable representing categories
 such as "Low", "Moderate", or "High" risk.
 \item Calculates the measure using the following definitions:
 \itemize{
 \item {Overall survival numerator:} Trauma records not identified as
-deceased (\code{mortality_indicator} not equal to \code{TRUE} or \code{"Yes"}).
+deceased (\code{mortality_indicator} not equal to \code{TRUE} or a case
+insensitive match of \code{"Yes"}).
 \item {Overall survival denominator:} All eligible trauma records.
 \item {Risk-stratified numerator:} Trauma records not identified as
 deceased within each level of \code{risk_group}.

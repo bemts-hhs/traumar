@@ -31,13 +31,15 @@
 #'   \item Deduplicates the dataset using `unique_incident_id` to ensure one
 #'   record per incident.
 #'   \item Accepts a mortality indicator that may be logical, character, or
-#'   factor, and identifies survivors as those with values of `FALSE` or `"No"`.
+#'   factor, and identifies survivors as those with values of `FALSE` or a case
+#'   insensitive match of `"No"`.
 #'   \item Requires a predefined `risk_group` variable representing categories
 #'   such as "Low", "Moderate", or "High" risk.
 #'   \item Calculates the measure using the following definitions:
 #'     \itemize{
 #'       \item {Overall survival numerator:} Trauma records not identified as
-#'       deceased (`mortality_indicator` not equal to `TRUE` or `"Yes"`).
+#'       deceased (`mortality_indicator` not equal to `TRUE` or a case
+#'       insensitive match of `"Yes"`).
 #'       \item {Overall survival denominator:} All eligible trauma records.
 #'       \item {Risk-stratified numerator:} Trauma records not identified as
 #'       deceased within each level of `risk_group`.
@@ -262,7 +264,12 @@ seqic_indicator_8 <- function(
     dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
     dplyr::summarize(
       numerator_8_all = sum(
-        !({{ mortality_indicator }} %in% c(TRUE, "Yes")),
+        !({{ mortality_indicator }} == TRUE |
+          grepl(
+            pattern = respond_yes_regex,
+            x = {{ mortality_indicator }},
+            ignore.case = TRUE
+          )),
         na.rm = TRUE
       ),
       denominator_8_all = dplyr::n(),
@@ -280,7 +287,12 @@ seqic_indicator_8 <- function(
     dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
     dplyr::summarize(
       numerator_8_risk = sum(
-        !({{ mortality_indicator }} %in% c(TRUE, "Yes")),
+        !({{ mortality_indicator }} == TRUE |
+          grepl(
+            pattern = respond_yes_regex,
+            x = {{ mortality_indicator }},
+            ignore.case = TRUE
+          )),
         na.rm = TRUE
       ),
       denominator_8_risk = dplyr::n(),
@@ -332,7 +344,7 @@ seqic_indicator_8 <- function(
     seqic_8$overall <- seqic_8_all |>
       dplyr::arrange(!!!rlang::syms(groups))
     seqic_8$risk_group <- seqic_8_risk |>
-      dplyr::arrange(!!!rlang::syms(groups))
+      dplyr::arrange(!!!rlang::syms(groups), {{ risk_group }})
   }
 
   # Return the final summarized dataset. ----
