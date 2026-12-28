@@ -30,13 +30,13 @@ include in the analysis.  Defaults to \code{c("I", "II", "III", "IV")}.}
 
 \item{ed_disposition}{Column representing the emergency department
 disposition. For a record to be picked up in this function, the ED
-dispostion must be documented as "Deceased/Expired".}
+disposition must be documented as "Deceased/Expired".}
 
 \item{ed_LOS}{Column for the calculated ED length of stay, measured in
 minutes.}
 
 \item{hospital_disposition}{Column representing the hospital disposition. For
-a record to be picked up in this function, the hospital dispostion must be
+a record to be picked up in this function, the hospital disposition must be
 documented as "Deceased/Expired".}
 
 \item{hospital_LOS}{Column for the calculated hospital length of stay,

@@ -12,13 +12,13 @@
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
 #'
 #' @details
-#' 
+#'
 #' Indicator 7 evaluates the final trauma center destination associated with a
 #' trauma record. Records subsequently transferred to another facility are
 #' excluded. As a result, the measure reflects injury-to-arrival time at the
 #' terminal trauma center encounter rather than intermediate trauma center
 #' stops occurring earlier in the patient's course of care.
-#' 
+#'
 #' Data may contain multiple rows associated with the same trauma record.
 #' Because Indicator 7 is a record-level measure, records are deduplicated
 #' using `unique_incident_id` prior to calculation. Each eligible trauma
@@ -50,7 +50,7 @@
 #' limits the analysis to the final trauma center encounter associated with a
 #' trauma record and excludes intermediate facilities from which the patient
 #' was later transferred.
-#' 
+#'
 #' @return A tibble summarizing SEQIC Indicator 7 results. Includes numerator,
 #'   denominator, and proportion. 95% confidence intervals are included if
 #'   requested.
@@ -217,13 +217,22 @@ seqic_indicator_7 <- function(
     # (denominator)
     dplyr::summarize(
       numerator_7 = sum(
-        {{ transfer_out_indicator }} %in%
-          c(FALSE, "No") &
+        ({{ transfer_out_indicator }} == FALSE |
+          grepl(
+            pattern = respond_no_regex,
+            x = {{ transfer_out_indicator }},
+            ignore.case = TRUE
+          )) &
           arrive_greater_than_180 == TRUE,
         na.rm = TRUE
       ),
       denominator_7 = sum(
-        {{ transfer_out_indicator }} %in% c(FALSE, "No"),
+        ({{ transfer_out_indicator }} == FALSE |
+          grepl(
+            pattern = respond_no_regex,
+            x = {{ transfer_out_indicator }},
+            ignore.case = TRUE
+          )),
         na.rm = TRUE
       ),
       seqic_7 = dplyr::if_else(

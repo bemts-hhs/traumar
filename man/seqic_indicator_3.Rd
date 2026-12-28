@@ -65,7 +65,7 @@ completeness for the probability-of-survival field.
 }
 \details{
 Data may contain multiple rows associated with the same trauma record.
-Because Indicator 3 is an record-level measure, records are deduplicated
+Because Indicator 3 is a record-level measure, records are deduplicated
 using \code{unique_incident_id} before calculating the numerator and
 denominator. Each eligible record contributes only once to the measure.
 

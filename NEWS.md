@@ -13,6 +13,16 @@
 
 ## Enhancements
 
+
+### Internal
+
+- Added reusable regular-expression constants for common Yes/No value
+  matching and drug-screen classification.
+
+- Continued standardization of indicator logic through centralized pattern
+  matching definitions in `R/constants.R`, reducing duplication and improving
+  consistency across SEQIC indicator implementations.
+
 ### `is_it_normal()`
 
 - Expanded grouped summary output to include tenth and ninetieth percentiles and Median Absolute Deviation (MAD), improving support for robust distribution assessment and outlier detection ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
@@ -63,6 +73,25 @@
 - Updated `seqic_indicator_4()` to use centralized regular-expression-based
   matching for deceased patient dispositions and autopsy documentation,
   improving robustness to capitalization and formatting differences.
+
+- Updated `seqic_indicator_5()` to use centralized regular-expression-based
+  matching for NTDB-aligned drug-screen values, improving robustness to
+  capitalization and whitespace differences while preserving the intended
+  SEQIC measurement population.
+
+- Expanded supported drug-screen terminology in `seqic_indicator_5()` by
+  adding additional recognized aliases (e.g., cannabis, ecstasy) and moved
+  drug-screen matching patterns to package constants for improved
+  maintainability and consistency.
+
+- Updated `seqic_indicator_6()` to support case-insensitive matching of
+  transfer and low-GCS indicator values using centralized Yes/No regular
+  expressions, improving compatibility with heterogeneous registry exports.
+
+- Updated `seqic_indicator_7()` to support case-insensitive matching of
+  transfer-out indicators when identifying final trauma center encounters,
+  improving consistency with Indicator 6 and reducing sensitivity to
+  capitalization differences in registry data.
 
 ### Relative Mortality Metric (`rmm()` and `rm_bin_summary()`)
 
@@ -136,6 +165,16 @@
 
 - Improved documentation consistency for SEQIC Indicator 4 regarding autopsy
   documentation and deceased patient identification criteria.
+
+- Clarified that SEQIC Indicators 5c and 5d are based on a predefined
+  NTDB-aligned drug-screen value set rather than generic non-missing drug
+  screening documentation.
+
+- Improved SEQIC Indicator 6 documentation to describe case-insensitive
+  handling of transfer indicators and corrected record-level measure wording.
+
+- Improved SEQIC Indicator 7 documentation describing eligibility criteria
+  for final trauma center encounters and transfer-out status determination.
 
 - Improved SEQIC indicator documentation throughout the package by clarifying
   units of analysis, record deduplication procedures, measure definitions,
