@@ -36,7 +36,7 @@ where \code{mortality_indicator} is not equal to \code{TRUE} or \code{"Yes"}.}
 assigned to each trauma record. Indicator 8 does not derive risk groups
 internally; users must supply a pre-calculated risk classification.}
 
-\item{groups}{Additional columns passed as a vector of strings to
+\item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
 to \code{NULL}.}
 

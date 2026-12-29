@@ -1,4 +1,4 @@
-#' @title SEQIC Indicator 13 – Validation of  Trauma Registry Records
+#' @title SEQIC Indicator 13 – Trauma Registry Record Validity
 #'
 #' @description
 #'
@@ -11,7 +11,9 @@
 #' @inheritParams seqic_indicator_1
 #' @param validity_score Numeric. The proportion of each trauma registry record
 #'   that is valid, expressed as a percentage (0–100). Typically calculated by
-#'   the registry system.
+#'   the registry system. `seqic_indicator_13()` does not calculate validity
+#'   scores. Users are responsible for supplying pre-calculated validity
+#'   percentages and ensuring their accuracy.
 #' @param validity_threshold Numeric. The minimum acceptable validity percentage
 #'   threshold for records to be counted in the numerator. Defaults to `85`.
 #' @inheritDotParams nemsqar::nemsqa_binomial_confint conf.level correct
@@ -25,6 +27,8 @@
 #'   I–IV).
 #'   \item Deduplicates the dataset using `unique_incident_id` to ensure each
 #'   incident is counted only once.
+#'   \item The denominator consists of all eligible trauma records remaining
+#'   after trauma-level filtering and incident deduplication.
 #'   \item Flags records with a `validity_score` greater than or equal to the
 #'   specified `validity_threshold` threshold (default: 85).
 #'   \item Calculates the proportion of valid records among all included
@@ -151,16 +155,6 @@ seqic_indicator_13 <-
       max = 100,
       type = "error"
     )
-
-    # Check if all elements in groups are strings (i.e., character vectors)
-    if (!is.null(groups)) {
-      if (!is.character(groups)) {
-        cli::cli_abort(c(
-          "All elements in {.var groups} must be strings.",
-          "i" = "You passed an object of class {.cls {class(groups)}} to {.var groups}."
-        ))
-      }
-    }
 
     # Check if all elements in groups are strings (i.e., character vectors) ----
     validate_character_factor(input = groups, type = "error", null_ok = TRUE)

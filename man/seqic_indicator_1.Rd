@@ -59,7 +59,7 @@ use the combination of \code{unique_incident_id} and
 \code{trauma_team_activation_provider} to count unique responding trauma team
 members when determining missing response-time documentation.}
 
-\item{groups}{Additional columns passed as a vector of strings to
+\item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
 to \code{NULL}.}
 

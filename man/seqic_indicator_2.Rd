@@ -28,7 +28,7 @@ include in the analysis.  Defaults to \code{c("I", "II", "III", "IV")}.}
 
 \item{incident_time}{The time the patient's injury occurred.}
 
-\item{groups}{Additional columns passed as a vector of strings to
+\item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
 to \code{NULL}.}
 

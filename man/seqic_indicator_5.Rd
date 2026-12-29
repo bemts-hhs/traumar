@@ -38,7 +38,7 @@ predefined set of NTDB-aligned drug-screen values. Indicator 5d identifies
 positive drug screens using a predefined set of substance-related values
 (e.g., opioids, cocaine, THC, benzodiazepines, methamphetamine).}
 
-\item{groups}{Additional columns passed as a vector of strings to
+\item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
 to \code{NULL}.}
 

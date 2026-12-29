@@ -49,7 +49,7 @@ administration.}
 minutes from patient arrival (door time) to first antibiotic
 administration.}
 
-\item{groups}{Additional columns passed as a vector of strings to
+\item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
 to \code{NULL}.}
 

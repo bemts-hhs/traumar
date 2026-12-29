@@ -39,6 +39,16 @@
   trauma-team-activation, risk-group, and combined stratified outputs
   through normalized trauma team activation grouping.
 
+- Standardized transfer-out filtering in `seqic_indicator_11()` through
+  reuse of centralized response-matching regular expressions.
+
+- Standardized receiving-facility filtering in `seqic_indicator_11()`
+  through reuse of centralized response-matching regular expressions.
+
+- Improved consistency between `seqic_indicator_11()` and other SEQIC
+  indicators by adopting shared response normalization logic for transfer
+  and receiving status variables.
+
 ### `is_it_normal()`
 
 - Expanded grouped summary output to include tenth and ninetieth percentiles and Median Absolute Deviation (MAD), improving support for robust distribution assessment and outlier detection ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
@@ -155,6 +165,20 @@
 - Added centralized NFTI classification regular expressions in
   `R/constants.R` and reused them within `seqic_indicator_10()` to improve
   consistency and maintainability.
+
+- Updated `seqic_indicator_11()` to use standardized transfer and receiving
+  indicator handling through centralized response-matching regular
+  expressions, improving compatibility with heterogeneous registry coding
+  conventions.
+
+- Improved consistency of `seqic_indicator_11()` data preparation logic by
+  aligning transfer and receiving eligibility filtering with other SEQIC
+  indicators.
+
+- Updated `seqic_indicator_12()` validation to require non-negative
+  `data_entry_time` values, improving data quality checks and preventing
+  invalid discharge-to-registry-entry intervals from being included in
+  timeliness calculations.
 
 ### Relative Mortality Metric (`rmm()` and `rm_bin_summary()`)
 
@@ -283,11 +307,37 @@
   value formats, including logical, `"Positive" or "Negative"`, and 
   `"Yes" or "No"` classifications.
 
+- Renamed SEQIC Indicator 11 to better reflect the measure's underlying
+  methodology and observed patient characteristics rather than implying a
+  trauma team activation or overtriage assessment.
+
+- Clarified that `seqic_indicator_11()` evaluates transferred-in trauma
+  patients who remain at the reporting trauma center and are not
+  subsequently transferred out.
+
+- Improved `seqic_indicator_11()` documentation describing the eligible
+  study population as patients for whom the reporting trauma center
+  represents the final receiving facility.
+
+- Clarified that `seqic_indicator_11()` identifies low-acuity transfer
+  patients based on ISS < 9 and emergency department length of stay less
+  than 24 hours.
+
+- Improved alignment between the documented Indicator 11 definition and
+  the implemented numerator and denominator calculations.
+
+- Clarified that `seqic_indicator_12()` evaluates timeliness using a
+  user-supplied, pre-calculated discharge-to-registry-entry interval and
+  does not derive registry entry timing internally.
+
+- Expanded `seqic_indicator_12()` documentation describing facility
+  exclusion handling, incident-level deduplication, denominator
+  construction, and timeliness-threshold evaluation criteria.
+
 ## Deprecation
 
 - `%not_in%` will now produce a deprecation error. Users are still encouraged to
   use `%notin%` from `base`. 
-
 
 # traumar 1.2.7
 - Deprecated `%not_in%` in favor of the `base` R `%notin%` operator (available

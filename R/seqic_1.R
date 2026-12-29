@@ -47,7 +47,7 @@
 #'   use the combination of `unique_incident_id` and
 #'   `trauma_team_activation_provider` to count unique responding trauma team
 #'   members when determining missing response-time documentation.
-#' @param groups Additional columns passed as a vector of strings to
+#' @param groups Additional columns passed as a vector of strings or factors to
 #'   `dplyr::summarize()` via the `.by` argument for grouped summaries. Defaults
 #'   to `NULL`.
 #' @param calculate_ci If `NULL`, 95% confidence intervals will not be

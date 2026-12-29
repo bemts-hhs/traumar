@@ -35,8 +35,6 @@
 #'   responses are treated as major trauma. Negative NFTI classifications
 #'   (e.g., `"Negative"`), logical `FALSE` values, and case-insensitive
 #'   `"No"` responses are treated as minor trauma.
-#' @param groups Optional character vector of column names used for grouping
-#'   results.
 #' @param calculate_ci Optional; if not `NULL`, must be `"wilson"` or
 #'   `"clopper-pearson"` to compute confidence intervals.
 #'

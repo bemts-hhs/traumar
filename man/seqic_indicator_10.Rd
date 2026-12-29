@@ -55,8 +55,9 @@ responses are treated as major trauma. Negative NFTI classifications
 (e.g., \code{"Negative"}), logical \code{FALSE} values, and case-insensitive
 \code{"No"} responses are treated as minor trauma.}
 
-\item{groups}{Optional character vector of column names used for grouping
-results.}
+\item{groups}{Additional columns passed as a vector of strings or factors to
+\code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
+to \code{NULL}.}
 
 \item{calculate_ci}{Optional; if not \code{NULL}, must be \code{"wilson"} or
 \code{"clopper-pearson"} to compute confidence intervals.}

@@ -58,7 +58,7 @@ decision to transfer.}
 \item{ed_decision_discharge_LOS}{Numeric column representing minutes from ED
 decision to discharge to physical discharge.}
 
-\item{groups}{Additional columns passed as a vector of strings to
+\item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
 to \code{NULL}.}
 

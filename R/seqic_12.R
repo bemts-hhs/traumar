@@ -15,8 +15,10 @@
 #' @param exclude_facility_list Optional. Numeric, character, or factor. List of
 #'   facilities to exclude from analysis due to known data quality issues or
 #'   other justifiable reasons. Defaults to `NULL`.
-#' @param data_entry_time Numeric. Column representing the time in days between
-#'   patient discharge and trauma registry data entry.
+#' @param data_entry_time Numeric. Column containing a pre-calculated number of
+#'   days between patient discharge and trauma registry entry.
+#'   `seqic_indicator_12()` does not calculate this interval. Users are
+#'   responsible for ensuring its accuracy.
 #' @param data_entry_standard Numeric. The maximum allowable number of days
 #'   between discharge and data entry. Records entered within this threshold are
 #'   considered timely. Default is `60`.
@@ -32,8 +34,8 @@
 #'   applicable.
 #'   \item Deduplicates by `unique_incident_id` to ensure each incident is
 #'   counted once.
-#'   \item Flags records where data entry occurred within `data_entry_standard`
-#'   days of discharge.
+#'   \item The denominator consists of all eligible trauma records remaining
+#'   after level restrictions, facility exclusions, and deduplication.
 #'   \item Optionally calculates confidence intervals using methods from
 #'   `nemsqa_binomial_confint()`.
 #'   \item Returns a tibble with numerator,
@@ -164,6 +166,8 @@ seqic_indicator_12 <-
     # Validate that data_entry_time is numeric ----
     validate_numeric(
       input = data_entry_time_check,
+      min = 0,
+      max = Inf,
       type = "error",
       var_name = "data_entry_time"
     )

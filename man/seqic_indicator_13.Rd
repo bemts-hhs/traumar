@@ -2,7 +2,7 @@
 % Please edit documentation in R/seqic_13.R
 \name{seqic_indicator_13}
 \alias{seqic_indicator_13}
-\title{SEQIC Indicator 13 – Validation of  Trauma Registry Records}
+\title{SEQIC Indicator 13 – Trauma Registry Record Validity}
 \usage{
 seqic_indicator_13(
   data,
@@ -29,12 +29,14 @@ include in the analysis.  Defaults to \code{c("I", "II", "III", "IV")}.}
 
 \item{validity_score}{Numeric. The proportion of each trauma registry record
 that is valid, expressed as a percentage (0–100). Typically calculated by
-the registry system.}
+the registry system. \code{seqic_indicator_13()} does not calculate validity
+scores. Users are responsible for supplying pre-calculated validity
+percentages and ensuring their accuracy.}
 
 \item{validity_threshold}{Numeric. The minimum acceptable validity percentage
 threshold for records to be counted in the numerator. Defaults to \code{85}.}
 
-\item{groups}{Additional columns passed as a vector of strings to
+\item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
 to \code{NULL}.}
 
@@ -73,6 +75,8 @@ trauma centers with levels specified in \code{included_levels} (default: Levels
 I–IV).
 \item Deduplicates the dataset using \code{unique_incident_id} to ensure each
 incident is counted only once.
+\item The denominator consists of all eligible trauma records remaining
+after trauma-level filtering and incident deduplication.
 \item Flags records with a \code{validity_score} greater than or equal to the
 specified \code{validity_threshold} threshold (default: 85).
 \item Calculates the proportion of valid records among all included

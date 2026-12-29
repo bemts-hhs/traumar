@@ -48,7 +48,7 @@ patients.}
 in minutes from injury occurrence to arrival at the trauma center. Numeric
 type.}
 
-\item{groups}{Additional columns passed as a vector of strings to
+\item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
 to \code{NULL}.}
 

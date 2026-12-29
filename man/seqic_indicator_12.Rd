@@ -36,14 +36,16 @@ other justifiable reasons. Defaults to \code{NULL}.}
 
 \item{unique_incident_id}{Unique identifier for each record.}
 
-\item{data_entry_time}{Numeric. Column representing the time in days between
-patient discharge and trauma registry data entry.}
+\item{data_entry_time}{Numeric. Column containing a pre-calculated number of
+days between patient discharge and trauma registry entry.
+\code{seqic_indicator_12()} does not calculate this interval. Users are
+responsible for ensuring its accuracy.}
 
 \item{data_entry_standard}{Numeric. The maximum allowable number of days
 between discharge and data entry. Records entered within this threshold are
 considered timely. Default is \code{60}.}
 
-\item{groups}{Additional columns passed as a vector of strings to
+\item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
 to \code{NULL}.}
 
@@ -84,8 +86,8 @@ I–IV trauma centers.
 applicable.
 \item Deduplicates by \code{unique_incident_id} to ensure each incident is
 counted once.
-\item Flags records where data entry occurred within \code{data_entry_standard}
-days of discharge.
+\item The denominator consists of all eligible trauma records remaining
+after level restrictions, facility exclusions, and deduplication.
 \item Optionally calculates confidence intervals using methods from
 \code{nemsqa_binomial_confint()}.
 \item Returns a tibble with numerator,

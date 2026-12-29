@@ -49,7 +49,7 @@ ISS >= 16 indicates major trauma and ISS < 16 indicates minor trauma.}
 \item{ed_LOS}{Column for the calculated ED length of stay, measured in
 minutes.}
 
-\item{groups}{Additional columns passed as a vector of strings to
+\item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
 to \code{NULL}.}
 
@@ -70,8 +70,9 @@ Wilson intervals. Defaults to \code{TRUE}.}
 }
 \value{
 A tibble summarizing the numerator, denominator, and proportion of
-records with patients potentially transferred unnecessarily (Indicator 11),
-with optional 95\% confidence intervals.
+transferred trauma patients who were classified as low acuity (ISS < 9) and
+discharged from the emergency department within 24 hours of arrival
+(Indicator 11), with optional 95\% confidence intervals.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
