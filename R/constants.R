@@ -132,7 +132,7 @@ nfti_negative_regex <- paste0(
 #   - Humerus fractures (S42.2-S42.4)
 #   - Radius and ulna fractures (S52.*)
 #   - Femur fractures (S72.0-S72.4, S72.8-S72.9)
-#   - Tibia and fibula fractures (S82.1-S82.4, S82.6, S82.9)
+#   - Tibia and fibula fractures (S82.1-S82.6, S82.9)
 
 # The pattern is anchored at the beginning of the diagnosis code to ensure
 # that only fracture codes beginning with one of the approved stems are
@@ -163,8 +163,35 @@ long_bone_stems <- paste0(
       "S822",
       "S823",
       "S824",
+      "S825",
       "S826",
       "S829"
+    ),
+    collapse = "|"
+  ),
+  ")"
+)
+
+# Identify major traumatic amputation diagnosis codes ----
+
+# Helpful for SEQIC Indicator 14
+
+# Included traumatic amputation groups:
+#
+#   - Shoulder and upper arm: S48.*
+#   - Forearm: S58.*
+#   - Hip and thigh: S78.*
+#   - Lower leg: S88.*
+#
+# The pattern is anchored at the beginning of the diagnosis code.
+major_traumatic_amputation_stems <- paste0(
+  "^(",
+  paste(
+    c(
+      "S48",
+      "S58",
+      "S78",
+      "S88"
     ),
     collapse = "|"
   ),

@@ -5,7 +5,7 @@ testthat::test_that("`%not_in%` works with character vectors", {
   # result <- x %not_in% y
   # expected <- c(TRUE, FALSE, TRUE)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 
   #testthat::expect_equal(result, expected)
 })
@@ -19,7 +19,7 @@ testthat::test_that("`%not_in%` works with numeric vectors", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 })
 
 testthat::test_that("`%not_in%` works with logical vectors", {
@@ -31,7 +31,7 @@ testthat::test_that("`%not_in%` works with logical vectors", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 })
 
 testthat::test_that("`%not_in%` works with mixed types", {
@@ -43,7 +43,7 @@ testthat::test_that("`%not_in%` works with mixed types", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 })
 
 testthat::test_that("`%not_in%` works with empty vectors", {
@@ -55,7 +55,7 @@ testthat::test_that("`%not_in%` works with empty vectors", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 
   x <- c("apple", "banana")
   y <- character(0)
@@ -65,7 +65,7 @@ testthat::test_that("`%not_in%` works with empty vectors", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 })
 
 testthat::test_that("`%not_in%` works with NA values in `x` and `y`", {
@@ -77,7 +77,7 @@ testthat::test_that("`%not_in%` works with NA values in `x` and `y`", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 })
 
 testthat::test_that("`%not_in%` works with identical `x` and `y`", {
@@ -89,7 +89,7 @@ testthat::test_that("`%not_in%` works with identical `x` and `y`", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 })
 
 testthat::test_that("`%not_in%` handles duplicates in `x` and `y`", {
@@ -101,7 +101,7 @@ testthat::test_that("`%not_in%` handles duplicates in `x` and `y`", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 })
 
 testthat::test_that("`%not_in%` works with NULL values in `x` or `y`", {
@@ -113,7 +113,7 @@ testthat::test_that("`%not_in%` works with NULL values in `x` or `y`", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 
   x <- NULL
   y <- c("apple", "banana")
@@ -123,7 +123,7 @@ testthat::test_that("`%not_in%` works with NULL values in `x` or `y`", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 })
 
 testthat::test_that("`%not_in%` works with numeric edge cases", {
@@ -135,5 +135,5 @@ testthat::test_that("`%not_in%` works with numeric edge cases", {
 
   # testthat::expect_equal(result, expected)
 
-  testthat::expect_warning(object = x %not_in% y)
+  testthat::expect_error(object = x %not_in% y)
 })

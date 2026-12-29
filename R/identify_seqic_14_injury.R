@@ -1,0 +1,71 @@
+#' @title
+#' Identify Qualifying Injuries for SEQIC Indicator 14 via ICD-10CM codes
+#'
+#' @description
+#' Internal helper used to identify diagnosis codes that satisfy the injury
+#' component of the denominator definition for SEQIC Indicator 14.
+#'
+#' @details
+#' A diagnosis code qualifies when it represents either:
+#'
+#' - A qualifying open long bone fracture, or
+#' - A qualifying major traumatic amputation during an initial encounter.
+#'
+#' @param x A character vector of ICD-10-CM diagnosis codes.
+#'
+#' @return
+#' A logical vector indicating whether each diagnosis code represents a
+#' qualifying injury for SEQIC Indicator 14.
+#'
+#' @author Nicolas Foss, Ed.D., MS
+#'
+#' @keywords internal
+#'
+#' @noRd
+is_seqic_14_qualifying_injury_icd <- function(x) {
+  # Identify open long bone fractures ----
+  #
+  # Open long bone fractures qualify when:
+  #
+  #   1. The diagnosis code begins with an included long bone fracture stem,
+  #      and
+  #   2. The diagnosis code ends in B or C, indicating a qualifying open
+  #      fracture encounter.
+  open_long_bone_fracture <-
+    is_open_long_bone_fracture(x)
+
+  # Identify major traumatic amputations ----
+  #
+  # Major traumatic amputations qualify when:
+  #
+  #   1. The diagnosis code begins with S48, S58, S78, or S88, and
+  #   2. The diagnosis code ends in A, indicating an initial encounter.
+  major_traumatic_amputation <-
+    is_major_traumatic_amputation(x)
+
+  # Identify qualifying injuries ----
+  #
+  # A diagnosis code qualifies for SEQIC Indicator 14 when it represents
+  # either:
+  #
+  #   1. An open long bone fracture, or
+  #   2. A major traumatic amputation.
+  #
+  # Base R logical OR preserves the relevant logic.
+  # Given that the helpers evaluate the same data, if one is missing, they are
+  # both missing. In that case, the result is NA.
+  #
+  #   NA    | NA    = NA
+  #   FALSE | TRUE  = TRUE
+  #   TRUE  | FALSE = TRUE
+  #   FALSE | FALSE = FALSE
+  #
+  # Consequently, missing information is retained unless the other injury
+  # pathway independently establishes that the code qualifies.
+  qualifying_injury <-
+    open_long_bone_fracture |
+    major_traumatic_amputation
+
+  # Return qualifying injury status ----
+  qualifying_injury
+}

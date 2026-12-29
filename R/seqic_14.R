@@ -1,5 +1,4 @@
-#' @title SEQIC Indicator 14 - Antibiotic Administration for Open Long Bone
-#' Fractures
+#' @title SEQIC Indicator 14 - Antibiotic Administration for Qualifying Injuries
 #'
 #' @description
 #'
@@ -7,11 +6,15 @@
 #'
 #' Computes SEQIC Indicator 14, which evaluates antibiotic administration and
 #' timeliness of antibiotic delivery among trauma patients with qualifying open
-#' long bone fractures.
+#' long bone fractures, traumatic amputations proximal to the wrist or ankle, or
+#' lower/upper extremity injuries above the wrist or ankle.
 #'
-#' Open long bone fractures are identified using one or more ICD-10-CM
-#' diagnosis fields and the internal helper function
-#' `is_open_long_bone_fracture()`.
+#' Open long bone fractures and traumatic amputations proximal to the wrist or
+#' ankle are identified using one or more ICD-10-CM diagnosis fields and the
+#' internal helper function `is_seqic_14_qualifying_injury_icd()`. Lower/upper
+#' extremity crush injuries above the wrist or ankle are identified using one or
+#' more AIS15 code columns and the internal helper function
+#' `is_seqic_14_qualifying_injury_ais()`.
 #'
 #' In addition to the primary SEQIC Indicator 14 performance measure, this
 #' function also returns supporting process and data quality measures related
@@ -23,43 +26,57 @@
 #' @param icd10_dx_cols One or more ICD-10-CM diagnosis columns supplied as
 #'   bare column names using `c()`. Each supplied column should contain all
 #'   diagnosis codes associated with a record for that field. Diagnosis fields
-#'   are evaluated using `is_open_long_bone_fracture()`. A record is included
-#'   in the denominator when at least one supplied diagnosis field contains a
-#'   qualifying open long bone fracture ICD-10-CM code. For best results,
+#'   are evaluated using `is_seqic_14_qualifying_injury_icd()`. A record is
+#'   included in the denominator when at least one supplied diagnosis field
+#'   contains a qualifying ICD-10-CM code for a given injury. For best results,
 #'   datasets should follow a one-row-per-record structure, with diagnosis
 #'   information stored in one or more diagnosis columns rather than spread
 #'   across multiple rows. See Details.
-#' @param antibiotic_therapy Character or factor variable indicating whether
-#'   antibiotic therapy was administered. This function assumes a value of
-#'   `"Yes"` indicates documented antibiotic administration. All other values,
-#'   including missing values, are treated as not having documented antibiotic
-#'   administration.
+#' @param ais_code_cols One or more AIS15 code columns. Each supplied column
+#'   should contain all AIS15 codes associated with a record for that field.
+#'   AIS15 fields are evaluated using `is_seqic_14_qualifying_injury_ais()`. A
+#'   record is included in the denominator when at least one supplied AIS15
+#'   field contains a qualifying AIS15 code of the lower or upper extremities
+#'   that are above the wrist and ankle. For best results, datasets should
+#'   follow a one-row-per-record structure, with diagnosis information stored in
+#'   one or more diagnosis columns rather than spread across multiple rows. See
+#'   Details.
+#' @param antibiotic_therapy Character, factor, or logical variable indicating
+#'   whether antibiotic therapy was administered. Logical `TRUE` values and
+#'   affirmative text responses recognized by `respond_yes_regex` (e.g.,
+#'   `"Yes"`) are treated as documented antibiotic administration. All other
+#'   values are treated as not documented for analytic purposes. Missing values
+#'   do not contribute to documented antibiotic counts.
 #' @param door_to_antibiotics_time Numeric variable representing the time in
 #'   minutes from patient arrival (door time) to first antibiotic
-#'   administration.
+#'   administration. In `seqic_indicator_14`, a documented door-to-antibiotic
+#'   time is treated as evidence that antibiotic administration occurred.
 #'
 #' @details
 #'
 #' Records are deduplicated using `unique_incident_id`; however, users should
 #' ensure their input dataset is structured with one row per patient encounter
 #' whenever possible. Datasets containing multiple rows per incident due to
-#' joins, expanded diagnosis tables, or Cartesian product may yield unexpected
-#' results despite internal deduplication. Best results are obtained when each
-#' incident appears only once and all available diagnosis codes are stored
-#' within diagnosis fields on the same record (e.g. comma separated).
+#' joins, expanded diagnosis/AIS15 tables, or Cartesian product may yield
+#' unexpected results despite internal deduplication. Best results are obtained
+#' when each incident appears only once and all available diagnosis codes are
+#' stored within diagnosis fields on the same record (e.g. comma separated).
 #'
 #' This function:
 #' \itemize{
 #'   \item Filters records to the specified trauma center levels.
 #'   \item Deduplicates records using `unique_incident_id`.
 #'   \item Searches one or more ICD-10-CM diagnosis fields for qualifying open
-#'   long bone fractures using `is_open_long_bone_fracture()`.
+#'   long bone fractures or traumatic amputations using
+#'   `is_seqic_14_qualifying_injury_icd()`.
+#'   \item Searches one or more AIS15 code fields for qualifying crush injuries
+#'   using `is_seqic_14_qualifying_injury_ais()`.
 #'   \item Identifies patient records with documented antibiotic administration.
 #'   \item Identifies patient records receiving antibiotics within 60 minutes of
 #'   arrival.
 #'   \item Calculates the primary SEQIC Indicator 14 performance measure:
-#'   percent of qualifying open long bone fracture patient records receiving
-#'   antibiotics within 60 minutes of arrival.
+#'   percent of qualifying patient records receiving antibiotics within 60
+#'   minutes of arrival.
 #'   \item Calculates additional supporting measures describing antibiotic
 #'   administration rates, timeliness among patient records receiving
 #'   antibiotics, and missing door-to-antibiotic documentation.
@@ -73,12 +90,14 @@
 #' humerus, radius/ulna, femur, tibia, and fibula identified by ICD-10-CM
 #' diagnosis codes and open-fracture seventh-character extensions `B` or `C`.
 #'
-#' The primary SEQIC Indicator 14 measure is calculated as:
+#' Qualifying traumatic amputations include major traumatic amputations
+#' involving the shoulder and upper arm, forearm, hip and thigh, or lower
+#' leg during an initial encounter.
 #'
-#' \deqn{
-#' \frac{\text{Open long bone fractures receiving antibiotics within 60 min}}
-#' {\text{All qualifying open long bone fractures}}
-#' }
+#' Qualifying crush injuries include lower- and upper-extremity crush
+#' injuries above the wrist or ankle identified using AIS15 codes
+#' `713001` through `713003` and `813001` through `813003`. Qualifying
+#' injuries must have an AIS severity score of 3, 4, 5, or 6.
 #'
 #' Missing door-to-antibiotic times remain eligible for inclusion in the
 #' denominator but cannot contribute to the numerator.
@@ -89,10 +108,9 @@
 #' @return
 #' A list `seqic_14` containing:
 #' \itemize{
-#'   \item `numerator_14` - Number of qualifying open long bone fracture
-#'   patient records receiving antibiotics within 60 minutes.
-#'   \item `denominator_14` - Total number of qualifying open long bone
-#'   fracture patient records.
+#'   \item `numerator_14` - Number of qualifying injury patient records
+#'   receiving antibiotics within 60 minutes.
+#'   \item `denominator_14` - Total number of qualifying injury patient records.
 #'   \item `seqic_14` - Primary SEQIC Indicator 14 performance estimate.
 #' }
 #'
@@ -113,6 +131,16 @@
 #'   administration.
 #'   \item `pct_abx_le_60_documented` - Percent receiving antibiotics within
 #'   60 minutes among those with documented antibiotic administration.
+#'   \item `total_missing_antibiotics_documentation` - Number of qualifying
+#'   patient records with missing antibiotic therapy documentation.
+#'   \item `pct_missing_antibiotics_documentation` - Percent of qualifying
+#'   patient records with missing antibiotic therapy documentation.
+#'   \item `missing_antibiotics_and_door_to_abx` - Number of qualifying
+#'   patient records with both missing antibiotic therapy documentation and
+#'   missing door-to-antibiotic times.
+#'   \item `pct_missing_antibiotics_and_door_to_abx` - Percent of patient
+#'   records with missing antibiotic therapy documentation that also have
+#'   missing door-to-antibiotic times.
 #'   \item `missing_door_to_abx` - Number of qualifying patient records with
 #'   missing door-to-antibiotic times.
 #'   \item `pct_missing_door_to_abx` - Percent of qualifying patient records
@@ -156,6 +184,7 @@ seqic_indicator_14 <- function(
   included_levels = c("I", "II", "III", "IV"),
   unique_incident_id,
   icd10_dx_cols,
+  ais_code_cols,
   antibiotic_therapy,
   door_to_antibiotics_time,
   groups = NULL,
@@ -235,7 +264,7 @@ seqic_indicator_14 <- function(
     var_name = "door_to_antibiotics_time"
   )
 
-  # Capture the user-supplied expression ----
+  # Capture the user-supplied expression icd ----
   icd10_dx_cols_expr <- rlang::enexpr(icd10_dx_cols)
 
   # Convert diagnosis fields to character vector ----
@@ -264,6 +293,38 @@ seqic_indicator_14 <- function(
       input = data[[icd10_dx_cols_str[[i]]]],
       type = "error",
       var_name = icd10_dx_cols_str[i]
+    )
+  }
+
+  # Capture the user-supplied expression ais ----
+  ais_cols_expr <- rlang::enexpr(ais_code_cols)
+
+  # Convert ais fields to character vector ----
+  ais_cols_str <- all.vars(ais_cols_expr)
+
+  # Ensure at least one ais field was supplied ----
+  validate_length(
+    input = ais_cols_str,
+    min_length = 1,
+    type = "error",
+    var_name = "ais_code_cols"
+  )
+
+  # Ensure ais fields exist in data ----
+  validate_names(
+    input = data,
+    check_names = ais_cols_str,
+    type = "error",
+    var_name = "ais_code_cols"
+  )
+
+  # Ensure that each of `ais_code_cols` is of type character ----
+  for (i in seq_along(ais_cols_str)) {
+    # Validate data in column i of data[[ais_cols_str]]
+    validate_character_factor(
+      input = data[[ais_cols_str[[i]]]],
+      type = "error",
+      var_name = ais_cols_str[i]
     )
   }
 
@@ -324,23 +385,48 @@ seqic_indicator_14 <- function(
 
     # Create Indicator 14 analytic variables ----
     dplyr::mutate(
-      # Identify qualifying open long bone fractures ----
+      # Identify qualifying injuries using ICD-10-CM diagnosis fields ----
+
+      # Qualifying ICD-10-CM injuries include:
+      #   - applicable open long bone fractures
+      #   - major traumatic amputations
       # A record is included in the denominator when ANY supplied diagnosis
-      # field contains an ICD-10-CM code corresponding to an open long bone
-      # fracture as defined by the SEQIC specification.
-      open_long_bone_fracture = dplyr::if_any(
+      # field contains an ICD-10-CM code corresponding to a qualifying injury as
+      # above.
+      qualifying_icd_injury = dplyr::if_any(
         {{ icd10_dx_cols }},
-        ~ is_open_long_bone_fracture(x = .)
+        ~ is_seqic_14_qualifying_injury_icd(x = .)
       ),
 
+      # Identify qualifying lower/upper extremity crush injuries ----
+      # A record is included in the denominator when ANY supplied AIS15
+      # field contains a code corresponding to lower/upper extremity crush
+      # injuries above the wrist or ankle as defined by the SEQIC specification.
+      qualifying_ais_injury = dplyr::if_any(
+        {{ ais_code_cols }},
+        ~ is_seqic_14_qualifying_injury_ais(x = .)
+      ),
+
+      # Identify qualifying injuries from the two helper functions ----
+      qualifying_injury = qualifying_icd_injury | qualifying_ais_injury,
+
       # Identify records where antibiotic therapy was documented ----
-      # A value of "Yes" indicates documented antibiotic administration.
-      # All other values, including missing values, are treated as not
-      # having documented antibiotic administration.
-      antibiotic_documented = {{ antibiotic_therapy }} %in% c("Yes"),
+      # A value of `"Yes"` or `TRUE` indicates documented antibiotic
+      # administration.
+      # All other values, including missing values, are treated as not having
+      # documented antibiotic administration.
+      antibiotic_documented = ({{ antibiotic_therapy }} == TRUE |
+        grepl(
+          pattern = respond_yes_regex,
+          x = {{ antibiotic_therapy }},
+          ignore.case = TRUE
+        )),
 
       # Identify records with door-to-antibiotic time <= 60 minutes ----
       abx_within_60 = {{ door_to_antibiotics_time }} <= 60,
+
+      # Identify records with missing antibiotic therapy documentation ----
+      missing_antibiotics_documentation = is.na({{ antibiotic_therapy }}),
 
       # Identify records with missing door-to-antibiotic times ----
       missing_door_to_abx = is.na({{ door_to_antibiotics_time }})
@@ -354,17 +440,17 @@ seqic_indicator_14 <- function(
       # Primary SEQIC Indicator 14 measure
       ###___________________________________________________________________________
       # Numerator:
-      # Open long bone fractures receiving antibiotics within 60 minutes.
+      # Qualifying injuries receiving antibiotics within 60 minutes.
       numerator_14 = sum(
-        open_long_bone_fracture &
+        qualifying_injury &
           abx_within_60,
         na.rm = TRUE
       ),
 
       # Denominator:
-      # All qualifying open long bone fractures.
+      # All qualifying injuries.
       denominator_14 = sum(
-        open_long_bone_fracture,
+        qualifying_injury,
         na.rm = TRUE
       ),
 
@@ -384,15 +470,15 @@ seqic_indicator_14 <- function(
       # Total antibiotics documented
       total_antibiotics = sum(antibiotic_documented, na.rm = TRUE),
 
-      # Number of qualifying open long bone fractures with antibiotics
+      # Number of qualifying injuries with antibiotics
       # documented/administered.
       antibiotics_documented = sum(
-        open_long_bone_fracture &
+        qualifying_injury &
           antibiotic_documented,
         na.rm = TRUE
       ),
 
-      # Percent of qualifying open long bone fractures with antibiotics
+      # Percent of qualifying injuries with antibiotics
       # documented/administered.
       pct_antibiotics_documented = dplyr::if_else(
         denominator_14 > 0,
@@ -400,15 +486,15 @@ seqic_indicator_14 <- function(
         NA_real_
       ),
 
-      # Number of qualifying open long bone fractures without documented
+      # Number of qualifying injuries without documented
       # antibiotic administration.
       antibiotics_not_documented = sum(
-        open_long_bone_fracture &
+        qualifying_injury &
           !antibiotic_documented,
         na.rm = TRUE
       ),
 
-      # Percent of qualifying open long bone fractures without documented
+      # Percent of qualifying injuries without documented
       # antibiotic administration.
       pct_antibiotics_not_documented = dplyr::if_else(
         denominator_14 > 0,
@@ -423,7 +509,7 @@ seqic_indicator_14 <- function(
       # Numerator:
       # Open long bone fractures with documented antibiotics given <= 60 min.
       abx_le_60_documented = sum(
-        open_long_bone_fracture &
+        qualifying_injury &
           antibiotic_documented &
           abx_within_60,
         na.rm = TRUE
@@ -439,18 +525,35 @@ seqic_indicator_14 <- function(
       ),
 
       ###_______________________________________________________________________
-      # Missing door-to-antibiotic time metrics
+      # Missing antibiotic therapy and door-to-antibiotic time metrics ----
       ###_______________________________________________________________________
 
-      # Number of qualifying open long bone fractures with missing
+      # Number of qualifying injuries with missing antibiotic therapy
+      # documentation.
+      total_missing_antibiotics_documentation = sum(
+        qualifying_injury &
+          missing_antibiotics_documentation,
+        na.rm = TRUE
+      ),
+
+      # Percent of qualifying injuries with missing antibiotic therapy
+      # documentation.
+      pct_missing_antibiotics_documentation = dplyr::if_else(
+        denominator_14 > 0,
+        total_missing_antibiotics_documentation /
+          denominator_14,
+        NA_real_
+      ),
+
+      # Number of qualifying injuries with missing ----
       # door-to-antibiotic time.
       total_missing_door_to_abx = sum(
-        open_long_bone_fracture &
+        qualifying_injury &
           missing_door_to_abx,
         na.rm = TRUE
       ),
 
-      # Percent of qualifying open long bone fractures with missing
+      # Percent of qualifying injuries with missing ----
       # door-to-antibiotic time.
       pct_missing_door_to_abx = dplyr::if_else(
         denominator_14 > 0,
@@ -458,21 +561,39 @@ seqic_indicator_14 <- function(
         NA_real_
       ),
 
-      # Number of qualifying open long bone fractures with documented
+      # Number of qualifying injuries with documented ----
       # antibiotics but missing door-to-antibiotic time.
       missing_door_to_abx_documented = sum(
-        open_long_bone_fracture &
+        qualifying_injury &
           antibiotic_documented &
           missing_door_to_abx,
         na.rm = TRUE
       ),
 
-      # Percent of documented antibiotic administrations with missing
+      # Percent of documented antibiotic administrations with missing ----
       # door-to-antibiotic time.
       pct_missing_door_to_abx_documented = dplyr::if_else(
         antibiotics_documented > 0,
         missing_door_to_abx_documented /
           antibiotics_documented,
+        NA_real_
+      ),
+
+      # Number of qualifying injuries with both missing antibiotic
+      # documentation and missing door-to-antibiotic time.
+      missing_antibiotics_and_door_to_abx = sum(
+        qualifying_injury &
+          missing_antibiotics_documentation &
+          missing_door_to_abx,
+        na.rm = TRUE
+      ),
+
+      # Percent of qualifying injuries with missing antibiotic
+      # documentation that also have missing door-to-antibiotic times.
+      pct_missing_antibiotics_and_door_to_abx = dplyr::if_else(
+        total_missing_antibiotics_documentation > 0,
+        missing_antibiotics_and_door_to_abx /
+          total_missing_antibiotics_documentation,
         NA_real_
       ),
 
@@ -488,7 +609,21 @@ seqic_indicator_14 <- function(
   seqic_14_supplemental <- seqic_14_prep |>
     dplyr::select(
       {{ groups }},
-      antibiotics_documented:pct_missing_door_to_abx_documented
+      total_antibiotics,
+      antibiotics_documented,
+      pct_antibiotics_documented,
+      antibiotics_not_documented,
+      pct_antibiotics_not_documented,
+      abx_le_60_documented,
+      pct_abx_le_60_documented,
+      total_missing_antibiotics_documentation,
+      pct_missing_antibiotics_documentation,
+      missing_antibiotics_and_door_to_abx,
+      pct_missing_antibiotics_and_door_to_abx,
+      total_missing_door_to_abx,
+      pct_missing_door_to_abx,
+      missing_door_to_abx_documented,
+      pct_missing_door_to_abx_documented
     )
 
   # Optionally compute confidence intervals ----

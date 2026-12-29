@@ -2,8 +2,7 @@
 % Please edit documentation in R/seqic_14.R
 \name{seqic_indicator_14}
 \alias{seqic_indicator_14}
-\title{SEQIC Indicator 14 - Antibiotic Administration for Open Long Bone
-Fractures}
+\title{SEQIC Indicator 14 - Antibiotic Administration for Qualifying Injuries}
 \usage{
 seqic_indicator_14(
   data,
@@ -11,6 +10,7 @@ seqic_indicator_14(
   included_levels = c("I", "II", "III", "IV"),
   unique_incident_id,
   icd10_dx_cols,
+  ais_code_cols,
   antibiotic_therapy,
   door_to_antibiotics_time,
   groups = NULL,
@@ -32,22 +32,34 @@ include in the analysis.  Defaults to \code{c("I", "II", "III", "IV")}.}
 \item{icd10_dx_cols}{One or more ICD-10-CM diagnosis columns supplied as
 bare column names using \code{c()}. Each supplied column should contain all
 diagnosis codes associated with a record for that field. Diagnosis fields
-are evaluated using \code{is_open_long_bone_fracture()}. A record is included
-in the denominator when at least one supplied diagnosis field contains a
-qualifying open long bone fracture ICD-10-CM code. For best results,
+are evaluated using \code{is_seqic_14_qualifying_injury_icd()}. A record is
+included in the denominator when at least one supplied diagnosis field
+contains a qualifying ICD-10-CM code for a given injury. For best results,
 datasets should follow a one-row-per-record structure, with diagnosis
 information stored in one or more diagnosis columns rather than spread
 across multiple rows. See Details.}
 
-\item{antibiotic_therapy}{Character or factor variable indicating whether
-antibiotic therapy was administered. This function assumes a value of
-\code{"Yes"} indicates documented antibiotic administration. All other values,
-including missing values, are treated as not having documented antibiotic
-administration.}
+\item{ais_code_cols}{One or more AIS15 code columns. Each supplied column
+should contain all AIS15 codes associated with a record for that field.
+AIS15 fields are evaluated using \code{is_seqic_14_qualifying_injury_ais()}. A
+record is included in the denominator when at least one supplied AIS15
+field contains a qualifying AIS15 code of the lower or upper extremities
+that are above the wrist and ankle. For best results, datasets should
+follow a one-row-per-record structure, with diagnosis information stored in
+one or more diagnosis columns rather than spread across multiple rows. See
+Details.}
+
+\item{antibiotic_therapy}{Character, factor, or logical variable indicating
+whether antibiotic therapy was administered. Logical \code{TRUE} values and
+affirmative text responses recognized by \code{respond_yes_regex} (e.g.,
+\code{"Yes"}) are treated as documented antibiotic administration. All other
+values are treated as not documented for analytic purposes. Missing values
+do not contribute to documented antibiotic counts.}
 
 \item{door_to_antibiotics_time}{Numeric variable representing the time in
 minutes from patient arrival (door time) to first antibiotic
-administration.}
+administration. In \code{seqic_indicator_14}, a documented door-to-antibiotic
+time is treated as evidence that antibiotic administration occurred.}
 
 \item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
@@ -71,10 +83,9 @@ Wilson intervals. Defaults to \code{TRUE}.}
 \value{
 A list \code{seqic_14} containing:
 \itemize{
-\item \code{numerator_14} - Number of qualifying open long bone fracture
-patient records receiving antibiotics within 60 minutes.
-\item \code{denominator_14} - Total number of qualifying open long bone
-fracture patient records.
+\item \code{numerator_14} - Number of qualifying injury patient records
+receiving antibiotics within 60 minutes.
+\item \code{denominator_14} - Total number of qualifying injury patient records.
 \item \code{seqic_14} - Primary SEQIC Indicator 14 performance estimate.
 }
 
@@ -95,6 +106,16 @@ antibiotics within 60 minutes among those with documented antibiotic
 administration.
 \item \code{pct_abx_le_60_documented} - Percent receiving antibiotics within
 60 minutes among those with documented antibiotic administration.
+\item \code{total_missing_antibiotics_documentation} - Number of qualifying
+patient records with missing antibiotic therapy documentation.
+\item \code{pct_missing_antibiotics_documentation} - Percent of qualifying
+patient records with missing antibiotic therapy documentation.
+\item \code{missing_antibiotics_and_door_to_abx} - Number of qualifying
+patient records with both missing antibiotic therapy documentation and
+missing door-to-antibiotic times.
+\item \code{pct_missing_antibiotics_and_door_to_abx} - Percent of patient
+records with missing antibiotic therapy documentation that also have
+missing door-to-antibiotic times.
 \item \code{missing_door_to_abx} - Number of qualifying patient records with
 missing door-to-antibiotic times.
 \item \code{pct_missing_door_to_abx} - Percent of qualifying patient records
@@ -114,11 +135,15 @@ Optional confidence interval columns are included when
 
 Computes SEQIC Indicator 14, which evaluates antibiotic administration and
 timeliness of antibiotic delivery among trauma patients with qualifying open
-long bone fractures.
+long bone fractures, traumatic amputations proximal to the wrist or ankle, or
+lower/upper extremity injuries above the wrist or ankle.
 
-Open long bone fractures are identified using one or more ICD-10-CM
-diagnosis fields and the internal helper function
-\code{is_open_long_bone_fracture()}.
+Open long bone fractures and traumatic amputations proximal to the wrist or
+ankle are identified using one or more ICD-10-CM diagnosis fields and the
+internal helper function \code{is_seqic_14_qualifying_injury_icd()}. Lower/upper
+extremity crush injuries above the wrist or ankle are identified using one or
+more AIS15 code columns and the internal helper function
+\code{is_seqic_14_qualifying_injury_ais()}.
 
 In addition to the primary SEQIC Indicator 14 performance measure, this
 function also returns supporting process and data quality measures related
@@ -128,23 +153,26 @@ to antibiotic administration and door-to-antibiotic documentation.
 Records are deduplicated using \code{unique_incident_id}; however, users should
 ensure their input dataset is structured with one row per patient encounter
 whenever possible. Datasets containing multiple rows per incident due to
-joins, expanded diagnosis tables, or Cartesian product may yield unexpected
-results despite internal deduplication. Best results are obtained when each
-incident appears only once and all available diagnosis codes are stored
-within diagnosis fields on the same record (e.g. comma separated).
+joins, expanded diagnosis/AIS15 tables, or Cartesian product may yield
+unexpected results despite internal deduplication. Best results are obtained
+when each incident appears only once and all available diagnosis codes are
+stored within diagnosis fields on the same record (e.g. comma separated).
 
 This function:
 \itemize{
 \item Filters records to the specified trauma center levels.
 \item Deduplicates records using \code{unique_incident_id}.
 \item Searches one or more ICD-10-CM diagnosis fields for qualifying open
-long bone fractures using \code{is_open_long_bone_fracture()}.
+long bone fractures or traumatic amputations using
+\code{is_seqic_14_qualifying_injury_icd()}.
+\item Searches one or more AIS15 code fields for qualifying crush injuries
+using \code{is_seqic_14_qualifying_injury_ais()}.
 \item Identifies patient records with documented antibiotic administration.
 \item Identifies patient records receiving antibiotics within 60 minutes of
 arrival.
 \item Calculates the primary SEQIC Indicator 14 performance measure:
-percent of qualifying open long bone fracture patient records receiving
-antibiotics within 60 minutes of arrival.
+percent of qualifying patient records receiving antibiotics within 60
+minutes of arrival.
 \item Calculates additional supporting measures describing antibiotic
 administration rates, timeliness among patient records receiving
 antibiotics, and missing door-to-antibiotic documentation.
@@ -157,12 +185,14 @@ Qualifying open long bone fractures include specified fractures of the
 humerus, radius/ulna, femur, tibia, and fibula identified by ICD-10-CM
 diagnosis codes and open-fracture seventh-character extensions \code{B} or \code{C}.
 
-The primary SEQIC Indicator 14 measure is calculated as:
+Qualifying traumatic amputations include major traumatic amputations
+involving the shoulder and upper arm, forearm, hip and thigh, or lower
+leg during an initial encounter.
 
-\deqn{
-\frac{\text{Open long bone fractures receiving antibiotics within 60 min}}
-{\text{All qualifying open long bone fractures}}
-}
+Qualifying crush injuries include lower- and upper-extremity crush
+injuries above the wrist or ankle identified using AIS15 codes
+\code{713001} through \code{713003} and \code{813001} through \code{813003}. Qualifying
+injuries must have an AIS severity score of 3, 4, 5, or 6.
 
 Missing door-to-antibiotic times remain eligible for inclusion in the
 denominator but cannot contribute to the numerator.

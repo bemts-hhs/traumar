@@ -15,7 +15,7 @@
 #' - Humerus: S42.2-S42.4
 #' - Radius and ulna: S52.*
 #' - Femur: S72.0-S72.4 and S72.8-S72.9
-#' - Tibia and fibula: S82.1-S82.4, S82.6, and S82.9
+#' - Tibia and fibula: S82.1-S82.6, and S82.9
 #'
 #' Open fractures are identified using ICD-10-CM seventh-character extensions
 #' `B` (open fracture type I or II) and `C` (open fracture type IIIA, IIIB,
@@ -29,9 +29,6 @@
 #' @return
 #' A logical vector indicating whether each diagnosis code represents an
 #' open long bone fracture.
-#'
-#' @seealso
-#' seqic_indicator_14()
 #'
 #' @examples
 #' is_open_long_bone_fracture(c(
@@ -49,7 +46,11 @@
 is_open_long_bone_fracture <- function(x) {
   # Remove ICD-10-CM decimal separators so both ----
   # "S42.301B" and "S42301B" evaluate identically.
-  x_normalized <- gsub(pattern = "\\.", replacement = "", x = x)
+  x_normalized <- toupper(trimws(gsub(
+    pattern = "\\.",
+    replacement = "",
+    x = x
+  )))
 
   # Identify diagnosis codes ----
   # corresponding to long bone fractures included in
@@ -59,7 +60,7 @@ is_open_long_bone_fracture <- function(x) {
   #   - Humerus fractures (S42.2-S42.4)
   #   - Radius and ulna fractures (S52.*)
   #   - Femur fractures (S72.0-S72.4, S72.8-S72.9)
-  #   - Tibia and fibula fractures (S82.1-S82.4, S82.6, S82.9)
+  #   - Tibia and fibula fractures (S82.1-S82.6, S82.9)
 
   # The pattern is anchored at the beginning of the diagnosis code to ensure
   # that only fracture codes beginning with one of the approved stems are
@@ -93,5 +94,11 @@ is_open_long_bone_fracture <- function(x) {
   #   2. An open fracture
   #
   # The result is a logical vector with the same length as the input vector.
-  long_bone_fracture & open_fracture
+  result <- long_bone_fracture & open_fracture
+
+  # Preserve missing values ----
+  result[is.na(x_normalized)] <- NA
+
+  # Return the result ----
+  result
 }

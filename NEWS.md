@@ -9,10 +9,20 @@
   - Tranexamic acid (TXA) administration within 3 hours for pediatric patients with major trauma requiring transfusion ([#35](https://github.com/bemts-hhs/traumar/issues/35))
   - Documentation of a complete emergency department vital sign assessment ([#36](https://github.com/bemts-hhs/traumar/issues/36))
 
-- Added flexible age-group reporting support for pediatric quality indicators using configurable age group definitions.
+- Added flexible age-group reporting support for pediatric quality indicators
+  using configurable age group definitions.
+
+- Added comprehensive unit testing for `seqic_indicator_14()`, including primary
+  and supplemental measure calculations, the inclusive 60-minute antibiotic
+  threshold, grouping, filtering, deduplication, confidence intervals, and input
+  validation. 
+
+- Added test coverage for qualifying ICD-10-CM and AIS15 injury pathways,
+  including open long bone fractures, major traumatic amputations, qualifying
+  crush injuries, multiple code fields, combined injury pathways, and
+  missing-value propagation. 
 
 ## Enhancements
-
 
 ### Internal
 
@@ -48,6 +58,14 @@
 - Improved consistency between `seqic_indicator_11()` and other SEQIC
   indicators by adopting shared response normalization logic for transfer
   and receiving status variables.
+
+- Removed redundant grouping-variable validation logic from
+  `seqic_indicator_13()` and standardized use of centralized validation
+  helpers.
+
+- Improved consistency of grouping-variable validation across
+  `seqic_indicator_*()` functions by documenting and supporting grouping
+  variables supplied as either character or factor vectors.
 
 ### `is_it_normal()`
 
@@ -179,6 +197,16 @@
   `data_entry_time` values, improving data quality checks and preventing
   invalid discharge-to-registry-entry intervals from being included in
   timeliness calculations.
+
+- Updated `seqic_indicator_13()` validation to enforce valid ranges for
+  both `validity_score` and `validity_threshold` (0–100%), improving data
+  quality checks and preventing invalid registry validity values from
+  being included in performance calculations.
+
+- Improved consistency of `seqic_indicator_13()` processing by explicitly
+  evaluating trauma registry record validity against a user-defined
+  threshold after trauma-level filtering and incident-level
+  deduplication.
 
 ### Relative Mortality Metric (`rmm()` and `rm_bin_summary()`)
 
@@ -333,6 +361,19 @@
 - Expanded `seqic_indicator_12()` documentation describing facility
   exclusion handling, incident-level deduplication, denominator
   construction, and timeliness-threshold evaluation criteria.
+
+- Clarified that all `seqic_indicator_*()` functions support grouping
+  variables supplied as either character or factor vectors, improving
+  consistency between function documentation and input validation
+  behavior.
+
+- Clarified `seqic_indicator_13()` documentation to indicate that
+  `validity_score` represents a user-supplied, pre-calculated data
+  validity percentage and is not derived internally by the function.
+
+- Expanded `seqic_indicator_13()` documentation describing the eligible
+  study population, incident-level deduplication process, validity-score
+  threshold evaluation, and denominator construction.
 
 ## Deprecation
 

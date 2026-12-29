@@ -142,7 +142,7 @@ testthat::test_that("seqic_indicator_13: input validation", {
       validity_score = validity,
       groups = 123
     ),
-    "must be strings"
+    "groups.*must be of class.*character.*or.*factor"
   )
 
   testthat::expect_error(
