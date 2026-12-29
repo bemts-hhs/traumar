@@ -3,11 +3,22 @@
 ## New Features
 
 - Added five new SEQIC pediatric quality indicators:
-  - Antibiotic administration within 60 minutes for pediatric patients with open long bone fractures ([#32](https://github.com/bemts-hhs/traumar/issues/32))
-  - Transfer of pediatric patients with neurotrauma or major multisystem trauma to a Pediatric Trauma Center (PTC) ([#33](https://github.com/bemts-hhs/traumar/issues/33))
-  - Transfer of pediatric patients with major orthopedic trauma to a Pediatric Trauma Center (PTC) ([#34](https://github.com/bemts-hhs/traumar/issues/34))
-  - Tranexamic acid (TXA) administration within 3 hours for pediatric patients with major trauma requiring transfusion ([#35](https://github.com/bemts-hhs/traumar/issues/35))
-  - Documentation of a complete emergency department vital sign assessment ([#36](https://github.com/bemts-hhs/traumar/issues/36))
+  - Antibiotic administration within 60 minutes for pediatric patients with open
+    long bone fractures ([#32](https://github.com/bemts-hhs/traumar/issues/32)) 
+
+  - Transfer of pediatric patients with neurotrauma or major multisystem trauma
+    to a Pediatric Trauma Center (PTC)
+    ([#33](https://github.com/bemts-hhs/traumar/issues/33)) 
+
+  - Transfer of pediatric patients with major orthopedic trauma to a Pediatric
+    Trauma Center (PTC) ([#34](https://github.com/bemts-hhs/traumar/issues/34))  
+
+  - Tranexamic acid (TXA) administration within 3 hours for pediatric patients
+    with major trauma requiring transfusion
+    ([#35](https://github.com/bemts-hhs/traumar/issues/35))  
+
+  - Documentation of a complete emergency department vital sign assessment
+    ([#36](https://github.com/bemts-hhs/traumar/issues/36))  
 
 - Added flexible age-group reporting support for pediatric quality indicators
   using configurable age group definitions.
@@ -69,11 +80,22 @@
 
 ### `is_it_normal()`
 
-- Expanded grouped summary output to include tenth and ninetieth percentiles and Median Absolute Deviation (MAD), improving support for robust distribution assessment and outlier detection ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
+- Expanded grouped summary output to include tenth and ninetieth percentiles and
+  Median Absolute Deviation (MAD), improving support for robust distribution
+  assessment and outlier detection
+  ([#30](https://github.com/bemts-hhs/traumar/issues/30)). 
 
-- Summary statistics now retain full precision rather than being internally rounded ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
+- Summary statistics now retain full precision rather than being internally
+  rounded ([#30](https://github.com/bemts-hhs/traumar/issues/30)). 
 
-- Refactored plotting infrastructure into reusable internal helper functions, improving maintainability, consistency, and testability ([#37](https://github.com/bemts-hhs/traumar/issues/37), [#39](https://github.com/bemts-hhs/traumar/issues/39), [#40](https://github.com/bemts-hhs/traumar/issues/40), [#41](https://github.com/bemts-hhs/traumar/issues/41), [#42](https://github.com/bemts-hhs/traumar/issues/42), [#43](https://github.com/bemts-hhs/traumar/issues/43)).
+- Refactored plotting infrastructure into reusable internal helper functions,
+  improving maintainability, consistency, and testability
+  ([#37](https://github.com/bemts-hhs/traumar/issues/37),
+  [#39](https://github.com/bemts-hhs/traumar/issues/39),
+  [#40](https://github.com/bemts-hhs/traumar/issues/40),
+  [#41](https://github.com/bemts-hhs/traumar/issues/41),
+  [#42](https://github.com/bemts-hhs/traumar/issues/42),
+  [#43](https://github.com/bemts-hhs/traumar/issues/43)). 
 
 - Added new internal plotting helpers:
   - `is_valid_for_plotting()`
@@ -83,9 +105,16 @@
   - `make_boxplot()`
   - `make_qq_plot()`
 
-- Histogram bin widths are now determined automatically using the Freedman-Diaconis rule ([#38](https://github.com/bemts-hhs/traumar/issues/38)).
+- Histogram bin widths are now determined automatically using the
+  Freedman-Diaconis rule
+  ([#38](https://github.com/bemts-hhs/traumar/issues/38)). 
 
-- Improved diagnostic plot readability by simplifying titles, centralizing annotations, reducing redundant text, and displaying grouping information at the patchwork level ([#44](https://github.com/bemts-hhs/traumar/issues/44), [#45](https://github.com/bemts-hhs/traumar/issues/45), [#46](https://github.com/bemts-hhs/traumar/issues/46), [#47](https://github.com/bemts-hhs/traumar/issues/47)).
+- Improved diagnostic plot readability by simplifying titles, centralizing
+  annotations, reducing redundant text, and displaying grouping information at
+  the patchwork level ([#44](https://github.com/bemts-hhs/traumar/issues/44),
+  [#45](https://github.com/bemts-hhs/traumar/issues/45),
+  [#46](https://github.com/bemts-hhs/traumar/issues/46),
+  [#47](https://github.com/bemts-hhs/traumar/issues/47)). 
 
 - Expanded internal documentation and standardized plotting helper interfaces to
   improve maintainability and consistency
@@ -174,7 +203,8 @@
   effectively leaving out patients with `iss <= 15 & iss >= 9`. This positions
   `seqic_indicator_10()` squarely with existing literature on the Cribari
   method, such as (Peng & Xiang,
-  2016)[https://pmc.ncbi.nlm.nih.gov/articles/PMC6469681/], and (Dunham et al. 2024)[https://pubmed.ncbi.nlm.nih.gov/39655110/]
+  2016)[https://pmc.ncbi.nlm.nih.gov/articles/PMC6469681/], and (Dunham et al.
+  2024)[https://pubmed.ncbi.nlm.nih.gov/39655110/] 
 
 - Improved NFTI-based triage classification in `seqic_indicator_10()` by
   supporting logical values and case-insensitive Positive/Negative and
@@ -210,7 +240,9 @@
 
 ### Relative Mortality Metric (`rmm()` and `rm_bin_summary()`)
 
-- Added a new `confidence_level` argument, allowing arbitrary confidence levels instead of a fixed 95% confidence interval ([#54](https://github.com/bemts-hhs/traumar/issues/54)).
+- Added a new `confidence_level` argument, allowing arbitrary confidence levels
+  instead of a fixed 95% confidence interval
+  ([#54](https://github.com/bemts-hhs/traumar/issues/54)). 
 
 - Updated confidence interval methodology to:
   - Use dynamically computed quantiles rather than hard-coded z-scores
@@ -219,15 +251,26 @@
   - Honor user-specified confidence levels throughout
   ([#54](https://github.com/bemts-hhs/traumar/issues/54))
 
-- Replaced standard-error-based bootstrap confidence intervals with percentile bootstrap intervals derived directly from the bootstrap distribution, improving performance for skewed and bounded RMM distributions ([#54](https://github.com/bemts-hhs/traumar/issues/54)).
+- Replaced standard-error-based bootstrap confidence intervals with percentile
+  bootstrap intervals derived directly from the bootstrap distribution,
+  improving performance for skewed and bounded RMM distributions
+  ([#54](https://github.com/bemts-hhs/traumar/issues/54)). 
 
-- Improved reproducibility by replacing `set.seed()` with `withr::local_seed()`, preventing modification of the caller's RNG state while preserving deterministic results ([#58](https://github.com/bemts-hhs/traumar/issues/58)).
+- Improved reproducibility by replacing `set.seed()` with `withr::local_seed()`,
+  preventing modification of the caller's RNG state while preserving
+  deterministic results ([#58](https://github.com/bemts-hhs/traumar/issues/58)). 
 
-- Added validation for threshold ordering (`Threshold_1 < Threshold_2`) and divisor requirements (`Divisor1 >= 1`, `Divisor2 >= 1`) with improved error messages ([#55](https://github.com/bemts-hhs/traumar/issues/55), [#56](https://github.com/bemts-hhs/traumar/issues/56)).
+- Added validation for threshold ordering (`Threshold_1 < Threshold_2`) and
+  divisor requirements (`Divisor1 >= 1`, `Divisor2 >= 1`) with improved error
+  messages ([#55](https://github.com/bemts-hhs/traumar/issues/55),
+  [#56](https://github.com/bemts-hhs/traumar/issues/56)). 
 
-- Improved numerical stability and handling of confidence interval edge cases near the theoretical RMM bounds of `[-1, 1]` ([#57](https://github.com/bemts-hhs/traumar/issues/57)).
+- Improved numerical stability and handling of confidence interval edge cases
+  near the theoretical RMM bounds of `[-1, 1]`
+  ([#57](https://github.com/bemts-hhs/traumar/issues/57)). 
 
-- Refactored bootstrap processing and confidence interval calculations, improving consistency between `rmm()` and `rm_bin_summary()` implementations.
+- Refactored bootstrap processing and confidence interval calculations,
+  improving consistency between `rmm()` and `rm_bin_summary()` implementations. 
 
 ## Bug Fixes and Documentation
 
@@ -250,11 +293,20 @@
   - `seqic_indicator_13()`
   - `seqic_indicator_14()`
 
-- Fixed documentation inconsistencies in `trauma_performance()` and `trauma_case_mix()` related to outcome coding and validation of survival probability (`Ps`) values ([#60](https://github.com/bemts-hhs/traumar/issues/60), [#61](https://github.com/bemts-hhs/traumar/issues/61)).
+- Fixed documentation inconsistencies in `trauma_performance()` and
+  `trauma_case_mix()` related to outcome coding and validation of survival
+  probability (`Ps`) values
+  ([#60](https://github.com/bemts-hhs/traumar/issues/60),
+  [#61](https://github.com/bemts-hhs/traumar/issues/61)). 
 
-- Fixed incorrect survivor and death counts reported by `trauma_case_mix()`. Survivors are now correctly coded as `0` and decedents as `1`, consistent with package conventions and documentation ([#61](https://github.com/bemts-hhs/traumar/issues/61)).
+- Fixed incorrect survivor and death counts reported by `trauma_case_mix()`.
+  Survivors are now correctly coded as `0` and decedents as `1`, consistent with
+  package conventions and documentation
+  ([#61](https://github.com/bemts-hhs/traumar/issues/61)). 
 
-- `Ps_range` is now explicitly converted to an ordered factor in `trauma_case_mix()` to ensure stable category ordering ([#61](https://github.com/bemts-hhs/traumar/issues/61)).
+- `Ps_range` is now explicitly converted to an ordered factor in
+  `trauma_case_mix()` to ensure stable category ordering
+  ([#61](https://github.com/bemts-hhs/traumar/issues/61)). 
 
 - Updated documentation for `rmm()` and `rm_bin_summary()` to reflect:
   - Napoli-style empirical confidence intervals
