@@ -1,12 +1,16 @@
 #' @title
-#' Identify Major Traumatic Amputations via ICD-10CM codes
+#' Identify Major Traumatic Amputations
 #'
 #' @description
 #' Internal helper used by SEQIC quality indicator functions to identify
-#' ICD-10-CM diagnosis codes representing major traumatic amputations
-#' documented during an initial encounter.
+#' ICD-10-CM diagnosis codes representing qualifying major traumatic
+#' amputations during an initial encounter.
 #'
 #' @details
+#' This helper searches each supplied character value for one or more
+#' ICD-10-CM diagnosis codes representing major traumatic amputations included
+#' in the SEQIC antibiotic administration measure.
+#'
 #' Included traumatic amputation groups:
 #'
 #' - Shoulder and upper arm: S48.*
@@ -17,24 +21,45 @@
 #' Major traumatic amputations are included only when the ICD-10-CM
 #' seventh-character extension is `A`, indicating an initial encounter.
 #'
-#' Codes ending in `D` for a subsequent encounter or `S` for a sequela
-#' are not included.
+#' Codes ending in `D`, indicating a subsequent encounter, or `S`, indicating
+#' a sequela, are not included.
 #'
-#' This function is intended for internal package use and supports
-#' denominator identification for SEQIC Indicator 14.
+#' The qualifying amputation stem and seventh-character extension must occur
+#' within the same ICD-10-CM code token. This prevents an amputation stem from
+#' one diagnosis code from being incorrectly combined with an `A` extension
+#' belonging to another diagnosis code in the same field.
 #'
-#' @param x A character vector of ICD-10-CM diagnosis codes.
+#' Diagnosis codes may be supplied with or without decimal separators. Each
+#' element may contain a single diagnosis code or multiple diagnosis codes
+#' separated by nonalphanumeric delimiters, such as commas, semicolons, pipes,
+#' or spaces. Matching is case-insensitive after normalization.
+#'
+#' Missing input values return `NA`. A nonmissing value returns `TRUE` when at
+#' least one qualifying major traumatic amputation code is identified and
+#' `FALSE` otherwise.
+#'
+#' This function is intended for internal package use and supports denominator
+#' identification for SEQIC Indicator 14.
+#'
+#' @param x A character vector containing one or more ICD-10-CM diagnosis
+#'   codes per element.
 #'
 #' @return
-#' A logical vector indicating whether each diagnosis code represents a
-#' qualifying major traumatic amputation during an initial encounter.
+#' A logical vector with the same length as `x`:
+#'
+#' - `TRUE` when an element contains at least one qualifying major traumatic
+#'   amputation code during an initial encounter.
+#' - `FALSE` when an element is nonmissing but does not contain a qualifying
+#'   major traumatic amputation code.
+#' - `NA` when the corresponding input value is missing.
 #'
 #' @examples
 #' is_major_traumatic_amputation(c(
 #'   "S48.011A",
-#'   "S58011A",
+#'   "S06.0X9A, S58.011A, S13.9XXA",
 #'   "S78.011D",
-#'   "S88.011S"
+#'   "S88.011S",
+#'   NA_character_
 #' ))
 #'
 #' @author
@@ -44,9 +69,19 @@
 #'
 #' @noRd
 is_major_traumatic_amputation <- function(x) {
-  # Standardize diagnosis codes so that codes with and without decimal
-  # separators evaluate identically. Convert to uppercase and remove
-  # surrounding whitespace to make matching more robust.
+  # Standardize ICD-10-CM diagnosis codes ----
+  #
+  # Remove decimal separators so codes with and without decimal notation
+  # evaluate identically. Convert values to uppercase and remove surrounding
+  # whitespace to improve matching consistency.
+  #
+  # For example:
+  #
+  #   - "S48.011A" becomes "S48011A"
+  #   - "s48.011a" becomes "S48011A"
+  #
+  # Delimiters between multiple diagnosis codes are retained so the regular
+  # expression can evaluate each code as a separate token.
   x_normalized <-
     toupper(trimws(gsub(
       pattern = "\\.",
@@ -54,35 +89,39 @@ is_major_traumatic_amputation <- function(x) {
       x = x
     )))
 
-  # Identify diagnosis codes beginning with one of the qualifying major
-  # traumatic amputation stems.
+  # Identify qualifying major traumatic amputations ----
+  #
+  # The regular expression evaluates complete ICD-10-CM code tokens and
+  # permits qualifying codes to occur anywhere within a field containing one
+  # or more delimited diagnosis codes.
+  #
+  # A qualifying code must:
+  #
+  #   1. Begin with S48, S58, S78, or S88,
+  #   2. Contain three additional alphanumeric characters before the
+  #      seventh-character extension,
+  #   3. End in A, indicating an initial encounter, and
+  #   4. Be bounded by word boundaries so the code is not matched as part of
+  #      a larger alphanumeric token.
+  #
+  # The complete token pattern ensures the qualifying amputation stem and
+  # seventh-character extension occur within the same diagnosis code.
   major_traumatic_amputation <-
     grepl(
-      pattern = major_traumatic_amputation_stems,
-      x = x_normalized
+      pattern = major_traumatic_amputation_pattern,
+      x = x_normalized,
+      perl = TRUE
     )
-
-  # Include only initial encounters. For these injury codes, the
-  # seventh-character extension is:
-  #
-  #   - A = Initial encounter
-  #   - D = Subsequent encounter
-  #   - S = Sequela
-  initial_encounter <-
-    grepl(
-      pattern = "A$",
-      x = x_normalized
-    )
-
-  # Return TRUE only when the diagnosis code represents both:
-  #
-  #   1. A qualifying major traumatic amputation, and
-  #   2. An initial encounter
-  result <- major_traumatic_amputation & initial_encounter
 
   # Preserve missing values ----
-  result[is.na(x_normalized)] <- NA
+  #
+  # A missing diagnosis field does not establish that the record lacks a
+  # qualifying major traumatic amputation. Restore missing input values to NA
+  # so record-level identification logic can distinguish missing information
+  # from an observed nonqualifying diagnosis field.
+  major_traumatic_amputation[is.na(x_normalized)] <-
+    NA
 
-  # Return the result ----
-  result
+  # Return major traumatic amputation status ----
+  major_traumatic_amputation
 }

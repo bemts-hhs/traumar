@@ -124,58 +124,84 @@ nfti_negative_regex <- paste0(
   ")\\s*$"
 )
 
-# Identify diagnosis codes ----
-# corresponding to long bone fractures included in
-# the SEQIC definition for Indicator 14. The regular expression is built from
-# ICD-10-CM code stems representing:
+# Identify qualifying open long bone fracture codes ----
+#
+# Helpful for SEQIC Indicator 14.
+#
+# Included fracture groups:
+#
+#   - Humerus fractures: S42.2-S42.4
+#   - Radius and ulna fractures: S52.*
+#   - Femur fractures: S72.0-S72.4 and S72.8-S72.9
+#   - Tibia and fibula fractures: S82.1-S82.6 and S82.9
+#
+# The regular expression identifies complete ICD-10-CM code tokens. A
+# qualifying code must:
+#
+#   1. Begin at a word boundary,
+#   2. Begin with an included long bone fracture stem,
+#   3. Contain the required number of characters before the seventh-character
+#      extension,
+#   4. End in B or C, and
+#   5. End at a word boundary.
+#
+# This permits qualifying codes to occur anywhere in a field containing
+# multiple diagnosis codes separated by spaces, commas, semicolons, pipes,
+# or other nonalphanumeric delimiters.
+long_bone_fracture_pattern <-
+  paste0(
+    "\\b(?:",
 
-#   - Humerus fractures (S42.2-S42.4)
-#   - Radius and ulna fractures (S52.*)
-#   - Femur fractures (S72.0-S72.4, S72.8-S72.9)
-#   - Tibia and fibula fractures (S82.1-S82.6, S82.9)
+    # Radius and ulna fractures ----
+    #
+    # S52 is a three-character stem and therefore requires three additional
+    # characters before the seventh-character extension.
+    "S52[A-Z0-9]{3}",
 
-# The pattern is anchored at the beginning of the diagnosis code to ensure
-# that only fracture codes beginning with one of the approved stems are
-# matched.
-long_bone_stems <- paste0(
-  "^(",
-  paste(
-    c(
-      # Humerus fractures
-      "S422",
-      "S423",
-      "S424",
+    "|",
 
-      # Radius and ulna fractures
-      "S52",
+    # All remaining long bone fracture groups ----
+    #
+    # These are four-character stems and therefore require two additional
+    # characters before the seventh-character extension.
+    "(?:",
+    paste(
+      c(
+        # Humerus fractures
+        "S422",
+        "S423",
+        "S424",
 
-      # Femur fractures
-      "S720",
-      "S721",
-      "S722",
-      "S723",
-      "S724",
-      "S728",
-      "S729",
+        # Femur fractures
+        "S720",
+        "S721",
+        "S722",
+        "S723",
+        "S724",
+        "S728",
+        "S729",
 
-      # Tibia and fibula fractures
-      "S821",
-      "S822",
-      "S823",
-      "S824",
-      "S825",
-      "S826",
-      "S829"
+        # Tibia and fibula fractures
+        "S821",
+        "S822",
+        "S823",
+        "S824",
+        "S825",
+        "S826",
+        "S829"
+      ),
+      collapse = "|"
     ),
-    collapse = "|"
-  ),
-  ")"
-)
+    ")[A-Z0-9]{2}",
+
+    # Qualifying open-fracture seventh-character extensions ----
+    ")[BC]\\b"
+  )
 
 # Identify major traumatic amputation diagnosis codes ----
-
-# Helpful for SEQIC Indicator 14
-
+#
+# Helpful for SEQIC Indicator 14.
+#
 # Included traumatic amputation groups:
 #
 #   - Shoulder and upper arm: S48.*
@@ -183,20 +209,39 @@ long_bone_stems <- paste0(
 #   - Hip and thigh: S78.*
 #   - Lower leg: S88.*
 #
-# The pattern is anchored at the beginning of the diagnosis code.
-major_traumatic_amputation_stems <- paste0(
-  "^(",
-  paste(
-    c(
-      "S48",
-      "S58",
-      "S78",
-      "S88"
+# The regular expression identifies complete ICD-10-CM code tokens. A
+# qualifying code must:
+#
+#   1. Begin at a word boundary,
+#   2. Begin with S48, S58, S78, or S88,
+#   3. Contain three additional alphanumeric characters,
+#   4. End in A, indicating an initial encounter, and
+#   5. End at a word boundary.
+#
+# This permits qualifying codes to occur anywhere in a field containing
+# multiple diagnosis codes separated by spaces, commas, semicolons, pipes,
+# or other nonalphanumeric delimiters.
+major_traumatic_amputation_pattern <-
+  paste0(
+    "\\b(?:",
+    paste(
+      c(
+        # Shoulder and upper arm amputations
+        "S48",
+
+        # Forearm amputations
+        "S58",
+
+        # Hip and thigh amputations
+        "S78",
+
+        # Lower leg amputations
+        "S88"
+      ),
+      collapse = "|"
     ),
-    collapse = "|"
-  ),
-  ")"
-)
+    ")[A-Z0-9]{3}A\\b"
+  )
 
 # Nonlinear interval construction error ----
 #

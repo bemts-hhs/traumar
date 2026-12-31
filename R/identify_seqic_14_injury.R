@@ -11,11 +11,15 @@
 #' - A qualifying open long bone fracture, or
 #' - A qualifying major traumatic amputation during an initial encounter.
 #'
-#' @param x A character vector of ICD-10-CM diagnosis codes.
+#' @param x A character vector containing one or more ICD-10-CM diagnosis
+#'   codes per element.
 #'
 #' @return
-#' A logical vector indicating whether each diagnosis code represents a
-#' qualifying injury for SEQIC Indicator 14.
+#' A logical vector with the same length as `x`. A value is `TRUE` when the
+#' corresponding element contains at least one qualifying open long bone
+#' fracture or major traumatic amputation, `FALSE` when the element is
+#' nonmissing and contains no qualifying code, and `NA` when the input element
+#' is missing.
 #'
 #' @author Nicolas Foss, Ed.D., MS
 #'
@@ -52,16 +56,15 @@ is_seqic_14_qualifying_injury_icd <- function(x) {
   #   2. A major traumatic amputation.
   #
   # Base R logical OR preserves the relevant logic.
-  # Given that the helpers evaluate the same data, if one is missing, they are
-  # both missing. In that case, the result is NA.
+  # Because both helpers evaluate the same diagnosis field, a missing input
+  # produces a missing result from both helpers. The combined result therefore
+  # remains missing.
   #
   #   NA    | NA    = NA
   #   FALSE | TRUE  = TRUE
   #   TRUE  | FALSE = TRUE
   #   FALSE | FALSE = FALSE
   #
-  # Consequently, missing information is retained unless the other injury
-  # pathway independently establishes that the code qualifies.
   qualifying_injury <-
     open_long_bone_fracture |
     major_traumatic_amputation

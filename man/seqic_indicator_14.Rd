@@ -30,36 +30,42 @@ include in the analysis.  Defaults to \code{c("I", "II", "III", "IV")}.}
 \item{unique_incident_id}{Unique identifier for each record.}
 
 \item{icd10_dx_cols}{One or more ICD-10-CM diagnosis columns supplied as
-bare column names using \code{c()}. Each supplied column should contain all
-diagnosis codes associated with a record for that field. Diagnosis fields
-are evaluated using \code{is_seqic_14_qualifying_injury_icd()}. A record is
-included in the denominator when at least one supplied diagnosis field
-contains a qualifying ICD-10-CM code for a given injury. For best results,
-datasets should follow a one-row-per-record structure, with diagnosis
-information stored in one or more diagnosis columns rather than spread
-across multiple rows. See Details.}
-
-\item{ais_code_cols}{One or more AIS15 code columns. Each supplied column
-should contain all AIS15 codes associated with a record for that field.
-AIS15 fields are evaluated using \code{is_seqic_14_qualifying_injury_ais()}. A
-record is included in the denominator when at least one supplied AIS15
-field contains a qualifying AIS15 code of the lower or upper extremities
-that are proximal to the wrist and ankle. For best results, datasets should
-follow a one-row-per-record structure, with diagnosis information stored in
-one or more diagnosis columns rather than spread across multiple rows. See
+bare column names using \code{c()}. Each column may contain one diagnosis code
+or multiple diagnosis codes separated by nonalphanumeric delimiters, such
+as commas, semicolons, pipes, or spaces. Diagnosis fields are evaluated
+using \code{is_seqic_14_qualifying_injury_icd()}. A record has a qualifying
+ICD-10-CM injury when at least one supplied field contains a qualifying
+open long bone fracture or major traumatic amputation. If no field
+qualifies, the ICD-10-CM pathway returns \code{FALSE} when at least one field
+is nonmissing and \code{NA} when all supplied fields are missing. For best
+results, datasets should contain one row per patient encounter. See
 Details.}
+
+\item{ais_code_cols}{One or more AIS15 code columns supplied as bare column
+names using \code{c()}. Each column may contain one AIS15 code or multiple
+AIS15 codes separated by nonnumeric delimiters, such as commas,
+semicolons, pipes, or spaces. AIS15 fields are evaluated using
+\code{is_seqic_14_qualifying_injury_ais()}. A record has a qualifying AIS15
+injury when at least one supplied field contains a qualifying upper- or
+lower-extremity crush injury proximal to the wrist or ankle. If no field
+qualifies, the AIS15 pathway returns \code{FALSE} when at least one field is
+nonmissing and \code{NA} when all supplied fields are missing. For best results,
+datasets should contain one row per patient encounter. See Details.}
 
 \item{antibiotic_therapy}{Character, factor, or logical variable indicating
 whether antibiotic therapy was administered. Logical \code{TRUE} values and
 affirmative text responses recognized by \code{respond_yes_regex} (e.g.,
-\code{"Yes"}) are treated as documented antibiotic administration. All other
-values are treated as not documented for analytic purposes. Missing values
-do not contribute to documented antibiotic counts.}
+\code{"Yes"}) are treated as documented antibiotic administration. Values
+explicitly indicating that antibiotics were not administered are
+classified as \code{FALSE}. Missing values remain missing unless a documented
+\code{door_to_antibiotics_time} provides independent evidence that antibiotic
+administration occurred.}
 
 \item{door_to_antibiotics_time}{Numeric variable representing the time in
-minutes from patient arrival (door time) to first antibiotic
-administration. In \code{seqic_indicator_14}, a documented door-to-antibiotic
-time is treated as evidence that antibiotic administration occurred.}
+minutes from patient arrival to first antibiotic administration. A
+nonmissing value is treated as independent evidence that antibiotic
+administration occurred. Missing values remain missing for the timeliness
+assessment and cannot contribute to the Indicator 14 numerator.}
 
 \item{groups}{Additional columns passed as a vector of strings or factors to
 \code{dplyr::summarize()} via the \code{.by} argument for grouped summaries. Defaults
@@ -94,40 +100,43 @@ A second list \code{seqic_14_supplemental} containing:
 \item \code{total_included_injuries} - Number of qualifying injury patient
 records. Identical to denominator_14 and included for reference within the
 \code{seqic_14_supplemental} object.
-\item \code{total_antibiotics} - Number of patient records with documented
-antibiotic administration regardless of diagnosis.
+\item \code{total_antibiotics} - Number of deduplicated patient records within
+the selected trauma center levels with documented antibiotic
+administration, regardless of qualifying-injury status.
 \item \code{antibiotics_documented} - Number of qualifying patient records with
 documented antibiotic administration.
 \item \code{pct_antibiotics_documented} - Percent of qualifying patient records
 with documented antibiotic administration.
 \item \code{antibiotics_not_documented} - Number of qualifying patient records
-without documented antibiotic administration.
-\item \code{pct_antibiotics_not_documented} - Percent of qualifying patient
-records without documented antibiotic administration.
-\item \code{abx_le_60_documented} - Number of patient records receiving
-antibiotics within 60 minutes among those with documented antibiotic
-administration.
-\item \code{pct_abx_le_60_documented} - Percent receiving antibiotics within
-60 minutes among those with documented antibiotic administration.
+with a nonmissing antibiotic administration status classified as
+\code{FALSE}. Records with unresolved antibiotic documentation are excluded
+from this count and reported separately.
+\item \code{pct_antibiotics_not_documented} - Percent of all qualifying patient
+records with a nonmissing antibiotic administration status classified as
+\code{FALSE}.
+\item \code{abx_le_60_documented} - Number of qualifying patient records with
+documented antibiotic administration and a door-to-antibiotic time of
+60 minutes or less.
+\item \code{pct_abx_le_60_documented} - Percent of qualifying patient records
+with documented antibiotic administration that have a door-to-antibiotic
+time of 60 minutes or less. Documented administrations with missing
+timing remain in the denominator but cannot contribute to the numerator.
 \item \code{total_missing_antibiotics_documentation} - Number of qualifying
-patient records with missing antibiotic therapy documentation.
-\item \code{pct_missing_antibiotics_documentation} - Percent of qualifying
-patient records with missing antibiotic therapy documentation.
-\item \code{missing_antibiotics_and_door_to_abx} - Number of qualifying
-patient records with both missing antibiotic therapy documentation and
-missing door-to-antibiotic times.
-\item \code{pct_missing_antibiotics_and_door_to_abx} - Percent of patient
-records with missing antibiotic therapy documentation that also have
-missing door-to-antibiotic times.
+patient records for which antibiotic administration status remains
+unresolved after evaluating both \code{antibiotic_therapy} and
+\code{door_to_antibiotics_time}.
+\item \code{pct_missing_antibiotics_documentation} - Percent of all qualifying
+patient records with unresolved antibiotic administration status.
 \item \code{missing_door_to_abx} - Number of qualifying patient records with
 missing door-to-antibiotic times.
 \item \code{pct_missing_door_to_abx} - Percent of qualifying patient records
 with missing door-to-antibiotic times.
-\item \code{missing_door_to_abx_documented} - Number of patient records with
-documented antibiotic administration but missing door-to-antibiotic
-times.
-\item \code{pct_missing_door_to_abx_documented} - Percent of documented
-antibiotic administrations missing door-to-antibiotic times.
+\item \code{missing_door_to_abx_documented} - Number of qualifying patient
+records with documented antibiotic administration but missing
+door-to-antibiotic time.
+\item \code{pct_missing_door_to_abx_documented} - Percent of qualifying patient
+records with documented antibiotic administration that have missing
+door-to-antibiotic time.
 }
 
 Optional confidence interval columns are included when
@@ -139,7 +148,7 @@ Optional confidence interval columns are included when
 Computes SEQIC Indicator 14, which evaluates antibiotic administration and
 timeliness of antibiotic delivery among trauma patients with qualifying open
 long bone fractures, traumatic amputations proximal to the wrist or ankle, or
-lower/upper extremity injuries proximal to the wrist or ankle.
+upper- or lower-extremity crush injuries proximal to the wrist or ankle.
 
 Open long bone fractures and traumatic amputations proximal to the wrist or
 ankle are identified using one or more ICD-10-CM diagnosis fields and the
@@ -153,23 +162,52 @@ function also returns supporting process and data quality measures related
 to antibiotic administration and door-to-antibiotic documentation.
 }
 \details{
+Injury identification results are resolved across all supplied fields and
+coding pathways. A record is identified as having a qualifying injury when
+any ICD-10-CM or AIS15 field contains a qualifying code. When no qualifying
+code is found, the result is \code{FALSE} if at least one supplied field contains
+evaluable code information. The result remains \code{NA} only when all supplied
+ICD-10-CM and AIS15 fields are missing. Only records with a confirmed
+qualifying injury are included in the Indicator 14 denominator.
+
+Antibiotic administration status is resolved from the supplied antibiotic
+therapy field and door-to-antibiotic time. An affirmative therapy response
+or a nonmissing door-to-antibiotic time establishes documented
+administration. An explicit nonaffirmative therapy response with no
+documented time is classified as \code{FALSE}. When the therapy response and
+door-to-antibiotic time are both missing, antibiotic administration status
+remains \code{NA}; missing status is not imputed as no administration.
+
+The Indicator 14 denominator includes all records with a confirmed
+qualifying injury. A qualifying record contributes to the numerator only
+when its documented door-to-antibiotic time is 60 minutes or less. Thus,
+qualifying records with missing door-to-antibiotic times remain in the
+denominator but do not contribute to the numerator.
+
 Records are deduplicated using \code{unique_incident_id}; however, users should
 ensure their input dataset is structured with one row per patient encounter
 whenever possible. Datasets containing multiple rows per incident due to
 joins, expanded diagnosis/AIS15 tables, or Cartesian product may yield
 unexpected results despite internal deduplication. Best results are obtained
-when each incident appears only once and all available diagnosis codes are
-stored within diagnosis fields on the same record (e.g. comma separated).
+when each incident appears only once and all available ICD-10-CM and AIS15
+codes are stored within the supplied code fields on the same record.
+Individual fields may contain multiple codes separated by nonalphanumeric
+delimiters, such as commas, semicolons, pipes, or spaces.
 
 This function:
 \itemize{
 \item Filters records to the specified trauma center levels.
 \item Deduplicates records using \code{unique_incident_id}.
 \item Searches one or more ICD-10-CM diagnosis fields for qualifying open
-long bone fractures or traumatic amputations using
+long bone fractures or major traumatic amputations using
 \code{is_seqic_14_qualifying_injury_icd()}.
 \item Searches one or more AIS15 code fields for qualifying crush injuries
 using \code{is_seqic_14_qualifying_injury_ais()}.
+\item Resolves injury identification across all supplied fields and coding
+pathways so that any qualifying result establishes eligibility, an
+available nonqualifying result takes precedence over missing fields when
+no qualifying result is present, and \code{NA} is retained only when all injury
+code fields are missing.
 \item Identifies patient records with documented antibiotic administration.
 \item Identifies patient records receiving antibiotics within 60 minutes of
 arrival.
@@ -197,8 +235,14 @@ injuries proximal to the wrist or ankle identified using AIS15 codes
 \code{713001} through \code{713003} and \code{813001} through \code{813003}. Qualifying
 injuries must have an AIS severity score of 3, 4, 5, or 6.
 
-Missing door-to-antibiotic times remain eligible for inclusion in the
-denominator but cannot contribute to the numerator.
+Records for which all supplied ICD-10-CM and AIS15 fields are missing have
+an unknown qualifying-injury status and are not included in the denominator.
+Records with at least one evaluable code but no qualifying code are treated
+as nonqualifying and are also excluded from the denominator.
+
+Records with confirmed qualifying injuries remain in the denominator when
+door-to-antibiotic time is missing, but those records cannot contribute to
+the numerator.
 
 Users must ensure diagnosis fields contain valid ICD-10-CM diagnosis codes
 and that \code{door_to_antibiotics_time} is expressed in minutes.
@@ -209,7 +253,7 @@ test_data <- tibble::tibble(
   incident_id = 1:5,
   trauma_level = c("I", "II", "III", "I", "IV"),
   dx1 = c("S42301B", "S72001C", "S82001A", "S52601B", "S42301C"),
-  dx2 = c(NA, NA, NA, NA, NA)
+  dx2 = c(NA, NA, NA, NA, NA),
   ais1 = c("713001.3", NA, NA, "813002.4", NA),
   antibiotic_given = c("Yes", "Yes", "No", "Yes", "No"),
   antibiotics_minutes = c(45, 72, NA, 58, NA)
