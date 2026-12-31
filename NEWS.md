@@ -3,121 +3,84 @@
 ## New Features
 
 - Added five new SEQIC pediatric quality indicators:
+
   - Antibiotic administration within 60 minutes for pediatric patients with open
-    long bone fractures ([#32](https://github.com/bemts-hhs/traumar/issues/32)) 
+    long bone fractures
+    ([#32](https://github.com/bemts-hhs/traumar/issues/32))
 
   - Transfer of pediatric patients with neurotrauma or major multisystem trauma
     to a Pediatric Trauma Center (PTC)
-    ([#33](https://github.com/bemts-hhs/traumar/issues/33)) 
+    ([#33](https://github.com/bemts-hhs/traumar/issues/33))
 
   - Transfer of pediatric patients with major orthopedic trauma to a Pediatric
-    Trauma Center (PTC) ([#34](https://github.com/bemts-hhs/traumar/issues/34))  
+    Trauma Center (PTC)
+    ([#34](https://github.com/bemts-hhs/traumar/issues/34))
 
   - Tranexamic acid (TXA) administration within 3 hours for pediatric patients
     with major trauma requiring transfusion
-    ([#35](https://github.com/bemts-hhs/traumar/issues/35))  
+    ([#35](https://github.com/bemts-hhs/traumar/issues/35))
 
   - Documentation of a complete emergency department vital sign assessment
-    ([#36](https://github.com/bemts-hhs/traumar/issues/36))  
+    ([#36](https://github.com/bemts-hhs/traumar/issues/36))
 
 - Added flexible age-group reporting support for pediatric quality indicators
-  using configurable age group definitions.
-
-- Added comprehensive unit testing for `seqic_indicator_14()`, including primary
-  and supplemental measure calculations, the inclusive 60-minute antibiotic
-  threshold, grouping, filtering, deduplication, confidence intervals, and input
-  validation. 
-
-- Added test coverage for qualifying ICD-10-CM and AIS15 injury pathways,
-  including open long bone fractures, major traumatic amputations, qualifying
-  crush injuries, multiple code fields, combined injury pathways, and
-  missing-value propagation. 
+  using configurable age-group definitions.
 
 ## Enhancements
 
-### Internal
+### SEQIC Indicators
 
-- Added reusable regular-expression constants for common Yes/No value
-  matching and drug-screen classification.
+- Continued standardization of SEQIC indicator implementations through
+  centralized regular-expression constants, response-normalization helpers,
+  transport-method exclusions, NFTI classifications, and shared validation
+  utilities. This reduces duplication and improves consistency across
+  indicators 4-13.
 
-- Continued standardization of indicator logic through centralized pattern
-  matching definitions in `R/constants.R`, reducing duplication and improving
-  consistency across SEQIC indicator implementations.
+- Updated `seqic_indicator_1()` to consistently exclude records with missing
+  provider response times before identifying the first eligible provider
+  response for indicators 1a, 1b, 1d, and 1e. Timeliness calculations now use a
+  common eligibility definition and simplified denominator construction.
 
-- In `seqic_indicator_8()`, updated risk-group output ordering to include
-  `risk_group` when grouped summaries are requested, providing more consistent
-  and deterministic reporting output.
+- Expanded recognized NTDB-aligned drug-screen terminology in
+  `seqic_indicator_5()`, including additional aliases such as cannabis and
+  ecstasy.
 
-- Standardized categorical response handling in `seqic_indicator_9()`
-  through reuse of centralized regular-expression helpers defined in
-  `R/constants.R`.
+- Improved grouped output ordering in `seqic_indicator_8()` by including
+  `risk_group` in grouped summaries.
 
-- Centralized transport-method exclusion definitions used by
-  `seqic_indicator_9()` within `R/constants.R`, reducing duplicated
-  pattern construction logic and improving maintainability.
+- Standardized trauma-team activation handling and expanded non-EMS transport
+  exclusions in `seqic_indicator_9()`, including support for `"Unknown"`
+  transport classifications.
 
-- Improved consistency of `seqic_indicator_9()` overall,
-  trauma-team-activation, risk-group, and combined stratified outputs
-  through normalized trauma team activation grouping.
+- Updated `seqic_indicator_10()` to implement a complete Cribari-based ISS
+  severity classification. Records with ISS >= 16 are now classified as major
+  trauma and records with ISS < 16 as minor trauma. NFTI classifications now
+  support logical and case-insensitive Positive/Negative and Yes/No formats.
 
-- Standardized transfer-out filtering in `seqic_indicator_11()` through
-  reuse of centralized response-matching regular expressions.
+- Updated `seqic_indicator_12()` validation to require non-negative
+  `data_entry_time` values.
 
-- Standardized receiving-facility filtering in `seqic_indicator_11()`
-  through reuse of centralized response-matching regular expressions.
+- Updated `seqic_indicator_13()` validation to enforce valid ranges for
+  `validity_score` and `validity_threshold` (0-100%) and standardized validity
+  assessment following trauma-level filtering and incident-level deduplication.
 
-- Improved consistency between `seqic_indicator_11()` and other SEQIC
-  indicators by adopting shared response normalization logic for transfer
-  and receiving status variables.
-
-- Removed redundant grouping-variable validation logic from
-  `seqic_indicator_13()` and standardized use of centralized validation
-  helpers.
-
-- Improved consistency of grouping-variable validation across
-  `seqic_indicator_*()` functions by documenting and supporting grouping
-  variables supplied as either character or factor vectors.
+- Standardized grouping-variable validation across `seqic_indicator_*()`
+  functions, including support for grouping variables supplied as either
+  character or factor vectors.
 
 ### `is_it_normal()`
 
-- Expanded grouped summary output to include tenth and ninetieth percentiles and
-  Median Absolute Deviation (MAD), improving support for robust distribution
-  assessment and outlier detection
-  ([#30](https://github.com/bemts-hhs/traumar/issues/30)). 
-
-- Summary statistics now retain full precision rather than being internally
-  rounded ([#30](https://github.com/bemts-hhs/traumar/issues/30)). 
-
-- Refactored plotting infrastructure into reusable internal helper functions,
-  improving maintainability, consistency, and testability
-  ([#37](https://github.com/bemts-hhs/traumar/issues/37),
-  [#39](https://github.com/bemts-hhs/traumar/issues/39),
-  [#40](https://github.com/bemts-hhs/traumar/issues/40),
-  [#41](https://github.com/bemts-hhs/traumar/issues/41),
-  [#42](https://github.com/bemts-hhs/traumar/issues/42),
-  [#43](https://github.com/bemts-hhs/traumar/issues/43)). 
-
-- Added new internal plotting helpers:
-  - `is_valid_for_plotting()`
-  - `calculate_histogram_binwidth()`
-  - `make_density_plot()`
-  - `make_hist_plot()`
-  - `make_boxplot()`
-  - `make_qq_plot()`
+- Expanded grouped summary output to include tenth and ninetieth percentiles
+  and Median Absolute Deviation (MAD), and summary statistics now retain full
+  precision rather than being internally rounded
+  ([#30](https://github.com/bemts-hhs/traumar/issues/30)).
 
 - Histogram bin widths are now determined automatically using the
   Freedman-Diaconis rule
-  ([#38](https://github.com/bemts-hhs/traumar/issues/38)). 
+  ([#38](https://github.com/bemts-hhs/traumar/issues/38)).
 
-- Improved diagnostic plot readability by simplifying titles, centralizing
-  annotations, reducing redundant text, and displaying grouping information at
-  the patchwork level ([#44](https://github.com/bemts-hhs/traumar/issues/44),
-  [#45](https://github.com/bemts-hhs/traumar/issues/45),
-  [#46](https://github.com/bemts-hhs/traumar/issues/46),
-  [#47](https://github.com/bemts-hhs/traumar/issues/47)). 
-
-- Expanded internal documentation and standardized plotting helper interfaces to
-  improve maintainability and consistency
+- Refactored plotting infrastructure into reusable helper functions, improving
+  maintainability, consistency, testability, and internal documentation
   ([#37](https://github.com/bemts-hhs/traumar/issues/37),
   [#38](https://github.com/bemts-hhs/traumar/issues/38),
   [#39](https://github.com/bemts-hhs/traumar/issues/39),
@@ -127,310 +90,102 @@
   [#43](https://github.com/bemts-hhs/traumar/issues/43),
   [#48](https://github.com/bemts-hhs/traumar/issues/48)).
 
-- Updated `seqic_indicator_1()` to consistently exclude records with missing
-  provider response times before identifying the first eligible provider
-  response for SEQIC Indicators 1a, 1b, 1d, and 1e.
-
-- Improved internal consistency of timeliness calculations across SEQIC
-  Indicator 1 submeasures by applying a common response-time eligibility
-  definition prior to performance assessment.
-
-- Replaced hard-coded provider service type matching in
-  `seqic_indicator_1()` with centralized regular-expression-based matching,
-  improving tolerance to capitalization and spacing differences while
-  preserving NTDS-aligned measure populations.
-
-- Simplified denominator calculations for timeliness measures in
-  `seqic_indicator_1()` following response-time eligibility filtering.
-
-- Updated `seqic_indicator_4()` to use centralized regular-expression-based
-  matching for deceased patient dispositions and autopsy documentation,
-  improving robustness to capitalization and formatting differences.
-
-- Updated `seqic_indicator_5()` to use centralized regular-expression-based
-  matching for NTDB-aligned drug-screen values, improving robustness to
-  capitalization and whitespace differences while preserving the intended
-  SEQIC measurement population.
-
-- Expanded supported drug-screen terminology in `seqic_indicator_5()` by
-  adding additional recognized aliases (e.g., cannabis, ecstasy) and moved
-  drug-screen matching patterns to package constants for improved
-  maintainability and consistency.
-
-- Updated `seqic_indicator_6()` to support case-insensitive matching of
-  transfer and low-GCS indicator values using centralized Yes/No regular
-  expressions, improving compatibility with heterogeneous registry exports.
-
-- Updated `seqic_indicator_7()` to support case-insensitive matching of
-  transfer-out indicators when identifying final trauma center encounters,
-  improving consistency with Indicator 6 and reducing sensitivity to
-  capitalization differences in registry data.
-
-- Updated `seqic_indicator_8()` to support case-insensitive matching of
-  mortality indicators using centralized Yes/No regular expressions,
-  improving compatibility with heterogeneous registry exports while
-  preserving existing measure definitions.
-
-- Standardized mortality classification logic in `seqic_indicator_8()`
-  to align with the regex-based handling of categorical responses adopted
-  in other SEQIC indicators
-
-- Updated `seqic_indicator_9()` to use centralized regular-expression-based
-  matching for transfer-out indicators, improving robustness to
-  capitalization, whitespace differences, and heterogeneous registry
-  coding conventions.
-
-- Standardized trauma team activation classification within
-  `seqic_indicator_9()` by normalizing logical and Yes/No response values
-  into a common activation indicator prior to stratified reporting.
-
-- In `seqic_indicator_9()`, expanded transport-method exclusion handling to
-  recognize additional non-EMS transport values, including `"Unknown"`,
-  improving consistency with documented inclusion and exclusion criteria.
-
-- In `seqic_indicator_9()`, moved transport-method exclusion patterns to
-  centralized constants in `R/constants.R`, improving maintainability and
-  consistency across SEQIC indicator implementations.
-
-- Updated `seqic_indicator_10()` to support standardized transfer-out
-  indicator handling using centralized response-matching logic, improving
-  consistency with other SEQIC indicators.
-
-- Updated ISS-based triage classification in `seqic_indicator_10()` to use a
-  complete Cribari-based severity classification, where ISS >= 16 is treated
-  as major trauma and ISS < 16 is treated as minor trauma. The previous logic
-  utilized `iss < 9` for minor trauma and `iss > 15` for major trauma,
-  effectively leaving out patients with `iss <= 15 & iss >= 9`. This positions
-  `seqic_indicator_10()` squarely with existing literature on the Cribari
-  method, such as (Peng & Xiang,
-  2016)[https://pmc.ncbi.nlm.nih.gov/articles/PMC6469681/], and (Dunham et al.
-  2024)[https://pubmed.ncbi.nlm.nih.gov/39655110/] 
-
-- Improved NFTI-based triage classification in `seqic_indicator_10()` by
-  supporting logical values and case-insensitive Positive/Negative and
-  Yes/No response formats.
-
-- Added centralized NFTI classification regular expressions in
-  `R/constants.R` and reused them within `seqic_indicator_10()` to improve
-  consistency and maintainability.
-
-- Updated `seqic_indicator_11()` to use standardized transfer and receiving
-  indicator handling through centralized response-matching regular
-  expressions, improving compatibility with heterogeneous registry coding
-  conventions.
-
-- Improved consistency of `seqic_indicator_11()` data preparation logic by
-  aligning transfer and receiving eligibility filtering with other SEQIC
-  indicators.
-
-- Updated `seqic_indicator_12()` validation to require non-negative
-  `data_entry_time` values, improving data quality checks and preventing
-  invalid discharge-to-registry-entry intervals from being included in
-  timeliness calculations.
-
-- Updated `seqic_indicator_13()` validation to enforce valid ranges for
-  both `validity_score` and `validity_threshold` (0–100%), improving data
-  quality checks and preventing invalid registry validity values from
-  being included in performance calculations.
-
-- Improved consistency of `seqic_indicator_13()` processing by explicitly
-  evaluating trauma registry record validity against a user-defined
-  threshold after trauma-level filtering and incident-level
-  deduplication.
+- Improved diagnostic plot readability through simplified titles,
+  centralized annotations, reduced redundancy, and patchwork-level
+  display of grouping information
+  ([#44](https://github.com/bemts-hhs/traumar/issues/44),
+  [#45](https://github.com/bemts-hhs/traumar/issues/45),
+  [#46](https://github.com/bemts-hhs/traumar/issues/46),
+  [#47](https://github.com/bemts-hhs/traumar/issues/47)).
 
 ### Relative Mortality Metric (`rmm()` and `rm_bin_summary()`)
 
-- Added a new `confidence_level` argument, allowing arbitrary confidence levels
-  instead of a fixed 95% confidence interval
-  ([#54](https://github.com/bemts-hhs/traumar/issues/54)). 
+- Added a `confidence_level` argument, allowing arbitrary confidence levels
+  rather than a fixed 95% confidence interval
+  ([#54](https://github.com/bemts-hhs/traumar/issues/54)).
 
-- Updated confidence interval methodology to:
-  - Use dynamically computed quantiles rather than hard-coded z-scores
-  - Implement Napoli et al. (2017) empirical confidence interval propagation
-  - Return confidence interval half-widths
-  - Honor user-specified confidence levels throughout
-  ([#54](https://github.com/bemts-hhs/traumar/issues/54))
-
-- Replaced standard-error-based bootstrap confidence intervals with percentile
-  bootstrap intervals derived directly from the bootstrap distribution,
-  improving performance for skewed and bounded RMM distributions
-  ([#54](https://github.com/bemts-hhs/traumar/issues/54)). 
-
-- Improved reproducibility by replacing `set.seed()` with `withr::local_seed()`,
-  preventing modification of the caller's RNG state while preserving
-  deterministic results ([#58](https://github.com/bemts-hhs/traumar/issues/58)). 
+- Updated confidence interval methodology to use dynamically computed quantiles,
+  Napoli et al. (2017) empirical confidence interval propagation, confidence
+  interval half-width reporting, percentile bootstrap intervals, and
+  user-specified confidence levels throughout
+  ([#54](https://github.com/bemts-hhs/traumar/issues/54)).
 
 - Added validation for threshold ordering (`Threshold_1 < Threshold_2`) and
-  divisor requirements (`Divisor1 >= 1`, `Divisor2 >= 1`) with improved error
-  messages ([#55](https://github.com/bemts-hhs/traumar/issues/55),
-  [#56](https://github.com/bemts-hhs/traumar/issues/56)). 
+  divisor requirements (`Divisor1 >= 1`, `Divisor2 >= 1`)
+  ([#55](https://github.com/bemts-hhs/traumar/issues/55),
+  [#56](https://github.com/bemts-hhs/traumar/issues/56)).
 
 - Improved numerical stability and handling of confidence interval edge cases
   near the theoretical RMM bounds of `[-1, 1]`
-  ([#57](https://github.com/bemts-hhs/traumar/issues/57)). 
+  ([#57](https://github.com/bemts-hhs/traumar/issues/57)).
 
-- Refactored bootstrap processing and confidence interval calculations,
-  improving consistency between `rmm()` and `rm_bin_summary()` implementations. 
+- Improved reproducibility by replacing `set.seed()` with
+  `withr::local_seed()`
+  ([#58](https://github.com/bemts-hhs/traumar/issuesive test coverage for `seqic_indicator_14()`, including
+  primary and supplemental measures, grouping, filtering, deduplication,
+  confidence intervals, input validation, and the inclusive 60-minute
+  antibiotic threshold.
 
-## Bug Fixes and Documentation
+- Added test coverage for qualifying ICD-10-CM and AIS15 injury pathways,
+  including open long bone fractures, traumatic amputations, qualifying crush
+  injuries, multiple code fields, combined injury pathways, and missing-value
+  propagation.
 
-- Improved documentation in the README and the functions below that previously
-  referred to "patients" to clarify that traumar analyzes records rather than
-  individuals. Counts proportions, and other summary measures are calculated at
-  the record level unless the user supplies a dataset that has been deduplicated
-  to the patient level using `unique_incident_id` or another appropriate
-  identifier. 
+- Expanded test coverage for `rmm()` and `rm_bin_summary()`, including
+  confidence interval generation, bootstrap procedures, threshold and divisor
+  validation, RNG reproducibility, and RNG state preservation
+  (https://github.com/bemts-hhs/traumar/issues/54,
+  https://github.com/bemts-hhs/traumar/issues/55,
+  https://github.com/bemts-hhs/traumar/issues/58).
 
-  - `seqic_indicator_4()`
-  - `seqic_indicator_5()`
-  - `seqic_indicator_6()`
-  - `seqic_indicator_7()`
-  - `seqic_indicator_8()`
-  - `seqic_indicator_9()`
-  - `seqic_indicator_10()`
-  - `seqic_indicator_11()`
-  - `seqic_indicator_12()`
-  - `seqic_indicator_13()`
-  - `seqic_indicator_14()`
+## Bug Fixes
 
-- Fixed documentation inconsistencies in `trauma_performance()` and
-  `trauma_case_mix()` related to outcome coding and validation of survival
-  probability (`Ps`) values
-  ([#60](https://github.com/bemts-hhs/traumar/issues/60),
-  [#61](https://github.com/bemts-hhs/traumar/issues/61)). 
-
-- Fixed incorrect survivor and death counts reported by `trauma_case_mix()`.
-  Survivors are now correctly coded as `0` and decedents as `1`, consistent with
-  package conventions and documentation
-  ([#61](https://github.com/bemts-hhs/traumar/issues/61)). 
+- Fixed incorrect survivor and death counts reported by
+  `trauma_case_mix()`. Survivors are now correctly coded as `0` and decedents
+  as `1`, consistent with package conventions
+  (https://github.com/bemts-hhs/traumar/issues/61).
 
 - `Ps_range` is now explicitly converted to an ordered factor in
   `trauma_case_mix()` to ensure stable category ordering
-  ([#61](https://github.com/bemts-hhs/traumar/issues/61)). 
+  (https://github.com/bemts-hhs/traumar/issues/61).
 
-- Updated documentation for `rmm()` and `rm_bin_summary()` to reflect:
-  - Napoli-style empirical confidence intervals
-  - Percentile bootstrap confidence intervals
-  - Configurable confidence levels
-  - Confidence interval half-width reporting
+## Documentation
 
-- Added and expanded test coverage for:
-  - Threshold and divisor validation
-  - Confidence interval generation
-  - RNG reproducibility and state preservation
-  - Empirical and bootstrap confidence interval calculations
-  ([#54](https://github.com/bemts-hhs/traumar/issues/54),
-   [#55](https://github.com/bemts-hhs/traumar/issues/55),
-   [#58](https://github.com/bemts-hhs/traumar/issues/58))
+- Clarified throughout the package that `traumar` analyzes trauma records
+  rather than individuals unless data have been appropriately deduplicated to
+  the patient level.
 
-- Clarified that timeliness indicators (1a, 1b, 1d, and 1e) are based on the
-  first documented eligible provider response and exclude records with missing
-  response-time documentation.
-
-- Clarified that missing response-time documentation is assessed separately
-  through SEQIC Indicators 1c and 1f.
-
-- Improved documentation consistency for SEQIC Indicator 4 regarding autopsy
-  documentation and deceased patient identification criteria.
-
-- Clarified that SEQIC Indicators 5c and 5d are based on a predefined
-  NTDB-aligned drug-screen value set rather than generic non-missing drug
-  screening documentation.
-
-- Improved SEQIC Indicator 6 documentation to describe case-insensitive
-  handling of transfer indicators and corrected record-level measure wording.
-
-- Improved SEQIC Indicator 7 documentation describing eligibility criteria
-  for final trauma center encounters and transfer-out status determination.
-
-- Improved SEQIC indicator documentation throughout the package by clarifying
-  units of analysis, record deduplication procedures, measure definitions,
-  numerator and denominator specifications, and eligibility criteria.
-
-- Clarified SEQIC Indicator 7 to explicitly describe evaluation of the final
-  trauma center encounter associated with a trauma record and to distinguish
-  this measure from analyses of intermediate transfer facilities.
-
-- In `seqic_indicator_8()`, clarified that mortality status may be represented
-  using logical values or case-insensitive Yes/No responses. 
-
-- Clarified the definition of survival used in Indicator 8, specifying that
-  survivors are records not identified as deceased through logical `TRUE`
-  values or case-insensitive matching of `"Yes"` responses.
-
-- Clarified `seqic_indicator_9()` handling of trauma team activation
-  variables, including support for logical values and case-insensitive
-  Yes/No responses.
-
-- Improved `seqic_indicator_9()` documentation describing transfer-out
-  eligibility criteria and alignment with standardized response matching
-  used elsewhere in the package.
-
-- Updated `seqic_indicator_9()` confidence-interval documentation to
-  reflect that confidence intervals are included when requested rather
-  than implying a logical `TRUE/FALSE` interface.
-
-- Improved alignment between documented transport-method exclusions and
-  the implemented exclusion logic used by `seqic_indicator_9()`.
-
-- Clarified that `seqic_indicator_10()` requires pre-calculated ISS values
-  and does not derive Injury Severity Scores internally.
-
-- Clarified that `seqic_indicator_10()` requires pre-calculated NFTI
-  classifications and does not derive Need For Trauma Intervention
-  classifications internally.
-
-- Updated `seqic_indicator_10()` documentation to reflect the current
-  ISS-based triage classification methodology used by the function.
-
-- Expanded `seqic_indicator_10()` documentation describing accepted NFTI
-  value formats, including logical, `"Positive" or "Negative"`, and 
-  `"Yes" or "No"` classifications.
-
-- Renamed SEQIC Indicator 11 to better reflect the measure's underlying
-  methodology and observed patient characteristics rather than implying a
-  trauma team activation or overtriage assessment.
-
-- Clarified that `seqic_indicator_11()` evaluates transferred-in trauma
-  patients who remain at the reporting trauma center and are not
-  subsequently transferred out.
-
-- Improved `seqic_indicator_11()` documentation describing the eligible
-  study population as patients for whom the reporting trauma center
-  represents the final receiving facility.
-
-- Clarified that `seqic_indicator_11()` identifies low-acuity transfer
-  patients based on ISS < 9 and emergency department length of stay less
-  than 24 hours.
-
-- Improved alignment between the documented Indicator 11 definition and
-  the implemented numerator and denominator calculations.
-
-- Clarified that `seqic_indicator_12()` evaluates timeliness using a
-  user-supplied, pre-calculated discharge-to-registry-entry interval and
-  does not derive registry entry timing internally.
-
-- Expanded `seqic_indicator_12()` documentation describing facility
-  exclusion handling, incident-level deduplication, denominator
-  construction, and timeliness-threshold evaluation criteria.
-
-- Clarified that all `seqic_indicator_*()` functions support grouping
-  variables supplied as either character or factor vectors, improving
-  consistency between function documentation and input validation
+- Expanded SEQIC indicator documentation to clarify units of analysis,
+  eligibility criteria, accepted input formats, numerator and denominator
+  construction, incident-level deduplication, confidence interval reporting,
+  transfer status determination, mortality definitions, NFTI classifications,
+  ISS-based triage methodology, transport-method exclusions, and grouping
   behavior.
 
-- Clarified `seqic_indicator_13()` documentation to indicate that
-  `validity_score` represents a user-supplied, pre-calculated data
-  validity percentage and is not derived internally by the function.
+- Clarified provider-response eligibility and missing-documentation handling
+  for Indicator 1.
 
-- Expanded `seqic_indicator_13()` documentation describing the eligible
-  study population, incident-level deduplication process, validity-score
-  threshold evaluation, and denominator construction.
+- Renamed SEQIC Indicator 11 to better reflect the measure's methodology and
+  target population.
+
+- Expanded documentation for Indicators 12 and 13 to clarify pre-calculated
+  inputs, threshold evaluation, denominator construction, and validity-score
+  assessment.
+
+- Updated documentation for `rmm()` and `rm_bin_summary()` to reflect
+  configurable confidence levels, Napoli-style empirical confidence intervals,
+  percentile bootstrap intervals, and confidence interval half-width reporting.
+
+- Fixed documentation inconsistencies in `trauma_performance()` and
+  `trauma_case_mix()` related to outcome coding and survival probability (`Ps`)
+  validation
+  (https://github.com/bemts-hhs/traumar/issues/60,
+  https://github.com/bemts-hhs/traumar/issues/61).
 
 ## Deprecation
 
-- `%not_in%` will now produce a deprecation error. Users are still encouraged to
-  use `%notin%` from `base`. 
+- `%not_in%` now produces a deprecation error. Users are encouraged to use
+  `%notin%` from base R instead.
 
 # traumar 1.2.7
 - Deprecated `%not_in%` in favor of the `base` R `%notin%` operator (available
