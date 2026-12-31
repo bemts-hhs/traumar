@@ -699,7 +699,6 @@ testthat::test_that("documented antibiotic timeliness metrics are correct", {
   )
 })
 
-
 testthat::test_that("missing documentation metrics are correct", {
   seqic_14_result <- test_data |>
     seqic_indicator_14(
@@ -713,6 +712,7 @@ testthat::test_that("missing documentation metrics are correct", {
 
   supplemental <- seqic_14_result$seqic_14_supplemental
 
+  # No qualifying records have missing antibiotic documentation.
   testthat::expect_equal(
     supplemental$total_missing_antibiotics_documentation,
     0
@@ -723,22 +723,13 @@ testthat::test_that("missing documentation metrics are correct", {
     0
   )
 
-  testthat::expect_equal(
-    supplemental$missing_antibiotics_and_door_to_abx,
-    0
-  )
-
-  testthat::expect_true(
-    is.na(
-      supplemental$pct_missing_antibiotics_and_door_to_abx
-    )
-  )
-
+  # One qualifying record has a missing door-to-antibiotic time.
   testthat::expect_equal(
     supplemental$total_missing_door_to_abx,
     1
   )
 
+  # That record does not have documented antibiotic administration.
   testthat::expect_equal(
     supplemental$missing_door_to_abx_documented,
     0
@@ -756,14 +747,24 @@ testthat::test_that("missing documentation metrics are correct", {
 })
 
 
-testthat::test_that("missing antibiotic documentation metrics are calculated", {
+testthat::test_that("documented door time resolves missing antibiotic therapy documentation", {
   missing_abx_data <- tibble::tibble(
     id = 1:3,
     level = rep("I", 3),
     dx1 = rep("S42301B", 3),
     ais1 = rep("000000.1", 3),
-    abx = c(NA_character_, NA_character_, "Yes"),
-    abx_time = c(NA_real_, 30, 45)
+
+    abx = c(
+      NA_character_,
+      NA_character_,
+      "Yes"
+    ),
+
+    abx_time = c(
+      NA_real_,
+      30,
+      45
+    )
   )
 
   out <- seqic_indicator_14(
@@ -778,27 +779,70 @@ testthat::test_that("missing antibiotic documentation metrics are calculated", {
 
   supplemental <- out$seqic_14_supplemental
 
+  # Only the record with both antibiotic therapy and door-to-antibiotic
+  # time missing remains classified as missing antibiotic documentation.
   testthat::expect_equal(
     supplemental$total_missing_antibiotics_documentation,
-    2
-  )
-
-  testthat::expect_equal(
-    supplemental$pct_missing_antibiotics_documentation,
-    2 / 3
-  )
-
-  testthat::expect_equal(
-    supplemental$missing_antibiotics_and_door_to_abx,
     1
   )
 
   testthat::expect_equal(
-    supplemental$pct_missing_antibiotics_and_door_to_abx,
-    1 / 2
+    supplemental$pct_missing_antibiotics_documentation,
+    1 / 3
+  )
+
+  # All three records have qualifying injuries.
+  testthat::expect_equal(
+    out$seqic_14$denominator_14,
+    3
+  )
+
+  # The documented times of 30 and 45 minutes establish antibiotic
+  # administration within 60 minutes.
+  testthat::expect_equal(
+    out$seqic_14$numerator_14,
+    2
+  )
+
+  testthat::expect_equal(
+    supplemental$antibiotics_documented,
+    2
+  )
+
+  # Missing documentation is measured separately and is not classified
+  # as an explicit lack of documented antibiotic administration.
+  testthat::expect_equal(
+    supplemental$antibiotics_not_documented,
+    0
+  )
+
+  testthat::expect_equal(
+    supplemental$pct_antibiotics_not_documented,
+    0
+  )
+
+  testthat::expect_equal(
+    supplemental$total_missing_door_to_abx,
+    1
+  )
+
+  testthat::expect_equal(
+    supplemental$pct_missing_door_to_abx,
+    1 / 3
+  )
+
+  # The record with missing door time does not have independently
+  # documented antibiotic administration.
+  testthat::expect_equal(
+    supplemental$missing_door_to_abx_documented,
+    0
+  )
+
+  testthat::expect_equal(
+    supplemental$pct_missing_door_to_abx_documented,
+    0
   )
 })
-
 
 ###___________________________________________________________________________
 # Grouping tests ----
@@ -1038,6 +1082,68 @@ testthat::test_that("multiple diagnosis columns identify additional records", {
 # Validation tests ----
 ###___________________________________________________________________________
 
+testthat::test_that("fails when icd10_dx_cols is missing", {
+  testthat::expect_error(
+    seqic_indicator_14(
+      data = test_data,
+      level = level,
+      unique_incident_id = id,
+      ais_code_cols = c(ais1, ais2),
+      antibiotic_therapy = abx,
+      door_to_antibiotics_time = abx_time
+    ),
+    regexp = "`icd10_dx_cols` was missing and must be supplied.",
+    fixed = TRUE
+  )
+})
+
+testthat::test_that("fails when icd10_dx_cols is NULL", {
+  testthat::expect_error(
+    seqic_indicator_14(
+      data = test_data,
+      level = level,
+      unique_incident_id = id,
+      icd10_dx_cols = NULL,
+      ais_code_cols = c(ais1, ais2),
+      antibiotic_therapy = abx,
+      door_to_antibiotics_time = abx_time
+    ),
+    regexp = "`icd10_dx_cols` was `NULL` and must be supplied.",
+    fixed = TRUE
+  )
+})
+
+testthat::test_that("fails when ais_code_cols is missing", {
+  testthat::expect_error(
+    seqic_indicator_14(
+      data = test_data,
+      level = level,
+      unique_incident_id = id,
+      icd10_dx_cols = c(dx1, dx2),
+      antibiotic_therapy = abx,
+      door_to_antibiotics_time = abx_time
+    ),
+    regexp = "`ais_code_cols` was missing and must be supplied.",
+    fixed = TRUE
+  )
+})
+
+testthat::test_that("fails when ais_code_cols is NULL", {
+  testthat::expect_error(
+    seqic_indicator_14(
+      data = test_data,
+      level = level,
+      unique_incident_id = id,
+      icd10_dx_cols = c(dx1, dx2),
+      ais_code_cols = NULL,
+      antibiotic_therapy = abx,
+      door_to_antibiotics_time = abx_time
+    ),
+    regexp = "`ais_code_cols` was `NULL` and must be supplied.",
+    fixed = TRUE
+  )
+})
+
 testthat::test_that("fails when diagnosis column does not exist", {
   testthat::expect_error(
     seqic_indicator_14(
@@ -1175,6 +1281,39 @@ testthat::test_that("fails for unsupported confidence interval method", {
       antibiotic_therapy = abx,
       door_to_antibiotics_time = abx_time,
       calculate_ci = "unsupported"
+    )
+  )
+})
+
+testthat::test_that("supplemental output contains expected measures", {
+  out <- test_data |>
+    seqic_indicator_14(
+      level = level,
+      unique_incident_id = id,
+      icd10_dx_cols = c(dx1, dx2),
+      ais_code_cols = c(ais1, ais2),
+      antibiotic_therapy = abx,
+      door_to_antibiotics_time = abx_time
+    )
+
+  testthat::expect_named(
+    out$seqic_14_supplemental,
+    c(
+      "data",
+      "total_included_injuries",
+      "total_antibiotics",
+      "antibiotics_documented",
+      "pct_antibiotics_documented",
+      "antibiotics_not_documented",
+      "pct_antibiotics_not_documented",
+      "abx_le_60_documented",
+      "pct_abx_le_60_documented",
+      "total_missing_antibiotics_documentation",
+      "pct_missing_antibiotics_documentation",
+      "total_missing_door_to_abx",
+      "pct_missing_door_to_abx",
+      "missing_door_to_abx_documented",
+      "pct_missing_door_to_abx_documented"
     )
   )
 })
