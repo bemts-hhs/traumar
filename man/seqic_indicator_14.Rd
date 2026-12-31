@@ -97,46 +97,48 @@ receiving antibiotics within 60 minutes.
 
 A second list \code{seqic_14_supplemental} containing:
 \itemize{
-\item \code{total_included_injuries} - Number of qualifying injury patient
+\item \code{total_qualifying_injuries} - Number of qualifying injury patient
 records. Identical to denominator_14 and included for reference within the
 \code{seqic_14_supplemental} object.
-\item \code{total_antibiotics} - Number of deduplicated patient records within
-the selected trauma center levels with documented antibiotic
+\item \code{antibiotics_documented_all_records} - Number of deduplicated patient
+records within the selected trauma center levels with documented antibiotic
 administration, regardless of qualifying-injury status.
 \item \code{antibiotics_documented} - Number of qualifying patient records with
 documented antibiotic administration.
-\item \code{pct_antibiotics_documented} - Percent of qualifying patient records
-with documented antibiotic administration.
-\item \code{antibiotics_not_documented} - Number of qualifying patient records
-with a nonmissing antibiotic administration status classified as
+\item \code{pct_antibiotics_documented_qualifying} - Percent of qualifying
+patient records with documented antibiotic administration.
+\item \code{antibiotics_not_documented_qualifying} - Number of qualifying
+patient records with a nonmissing antibiotic administration status
+classified as
 \code{FALSE}. Records with unresolved antibiotic documentation are excluded
 from this count and reported separately.
-\item \code{pct_antibiotics_not_documented} - Percent of all qualifying patient
-records with a nonmissing antibiotic administration status classified as
-\code{FALSE}.
-\item \code{abx_le_60_documented} - Number of qualifying patient records with
-documented antibiotic administration and a door-to-antibiotic time of
-60 minutes or less.
-\item \code{pct_abx_le_60_documented} - Percent of qualifying patient records
-with documented antibiotic administration that have a door-to-antibiotic
-time of 60 minutes or less. Documented administrations with missing
-timing remain in the denominator but cannot contribute to the numerator.
-\item \code{total_missing_antibiotics_documentation} - Number of qualifying
+\item \code{pct_antibiotics_not_documented_qualifying} - Percent of all
+qualifying patient records with a nonmissing antibiotic administration
+status classified as \code{FALSE}.
+\item \code{abx_le_60_documented_qualifying} - Number of qualifying patient
+records with documented antibiotic administration and a door-to-antibiotic
+time of 60 minutes or less.
+\item \code{pct_abx_le_60_among_documented_qualifying} - Percent of qualifying
+patient record with documented antibiotic administration that have a
+door-to-antibiotic time of 60 minutes or less. Documented administrations
+with missing timing remain in the denominator but cannot contribute to the
+numerator.
+\item \code{antibiotics_missing_qualifying} - Number of qualifying
 patient records for which antibiotic administration status remains
 unresolved after evaluating both \code{antibiotic_therapy} and
 \code{door_to_antibiotics_time}.
-\item \code{pct_missing_antibiotics_documentation} - Percent of all qualifying
+\item \code{pct_antibiotics_missing_qualifying} - Percent of all qualifying
 patient records with unresolved antibiotic administration status.
 \item \code{missing_door_to_abx} - Number of qualifying patient records with
 missing door-to-antibiotic times.
-\item \code{pct_missing_door_to_abx} - Percent of qualifying patient records
-with missing door-to-antibiotic times.
-\item \code{missing_door_to_abx_documented} - Number of qualifying patient
-records with documented antibiotic administration but missing
+\item \code{pct_door_to_abx_missing_qualifying} - Percent of qualifying patient
+records with missing door-to-antibiotic times.
+\item \code{door_to_abx_missing_documented_qualifying} - Number of qualifying
+patient records with documented antibiotic administration but missing
 door-to-antibiotic time.
-\item \code{pct_missing_door_to_abx_documented} - Percent of qualifying patient
-records with documented antibiotic administration that have missing
-door-to-antibiotic time.
+\item \code{pct_door_to_abx_missing_among_documented_qualifying} - Percent of
+qualifying patient records with documented antibiotic administration that
+have missing door-to-antibiotic time.
 }
 
 Optional confidence interval columns are included when

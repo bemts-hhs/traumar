@@ -157,46 +157,48 @@
 #'
 #' A second list `seqic_14_supplemental` containing:
 #' \itemize{
-#'   \item `total_included_injuries` - Number of qualifying injury patient
+#'   \item `total_qualifying_injuries` - Number of qualifying injury patient
 #'   records. Identical to denominator_14 and included for reference within the
 #'   `seqic_14_supplemental` object.
-#'   \item `total_antibiotics` - Number of deduplicated patient records within
-#'   the selected trauma center levels with documented antibiotic
+#'   \item `antibiotics_documented_all_records` - Number of deduplicated patient
+#'   records within the selected trauma center levels with documented antibiotic
 #'   administration, regardless of qualifying-injury status.
 #'   \item `antibiotics_documented` - Number of qualifying patient records with
 #'   documented antibiotic administration.
-#'   \item `pct_antibiotics_documented` - Percent of qualifying patient records
-#'   with documented antibiotic administration.
-#'   \item `antibiotics_not_documented` - Number of qualifying patient records
-#'   with a nonmissing antibiotic administration status classified as
+#'   \item `pct_antibiotics_documented_qualifying` - Percent of qualifying
+#'   patient records with documented antibiotic administration.
+#'   \item `antibiotics_not_documented_qualifying` - Number of qualifying
+#'   patient records with a nonmissing antibiotic administration status
+#'   classified as
 #'   `FALSE`. Records with unresolved antibiotic documentation are excluded
 #'   from this count and reported separately.
-#'   \item `pct_antibiotics_not_documented` - Percent of all qualifying patient
-#'   records with a nonmissing antibiotic administration status classified as
-#'   `FALSE`.
-#'   \item `abx_le_60_documented` - Number of qualifying patient records with
-#'   documented antibiotic administration and a door-to-antibiotic time of
-#'   60 minutes or less.
-#'   \item `pct_abx_le_60_documented` - Percent of qualifying patient records
-#'   with documented antibiotic administration that have a door-to-antibiotic
-#'   time of 60 minutes or less. Documented administrations with missing
-#'   timing remain in the denominator but cannot contribute to the numerator.
-#'   \item `total_missing_antibiotics_documentation` - Number of qualifying
+#'   \item `pct_antibiotics_not_documented_qualifying` - Percent of all
+#'   qualifying patient records with a nonmissing antibiotic administration
+#'   status classified as `FALSE`.
+#'   \item `abx_le_60_documented_qualifying` - Number of qualifying patient
+#'   records with documented antibiotic administration and a door-to-antibiotic
+#'   time of 60 minutes or less.
+#'   \item `pct_abx_le_60_among_documented_qualifying` - Percent of qualifying
+#'   patient record with documented antibiotic administration that have a
+#'   door-to-antibiotic time of 60 minutes or less. Documented administrations
+#'   with missing timing remain in the denominator but cannot contribute to the
+#'   numerator.
+#'   \item `antibiotics_missing_qualifying` - Number of qualifying
 #'   patient records for which antibiotic administration status remains
 #'   unresolved after evaluating both `antibiotic_therapy` and
 #'   `door_to_antibiotics_time`.
-#'   \item `pct_missing_antibiotics_documentation` - Percent of all qualifying
+#'   \item `pct_antibiotics_missing_qualifying` - Percent of all qualifying
 #'   patient records with unresolved antibiotic administration status.
 #'   \item `missing_door_to_abx` - Number of qualifying patient records with
 #'   missing door-to-antibiotic times.
-#'   \item `pct_missing_door_to_abx` - Percent of qualifying patient records
-#'   with missing door-to-antibiotic times.
-#'   \item `missing_door_to_abx_documented` - Number of qualifying patient
-#'   records with documented antibiotic administration but missing
+#'   \item `pct_door_to_abx_missing_qualifying` - Percent of qualifying patient
+#'   records with missing door-to-antibiotic times.
+#'   \item `door_to_abx_missing_documented_qualifying` - Number of qualifying
+#'   patient records with documented antibiotic administration but missing
 #'   door-to-antibiotic time.
-#'   \item `pct_missing_door_to_abx_documented` - Percent of qualifying patient
-#'   records with documented antibiotic administration that have missing
-#'   door-to-antibiotic time.
+#'   \item `pct_door_to_abx_missing_among_documented_qualifying` - Percent of
+#'   qualifying patient records with documented antibiotic administration that
+#'   have missing door-to-antibiotic time.
 #' }
 #'
 #' Optional confidence interval columns are included when
@@ -593,118 +595,120 @@ seqic_indicator_14 <- function(
       # Antibiotic administration/documentation metrics ----
       ###_______________________________________________________________________
 
-      # Total included injuries ----
-      total_included_injuries = denominator_14,
+      # Total qualifying injuries ----
+      total_qualifying_injuries = denominator_14,
 
-      # Total antibiotics documented ----
-      total_antibiotics = sum(antibiotic_documented, na.rm = TRUE),
+      # Documented antibiotics among all records in the analytic group ----
+      #
+      # This is not restricted to qualifying injuries.
+      antibiotics_documented_all_records = sum(
+        antibiotic_documented,
+        na.rm = TRUE
+      ),
 
-      # Number of qualifying injuries with antibiotics ----
-      # documented/administered.
-      antibiotics_documented = sum(
+      # Qualifying injuries with documented antibiotics ----
+      antibiotics_documented_qualifying = sum(
         qualifying_injury &
           antibiotic_documented,
         na.rm = TRUE
       ),
 
-      # Percent of qualifying injuries with antibiotics ----
-      # documented/administered.
-      pct_antibiotics_documented = dplyr::if_else(
-        denominator_14 > 0,
-        antibiotics_documented / denominator_14,
+      # Proportion of qualifying injuries with documented antibiotics ----
+      pct_antibiotics_documented_qualifying = dplyr::if_else(
+        total_qualifying_injuries > 0,
+        antibiotics_documented_qualifying /
+          total_qualifying_injuries,
         NA_real_
       ),
 
-      # Number of qualifying injuries without documented ----
-      # antibiotic administration.
-      antibiotics_not_documented = sum(
+      # Qualifying injuries with antibiotics explicitly not documented ----
+      antibiotics_not_documented_qualifying = sum(
         qualifying_injury &
           !antibiotic_documented,
         na.rm = TRUE
       ),
 
-      # Percent of qualifying injuries without documented ----
-      # antibiotic administration.
-      pct_antibiotics_not_documented = dplyr::if_else(
-        denominator_14 > 0,
-        antibiotics_not_documented / denominator_14,
+      # Proportion of qualifying injuries with antibiotics explicitly ----
+      # not documented.
+      pct_antibiotics_not_documented_qualifying = dplyr::if_else(
+        total_qualifying_injuries > 0,
+        antibiotics_not_documented_qualifying /
+          total_qualifying_injuries,
+        NA_real_
+      ),
+
+      # Qualifying injuries with missing antibiotic documentation ----
+      antibiotics_missing_qualifying = sum(
+        qualifying_injury &
+          missing_antibiotics_documentation,
+        na.rm = TRUE
+      ),
+
+      # Proportion of qualifying injuries with missing antibiotic ----
+      # documentation.
+      pct_antibiotics_missing_qualifying = dplyr::if_else(
+        total_qualifying_injuries > 0,
+        antibiotics_missing_qualifying /
+          total_qualifying_injuries,
         NA_real_
       ),
 
       ###_______________________________________________________________________
-      # Timeliness among patients with antibiotics documented ----
+      # Timeliness among qualifying injuries with antibiotics documented ----
       ###_______________________________________________________________________
 
-      # Numerator:
-      # Qualifying injuries with documented antibiotics given <= 60 min ----
-      abx_le_60_documented = sum(
+      # Qualifying injuries with documented antibiotics administered ----
+      # within 60 minutes.
+      abx_le_60_documented_qualifying = sum(
         qualifying_injury &
           antibiotic_documented &
           abx_within_60,
         na.rm = TRUE
       ),
 
-      # Percent receiving antibiotics <= 60 min among those with antibiotics ----
-      # documented.
-      pct_abx_le_60_documented = dplyr::if_else(
-        antibiotics_documented > 0,
-        abx_le_60_documented /
-          antibiotics_documented,
+      # Proportion administered within 60 minutes among qualifying injuries ----
+      # with documented antibiotics.
+      pct_abx_le_60_among_documented_qualifying = dplyr::if_else(
+        antibiotics_documented_qualifying > 0,
+        abx_le_60_documented_qualifying /
+          antibiotics_documented_qualifying,
         NA_real_
       ),
 
       ###_______________________________________________________________________
-      # Missing antibiotic therapy and door-to-antibiotic time metrics ----
+      # Door-to-antibiotic documentation metrics ----
       ###_______________________________________________________________________
 
-      # Number of qualifying injuries with missing antibiotic therapy ----
-      # documentation.
-      total_missing_antibiotics_documentation = sum(
-        qualifying_injury &
-          missing_antibiotics_documentation,
-        na.rm = TRUE
-      ),
-
-      # Percent of qualifying injuries with missing antibiotic therapy ----
-      # documentation.
-      pct_missing_antibiotics_documentation = dplyr::if_else(
-        denominator_14 > 0,
-        total_missing_antibiotics_documentation /
-          denominator_14,
-        NA_real_
-      ),
-
-      # Number of qualifying injuries with missing ----
-      # door-to-antibiotic time.
-      total_missing_door_to_abx = sum(
+      # Qualifying injuries with missing door-to-antibiotic time ----
+      door_to_abx_missing_qualifying = sum(
         qualifying_injury &
           missing_door_to_abx,
         na.rm = TRUE
       ),
 
-      # Percent of qualifying injuries with missing ----
-      # door-to-antibiotic time.
-      pct_missing_door_to_abx = dplyr::if_else(
-        denominator_14 > 0,
-        total_missing_door_to_abx / denominator_14,
+      # Proportion of qualifying injuries with missing door-to-antibiotic time ----
+      pct_door_to_abx_missing_qualifying = dplyr::if_else(
+        total_qualifying_injuries > 0,
+        door_to_abx_missing_qualifying /
+          total_qualifying_injuries,
         NA_real_
       ),
 
-      # Number of qualifying injuries with documented ----
-      # antibiotics but missing door-to-antibiotic time.
-      missing_door_to_abx_documented = sum(
+      # Qualifying injuries with documented antibiotics but missing ----
+      # door-to-antibiotic time.
+      door_to_abx_missing_documented_qualifying = sum(
         qualifying_injury &
           antibiotic_documented &
           missing_door_to_abx,
         na.rm = TRUE
       ),
 
-      # Percent of documented antibiotic administrations with missing ----
-      # door-to-antibiotic time.
-      pct_missing_door_to_abx_documented = dplyr::if_else(
-        antibiotics_documented > 0,
-        missing_door_to_abx_documented /
-          antibiotics_documented,
+      # Proportion with missing door-to-antibiotic time among qualifying ----
+      # injuries with documented antibiotics.
+      pct_door_to_abx_missing_among_documented_qualifying = dplyr::if_else(
+        antibiotics_documented_qualifying > 0,
+        door_to_abx_missing_documented_qualifying /
+          antibiotics_documented_qualifying,
         NA_real_
       ),
 
@@ -720,20 +724,20 @@ seqic_indicator_14 <- function(
   seqic_14_supplemental <- seqic_14_prep |>
     dplyr::select(
       {{ groups }},
-      total_included_injuries,
-      total_antibiotics,
-      antibiotics_documented,
-      pct_antibiotics_documented,
-      antibiotics_not_documented,
-      pct_antibiotics_not_documented,
-      abx_le_60_documented,
-      pct_abx_le_60_documented,
-      total_missing_antibiotics_documentation,
-      pct_missing_antibiotics_documentation,
-      total_missing_door_to_abx,
-      pct_missing_door_to_abx,
-      missing_door_to_abx_documented,
-      pct_missing_door_to_abx_documented
+      total_qualifying_injuries,
+      antibiotics_documented_all_records,
+      antibiotics_documented_qualifying,
+      pct_antibiotics_documented_qualifying,
+      antibiotics_not_documented_qualifying,
+      pct_antibiotics_not_documented_qualifying,
+      antibiotics_missing_qualifying,
+      pct_antibiotics_missing_qualifying,
+      abx_le_60_documented_qualifying,
+      pct_abx_le_60_among_documented_qualifying,
+      door_to_abx_missing_qualifying,
+      pct_door_to_abx_missing_qualifying,
+      door_to_abx_missing_documented_qualifying,
+      pct_door_to_abx_missing_among_documented_qualifying
     )
 
   # Optionally compute confidence intervals ----
