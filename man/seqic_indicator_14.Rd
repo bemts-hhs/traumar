@@ -44,7 +44,7 @@ should contain all AIS15 codes associated with a record for that field.
 AIS15 fields are evaluated using \code{is_seqic_14_qualifying_injury_ais()}. A
 record is included in the denominator when at least one supplied AIS15
 field contains a qualifying AIS15 code of the lower or upper extremities
-that are above the wrist and ankle. For best results, datasets should
+that are proximal to the wrist and ankle. For best results, datasets should
 follow a one-row-per-record structure, with diagnosis information stored in
 one or more diagnosis columns rather than spread across multiple rows. See
 Details.}
@@ -91,6 +91,9 @@ receiving antibiotics within 60 minutes.
 
 A second list \code{seqic_14_supplemental} containing:
 \itemize{
+\item \code{total_included_injuries} - Number of qualifying injury patient
+records. Identical to denominator_14 and included for reference within the
+\code{seqic_14_supplemental} object.
 \item \code{total_antibiotics} - Number of patient records with documented
 antibiotic administration regardless of diagnosis.
 \item \code{antibiotics_documented} - Number of qualifying patient records with
@@ -136,13 +139,13 @@ Optional confidence interval columns are included when
 Computes SEQIC Indicator 14, which evaluates antibiotic administration and
 timeliness of antibiotic delivery among trauma patients with qualifying open
 long bone fractures, traumatic amputations proximal to the wrist or ankle, or
-lower/upper extremity injuries above the wrist or ankle.
+lower/upper extremity injuries proximal to the wrist or ankle.
 
 Open long bone fractures and traumatic amputations proximal to the wrist or
 ankle are identified using one or more ICD-10-CM diagnosis fields and the
 internal helper function \code{is_seqic_14_qualifying_injury_icd()}. Lower/upper
-extremity crush injuries above the wrist or ankle are identified using one or
-more AIS15 code columns and the internal helper function
+extremity crush injuries proximal to the wrist or ankle are identified using
+one or more AIS15 code columns and the internal helper function
 \code{is_seqic_14_qualifying_injury_ais()}.
 
 In addition to the primary SEQIC Indicator 14 performance measure, this
@@ -190,7 +193,7 @@ involving the shoulder and upper arm, forearm, hip and thigh, or lower
 leg during an initial encounter.
 
 Qualifying crush injuries include lower- and upper-extremity crush
-injuries above the wrist or ankle identified using AIS15 codes
+injuries proximal to the wrist or ankle identified using AIS15 codes
 \code{713001} through \code{713003} and \code{813001} through \code{813003}. Qualifying
 injuries must have an AIS severity score of 3, 4, 5, or 6.
 
@@ -206,7 +209,8 @@ test_data <- tibble::tibble(
   incident_id = 1:5,
   trauma_level = c("I", "II", "III", "I", "IV"),
   dx1 = c("S42301B", "S72001C", "S82001A", "S52601B", "S42301C"),
-  dx2 = c(NA, NA, NA, NA, NA),
+  dx2 = c(NA, NA, NA, NA, NA)
+  ais1 = c("713001.3", NA, NA, "813002.4", NA),
   antibiotic_given = c("Yes", "Yes", "No", "Yes", "No"),
   antibiotics_minutes = c(45, 72, NA, 58, NA)
 )
@@ -216,6 +220,7 @@ seqic_indicator_14(
   level = trauma_level,
   unique_incident_id = incident_id,
   icd10_dx_cols = c(dx1, dx2),
+  ais_code_cols = ais1,
   antibiotic_therapy = antibiotic_given,
   door_to_antibiotics_time = antibiotics_minutes
 )
