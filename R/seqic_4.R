@@ -30,7 +30,7 @@
 #'
 #' Data may contain multiple rows associated with the same trauma record.
 #' Because Indicators 4a and 4b are record-level measures, records are
-#' deduplicated using `unique_incident_id` before calculation. Each eligible
+#' de-duplicated using `unique_incident_id` before calculation. Each eligible
 #' deceased trauma patient record contributes only once to the numerator and
 #' denominator.
 #'
@@ -39,7 +39,7 @@
 #'   \item Filters trauma records to those with a trauma center level of I–IV.
 #'   \item Identifies trauma records where either the ED disposition or
 #'   hospital disposition is documented as `"Deceased/Expired"`.
-#'   \item Deduplicates records by `unique_incident_id`, retaining one record
+#'   \item De-duplicates records by `unique_incident_id`, retaining one record
 #'   for each unique trauma record.
 #'   \item For Indicator 4a, calculates the proportion of records containing
 #'   documentation of deceased patients who received an autopsy.

@@ -21,14 +21,14 @@
 #' @details
 #'
 #' Data may contain multiple rows associated with the same trauma record.
-#' Because Indicator 8 is a record-level measure, records are deduplicated
+#' Because Indicator 8 is a record-level measure, records are de-duplicated
 #' using `unique_incident_id` prior to calculation. Each eligible trauma
 #' record contributes only once to the numerator and denominator for overall
 #'
 #' \itemize{
 #'   \item Filters the dataset to include only trauma center levels I through
 #'   IV.
-#'   \item Deduplicates the dataset using `unique_incident_id` to ensure one
+#'   \item De-duplicates the dataset using `unique_incident_id` to ensure one
 #'   record per incident.
 #'   \item Accepts a mortality indicator that may be logical, character, or
 #'   factor, and identifies survivors as those with values of `FALSE` or a case

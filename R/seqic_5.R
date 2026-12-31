@@ -23,7 +23,7 @@
 #' @details
 #'
 #' Data may contain multiple rows associated with the same trauma record.
-#' Because Indicator 5 is a record-level measure, records are deduplicated
+#' Because Indicator 5 is a record-level measure, records are de-duplicated
 #' using `unique_incident_id` prior to calculation. Each eligible trauma
 #' record contributes only once to the numerator and denominator for each
 #' sub-measure.
@@ -31,7 +31,7 @@
 #' This function:
 #' \itemize{
 #'   \item Filters to trauma records at trauma levels I–IV.
-#'   \item Deduplicates by `unique_incident_id` to ensure one record per
+#'   \item De-duplicates by `unique_incident_id` to ensure one record per
 #'     incident.
 #'   \item Calculates four sub-measures:
 #'     \itemize{

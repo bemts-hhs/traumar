@@ -25,10 +25,10 @@
 #'   \item Filters to include only records identifying patients treated at
 #'   trauma centers with levels specified in `included_levels` (default: Levels
 #'   I–IV).
-#'   \item Deduplicates the dataset using `unique_incident_id` to ensure each
+#'   \item De-duplicates the dataset using `unique_incident_id` to ensure each
 #'   incident is counted only once.
 #'   \item The denominator consists of all eligible trauma records remaining
-#'   after trauma-level filtering and incident deduplication.
+#'   after trauma-level filtering and incident de-duplication.
 #'   \item Flags records with a `validity_score` greater than or equal to the
 #'   specified `validity_threshold` threshold (default: 85).
 #'   \item Calculates the proportion of valid records among all included
@@ -195,13 +195,13 @@ seqic_indicator_13 <-
       # the trauma levels specified in `included_levels` (default: I–IV).
       dplyr::filter({{ level }} %in% included_levels) |>
 
-      # Deduplicate the dataset to ensure each trauma incident ----
+      # De-duplicate the dataset to ensure each trauma incident ----
       # is represented only once. This is essential to avoid overcounting when
       # calculating proportions. The `unique_incident_id` column is assumed to
       # uniquely identify each incident.
       dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
 
-      # Summarize the filtered and deduplicated dataset: ----
+      # Summarize the filtered and de-duplicated dataset: ----
       dplyr::summarize(
         # Count the number of valid records ----
         # that meet or exceed the threshold set by the `validity` argument
@@ -212,8 +212,8 @@ seqic_indicator_13 <-
         ),
 
         # Count the total number of records in the denominator ----
-        # after filtering and deduplication. This represents all valid candidate
-        # records.
+        # after filtering and de-duplication. This represents all valid
+        # candidate records.
         denominator_13 = dplyr::n(),
 
         # Calculate the proportion of valid records ----

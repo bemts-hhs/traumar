@@ -20,14 +20,14 @@
 #' stops occurring earlier in the patient's course of care.
 #'
 #' Data may contain multiple rows associated with the same trauma record.
-#' Because Indicator 7 is a record-level measure, records are deduplicated
+#' Because Indicator 7 is a record-level measure, records are de-duplicated
 #' using `unique_incident_id` prior to calculation. Each eligible trauma
 #' record contributes only once to the numerator and denominator.
 #'
 #' This function:
 #' \itemize{
 #'   \item Filters the dataset to trauma center levels I through IV.
-#'   \item Deduplicates the dataset by `unique_incident_id`.
+#'   \item De-duplicates the dataset by `unique_incident_id`.
 #'   \item Calculates the measure using the following definitions:
 #'     \itemize{
 #'       \item {Numerator:} Eligible trauma records with a documented
@@ -205,7 +205,7 @@ seqic_indicator_7 <- function(
   seqic_7 <- data |>
     dplyr::filter({{ level }} %in% included_levels) |>
 
-    # Deduplicate records by unique incident ID ----
+    # De-duplicate records by unique incident ID ----
     dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
 
     # Create flag for arrivals >180 minutes after injury ----

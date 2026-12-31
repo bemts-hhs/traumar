@@ -91,7 +91,7 @@ compute confidence intervals.
 }
 \details{
 Data may contain multiple rows associated with the same trauma record.
-Because Indicator 10 is a record-level measure, records are deduplicated
+Because Indicator 10 is a record-level measure, records are de-duplicated
 using \code{unique_incident_id} prior to calculation. Each eligible trauma
 record contributes only once to the numerator and denominator for each
 sub-measure.

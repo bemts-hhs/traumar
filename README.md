@@ -339,12 +339,13 @@ level.
 
 Counts, proportions, and quality indicators are calculated using the
 records supplied to a function after any internal filtering or
-deduplication steps. While many functions include a `unique_incident_id`
-argument and may remove duplicate records, users remain responsible for
-ensuring that their dataset represents the analytic unit of interest.
+de-duplication steps. While many functions include a
+`unique_incident_id` argument and may remove duplicate records, users
+remain responsible for ensuring that their dataset represents the
+analytic unit of interest.
 
 For patient-level analyses, users should provide data that have already
-been deduplicated so that each incident or patient encounter appears
+been de-duplicated so that each incident or patient encounter appears
 only once.
 
 ### Recommended Data Structure

@@ -66,7 +66,7 @@
 #' an incident and evaluates whether that response met the specified time
 #' threshold. For indicators assessing missing documentation (1c and 1f), trauma
 #' team members meeting the inclusion criteria are counted individually after
-#' deduplication by incident and provider.
+#' de-duplication by incident and provider.
 #'
 #' This function filters and summarizes trauma records to calculate SEQIC
 #' Indicators 1a through 1f:

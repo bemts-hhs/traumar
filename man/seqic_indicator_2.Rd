@@ -65,13 +65,13 @@ are collapsed to a single row prior to calculation.
 Data may contain multiple rows for the same trauma record (e.g.,
 multiple trauma team members associated with a single activation). Because
 SEQIC Indicator 2 evaluates documentation completeness at the record level,
-records are deduplicated using \code{unique_incident_id} before calculating the
+records are de-duplicated using \code{unique_incident_id} before calculating the
 measure.
 
 This function:
 \itemize{
 \item Filters trauma records to those with a trauma center level of I–IV.
-\item Deduplicates records by \code{unique_incident_id}, retaining a single
+\item De-duplicates records by \code{unique_incident_id}, retaining a single
 record for each trauma incident regardless of the number of associated
 trauma team member records.
 \item Calculates the proportion of cases missing \code{incident_time}.

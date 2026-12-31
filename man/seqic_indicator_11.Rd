@@ -91,7 +91,7 @@ of patients treated at trauma centers designated Level I through IV.
 facility and excludes patients subsequently transferred out, thereby
 restricting analysis to patients for whom the reporting trauma center
 represents the final receiving facility.
-\item Deduplicates incident-level records using \code{unique_incident_id}.
+\item De-duplicates incident-level records using \code{unique_incident_id}.
 \item Classifies patients as low-risk based on the  Injury Severity Score
 (ISS < 9).
 \item Flags low-risk patients who were discharged from the ED in under 24

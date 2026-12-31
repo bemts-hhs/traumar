@@ -112,7 +112,7 @@ and stratified by trauma team activation status and risk group.
 }
 \details{
 Data may contain multiple rows associated with the same trauma record.
-Because Indicator 9 is a record-level measure, records are deduplicated
+Because Indicator 9 is a record-level measure, records are de-duplicated
 using \code{unique_incident_id} prior to calculation. Each eligible trauma
 record contributes only once to the numerator and denominator for each
 sub-measure.
@@ -121,7 +121,7 @@ This function:
 \itemize{
 \item Filters the dataset to include only transfers out from trauma centers
 designated Level I through IV.
-\item Deduplicates records using \code{unique_incident_id}.
+\item De-duplicates records using \code{unique_incident_id}.
 \item Flags records where emergency department decision to discharge
 occurred more than 60 or 120 minutes after ED arrival.
 \item Flags records where physical departure from the ED occurred more than
@@ -153,7 +153,7 @@ records meeting the transfer and EMS transport inclusion criteria.
 }
 }
 \note{
-This function evaluates timeliness of interfacility transfer processes for
+This function evaluates timeliness of inter-facility transfer processes for
 trauma records related to patients requiring transfer from the reporting
 trauma center. Risk groups—low, moderate, and high— are defined by the Iowa
 System Evaluation and Quality Improvement Committee (SEQIC) as described

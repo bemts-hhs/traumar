@@ -73,8 +73,8 @@ drug_keywords <- c(
 positive_drug_keywords <- setdiff(drug_keywords, "none")
 
 # Collapse into regular expression strings ----
-drug_pattern_terms <- stringr::str_c(drug_keywords, collapse = "|")
-positive_drug_pattern_terms <- stringr::str_c(
+drug_pattern_terms <- paste(drug_keywords, collapse = "|")
+positive_drug_pattern_terms <- paste(
   positive_drug_keywords,
   collapse = "|"
 )

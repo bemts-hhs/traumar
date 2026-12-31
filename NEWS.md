@@ -62,7 +62,7 @@
 
 - Updated `seqic_indicator_13()` validation to enforce valid ranges for
   `validity_score` and `validity_threshold` (0-100%) and standardized validity
-  assessment following trauma-level filtering and incident-level deduplication.
+  assessment following trauma-level filtering and incident-level de-duplication.
 
 - Standardized grouping-variable validation across `seqic_indicator_*()`
   functions, including support for grouping variables supplied as either
@@ -122,7 +122,7 @@
 - Improved reproducibility by replacing `set.seed()` with
   `withr::local_seed()`
   ([#58](https://github.com/bemts-hhs/traumar/issuesive test coverage for `seqic_indicator_14()`, including
-  primary and supplemental measures, grouping, filtering, deduplication,
+  primary and supplemental measures, grouping, filtering, de-duplication,
   confidence intervals, input validation, and the inclusive 60-minute
   antibiotic threshold.
 
@@ -152,12 +152,12 @@
 ## Documentation
 
 - Clarified throughout the package that `traumar` analyzes trauma records
-  rather than individuals unless data have been appropriately deduplicated to
+  rather than individuals unless data have been appropriately de-duplicated to
   the patient level.
 
 - Expanded SEQIC indicator documentation to clarify units of analysis,
   eligibility criteria, accepted input formats, numerator and denominator
-  construction, incident-level deduplication, confidence interval reporting,
+  construction, incident-level de-duplication, confidence interval reporting,
   transfer status determination, mortality definitions, NFTI classifications,
   ISS-based triage methodology, transport-method exclusions, and grouping
   behavior.

@@ -28,7 +28,7 @@
 #' @details
 #'
 #' Data may contain multiple rows associated with the same trauma record.
-#' Because Indicator 6 is a record-level measure, records are deduplicated
+#' Because Indicator 6 is a record-level measure, records are de-duplicated
 #' using `unique_incident_id` prior to calculation. Each eligible trauma
 #' record contributes only once to the numerator and denominator for each
 #' sub-measure.
@@ -37,7 +37,7 @@
 #' \itemize{
 #'   \item Filters to trauma center records from facilities at trauma levels
 #'   I–IV.
-#'   \item Deduplicates records using `unique_incident_id`.
+#'   \item De-duplicates records using `unique_incident_id`.
 #'   \item Calculates:
 #'     \itemize{
 #'       \item {Numerator:} Eligible trauma records involving patients with a
@@ -254,7 +254,7 @@ seqic_indicator_6 <- function(
   ### Calculations ----
   ###___________________________________________________________________________
 
-  # Filter for trauma levels I-IV, deduplicate by `unique_incident_id` ----
+  # Filter for trauma levels I-IV, de-duplicate by `unique_incident_id` ----
   # then summarize.
   seqic_6 <- data |>
     dplyr::filter({{ level }} %in% included_levels) |>

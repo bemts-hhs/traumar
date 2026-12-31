@@ -74,14 +74,14 @@ terminal trauma center encounter rather than intermediate trauma center
 stops occurring earlier in the patient's course of care.
 
 Data may contain multiple rows associated with the same trauma record.
-Because Indicator 7 is a record-level measure, records are deduplicated
+Because Indicator 7 is a record-level measure, records are de-duplicated
 using \code{unique_incident_id} prior to calculation. Each eligible trauma
 record contributes only once to the numerator and denominator.
 
 This function:
 \itemize{
 \item Filters the dataset to trauma center levels I through IV.
-\item Deduplicates the dataset by \code{unique_incident_id}.
+\item De-duplicates the dataset by \code{unique_incident_id}.
 \item Calculates the measure using the following definitions:
 \itemize{
 \item {Numerator:} Eligible trauma records with a documented

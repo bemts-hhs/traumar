@@ -239,12 +239,15 @@ testthat::test_that("rmm function handles edge cases correctly", {
     )
 
     # Assert that at least one warning matches the specified regular expression
-    # pattern
+    # pattern.
     testthat::expect_true(
       # Logical test: does any warning message match the provided pattern?
-      any(stringr::str_detect(warnings, pattern)),
+      any(grepl(
+        pattern = pattern,
+        x = warnings
+      )),
 
-      # Message to display if the expectation fails
+      # Message to display if the expectation fails.
       info = paste("Expected warning matching:", pattern)
     )
   }
@@ -477,12 +480,16 @@ testthat::test_that("rmm function handles missing values with seed and group_var
       }
     )
 
-    # Assert that at least one warning matches the specified regular expression pattern
+    # Assert that at least one warning matches the specified regular expression
+    # pattern.
     testthat::expect_true(
       # Logical test: does any warning message match the provided pattern?
-      any(stringr::str_detect(warnings, pattern)),
+      any(grepl(
+        pattern = pattern,
+        x = warnings
+      )),
 
-      # Message to display if the expectation fails
+      # Message to display if the expectation fails.
       info = paste("Expected warning matching:", pattern)
     )
   }
@@ -995,12 +1002,16 @@ testthat::test_that("rm_bin_summary validates Ps_col and outcome_col correctly",
       }
     )
 
-    # Assert that at least one warning matches the specified regular expression pattern
+    # Assert that at least one warning matches the specified regular expression
+    # pattern.
     testthat::expect_true(
       # Logical test: does any warning message match the provided pattern?
-      any(stringr::str_detect(warnings, pattern)),
+      any(grepl(
+        pattern = pattern,
+        x = warnings
+      )),
 
-      # Message to display if the expectation fails
+      # Message to display if the expectation fails.
       info = paste("Expected warning matching:", pattern)
     )
   }

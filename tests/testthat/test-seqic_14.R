@@ -11,21 +11,21 @@ test_data <- tibble::tibble(
   level = c("I", "I", "II", "II", "III", "III", "IV", "V"),
 
   dx1 = c(
-    "S42301B", # qualifying ICD injury
-    "S72001C", # qualifying ICD injury
-    "S82001A", # closed fracture
-    NA_character_, # qualifying ICD injury in dx2
-    "S92501B", # non-long-bone fracture
-    "S42301B", # qualifying ICD injury
-    "S42301B", # qualifying ICD injury
-    "S42301B" # qualifying, but level V
+    "S42301B",
+    "S72001C",
+    "S82001A",
+    NA_character_,
+    "S92501B",
+    "S42301B",
+    "S42301B",
+    "S42301B"
   ),
 
   dx2 = c(
     NA_character_,
     NA_character_,
     NA_character_,
-    "S52601B", # qualifying ICD injury
+    "S52601B",
     NA_character_,
     NA_character_,
     NA_character_,
@@ -33,7 +33,6 @@ test_data <- tibble::tibble(
   ),
 
   ais1 = rep("000000.1", 8),
-
   ais2 = rep("000000.1", 8),
 
   abx = c(
@@ -69,11 +68,11 @@ ais_test_data <- tibble::tibble(
   dx2 = rep("S92501A", 6),
 
   ais1 = c(
-    "713001.3", # qualifying AIS injury
-    "8130036", # qualifying AIS injury without decimal
-    "713001.2", # severity too low
-    "713004.3", # code outside qualifying range
-    "000000.1", # qualifying AIS injury in ais2
+    "713001.3",
+    "8130036",
+    "713001.2",
+    "713004.3",
+    "000000.1",
     NA_character_
   ),
 
@@ -82,18 +81,11 @@ ais_test_data <- tibble::tibble(
     "000000.1",
     "000000.1",
     "000000.1",
-    "813002.4", # qualifying AIS injury
+    "813002.4",
     NA_character_
   ),
 
-  abx = c(
-    "Yes",
-    "Yes",
-    "Yes",
-    "Yes",
-    "Yes",
-    "Yes"
-  ),
+  abx = rep("Yes", 6),
 
   abx_time = c(
     30,
@@ -111,7 +103,7 @@ ais_test_data <- tibble::tibble(
 ###___________________________________________________________________________
 
 testthat::test_that("seqic_indicator_14 returns expected structure", {
-  seqic_14_result <- test_data |>
+  out <- test_data |>
     seqic_indicator_14(
       level = level,
       unique_incident_id = id,
@@ -122,12 +114,12 @@ testthat::test_that("seqic_indicator_14 returns expected structure", {
     )
 
   testthat::expect_type(
-    seqic_14_result,
+    out,
     "list"
   )
 
   testthat::expect_named(
-    seqic_14_result,
+    out,
     c(
       "seqic_14",
       "seqic_14_supplemental"
@@ -135,22 +127,56 @@ testthat::test_that("seqic_indicator_14 returns expected structure", {
   )
 
   testthat::expect_s3_class(
-    seqic_14_result$seqic_14,
+    out$seqic_14,
     "data.frame"
   )
 
   testthat::expect_s3_class(
-    seqic_14_result$seqic_14_supplemental,
+    out$seqic_14_supplemental,
     "data.frame"
   )
 
   testthat::expect_named(
-    seqic_14_result$seqic_14,
+    out$seqic_14,
     c(
       "data",
       "numerator_14",
       "denominator_14",
       "seqic_14"
+    )
+  )
+})
+
+
+testthat::test_that("supplemental output contains expected measures", {
+  out <- test_data |>
+    seqic_indicator_14(
+      level = level,
+      unique_incident_id = id,
+      icd10_dx_cols = c(dx1, dx2),
+      ais_code_cols = c(ais1, ais2),
+      antibiotic_therapy = abx,
+      door_to_antibiotics_time = abx_time
+    )
+
+  testthat::expect_named(
+    out$seqic_14_supplemental,
+    c(
+      "data",
+      "total_qualifying_injuries",
+      "antibiotics_documented_all_records",
+      "antibiotics_documented_qualifying",
+      "pct_antibiotics_documented_qualifying",
+      "antibiotics_not_documented_qualifying",
+      "pct_antibiotics_not_documented_qualifying",
+      "antibiotics_missing_qualifying",
+      "pct_antibiotics_missing_qualifying",
+      "abx_le_60_documented_qualifying",
+      "pct_abx_le_60_among_documented_qualifying",
+      "door_to_abx_missing_qualifying",
+      "pct_door_to_abx_missing_qualifying",
+      "door_to_abx_missing_documented_qualifying",
+      "pct_door_to_abx_missing_among_documented_qualifying"
     )
   )
 })
@@ -342,12 +368,14 @@ testthat::test_that("nonqualifying AIS codes are excluded from denominator", {
     id = 1:4,
     level = rep("I", 4),
     dx1 = rep("S92501A", 4),
+
     ais1 = c(
-      "713001.2", # severity below qualifying range
-      "713004.3", # code outside qualifying range
-      "813001.7", # severity above qualifying range
-      "000000.1" # unrelated code
+      "713001.2",
+      "713004.3",
+      "813001.7",
+      "000000.1"
     ),
+
     abx = rep("Yes", 4),
     abx_time = rep(30, 4)
   )
@@ -388,10 +416,10 @@ testthat::test_that("either ICD or AIS injury pathway is sufficient", {
     level = rep("I", 4),
 
     dx1 = c(
-      "S42301B", # ICD only
-      "S92501A", # AIS only
-      "S42301B", # both
-      "S92501A" # neither
+      "S42301B",
+      "S92501A",
+      "S42301B",
+      "S92501A"
     ),
 
     ais1 = c(
@@ -415,7 +443,6 @@ testthat::test_that("either ICD or AIS injury pathway is sufficient", {
     door_to_antibiotics_time = abx_time
   )
 
-  # The record qualifying through both pathways must be counted only once.
   testthat::expect_equal(
     out$seqic_14$denominator_14,
     3
@@ -492,7 +519,7 @@ testthat::test_that("missing AIS data does not override a qualifying ICD injury"
 })
 
 
-testthat::test_that("records with missing ICD and AIS injury data are not added to denominator", {
+testthat::test_that("missing injury data are not added to denominator", {
   missing_injury_data <- tibble::tibble(
     id = 1,
     level = "I",
@@ -570,7 +597,7 @@ testthat::test_that("door to antibiotics threshold is inclusive at 60 minutes", 
 
 
 testthat::test_that("missing door to antibiotics is excluded from numerator", {
-  seqic_14_result <- test_data |>
+  out <- test_data |>
     seqic_indicator_14(
       level = level,
       unique_incident_id = id,
@@ -580,21 +607,19 @@ testthat::test_that("missing door to antibiotics is excluded from numerator", {
       door_to_antibiotics_time = abx_time
     )
 
-  out <- seqic_14_result$seqic_14
-
   testthat::expect_equal(
-    out$denominator_14,
+    out$seqic_14$denominator_14,
     5
   )
 
   testthat::expect_equal(
-    out$numerator_14,
+    out$seqic_14$numerator_14,
     3
   )
 
   testthat::expect_lt(
-    out$numerator_14,
-    out$denominator_14
+    out$seqic_14$numerator_14,
+    out$seqic_14$denominator_14
   )
 })
 
@@ -635,8 +660,8 @@ testthat::test_that("primary indicator metrics are correct", {
 # Supplemental measure tests ----
 ###___________________________________________________________________________
 
-testthat::test_that("antibiotic documented metrics are correct", {
-  seqic_14_result <- test_data |>
+testthat::test_that("antibiotic documentation metrics are correct", {
+  out <- test_data |>
     seqic_indicator_14(
       level = level,
       unique_incident_id = id,
@@ -646,37 +671,92 @@ testthat::test_that("antibiotic documented metrics are correct", {
       door_to_antibiotics_time = abx_time
     )
 
-  supplemental <- seqic_14_result$seqic_14_supplemental
+  supplemental <- out$seqic_14_supplemental
 
   testthat::expect_equal(
-    supplemental$total_antibiotics,
+    supplemental$total_qualifying_injuries,
     5
   )
 
+  # Five records across the entire filtered analytic population have
+  # documented antibiotics.
   testthat::expect_equal(
-    supplemental$antibiotics_documented,
+    supplemental$antibiotics_documented_all_records,
+    5
+  )
+
+  # Four qualifying injuries have documented antibiotics.
+  testthat::expect_equal(
+    supplemental$antibiotics_documented_qualifying,
     4
   )
 
   testthat::expect_equal(
-    supplemental$antibiotics_not_documented,
+    supplemental$pct_antibiotics_documented_qualifying,
+    4 / 5
+  )
+
+  # One qualifying injury has an explicit nonaffirmative response.
+  testthat::expect_equal(
+    supplemental$antibiotics_not_documented_qualifying,
     1
   )
 
   testthat::expect_equal(
-    supplemental$pct_antibiotics_documented,
-    4 / 5
+    supplemental$pct_antibiotics_not_documented_qualifying,
+    1 / 5
+  )
+
+  # No qualifying injuries have missing antibiotic documentation.
+  testthat::expect_equal(
+    supplemental$antibiotics_missing_qualifying,
+    0
   )
 
   testthat::expect_equal(
-    supplemental$pct_antibiotics_not_documented,
-    1 / 5
+    supplemental$pct_antibiotics_missing_qualifying,
+    0
+  )
+})
+
+
+testthat::test_that("antibiotic documentation categories partition qualifying injuries", {
+  out <- test_data |>
+    seqic_indicator_14(
+      level = level,
+      unique_incident_id = id,
+      icd10_dx_cols = c(dx1, dx2),
+      ais_code_cols = c(ais1, ais2),
+      antibiotic_therapy = abx,
+      door_to_antibiotics_time = abx_time
+    )
+
+  supplemental <- out$seqic_14_supplemental
+
+  classified_qualifying_injuries <-
+    supplemental$antibiotics_documented_qualifying +
+    supplemental$antibiotics_not_documented_qualifying +
+    supplemental$antibiotics_missing_qualifying
+
+  classified_probability <-
+    supplemental$pct_antibiotics_documented_qualifying +
+    supplemental$pct_antibiotics_not_documented_qualifying +
+    supplemental$pct_antibiotics_missing_qualifying
+
+  testthat::expect_equal(
+    classified_qualifying_injuries,
+    supplemental$total_qualifying_injuries
+  )
+
+  testthat::expect_equal(
+    classified_probability,
+    1
   )
 })
 
 
 testthat::test_that("documented antibiotic timeliness metrics are correct", {
-  seqic_14_result <- test_data |>
+  out <- test_data |>
     seqic_indicator_14(
       level = level,
       unique_incident_id = id,
@@ -686,21 +766,22 @@ testthat::test_that("documented antibiotic timeliness metrics are correct", {
       door_to_antibiotics_time = abx_time
     )
 
-  supplemental <- seqic_14_result$seqic_14_supplemental
+  supplemental <- out$seqic_14_supplemental
 
   testthat::expect_equal(
-    supplemental$abx_le_60_documented,
+    supplemental$abx_le_60_documented_qualifying,
     3
   )
 
   testthat::expect_equal(
-    supplemental$pct_abx_le_60_documented,
+    supplemental$pct_abx_le_60_among_documented_qualifying,
     3 / 4
   )
 })
 
-testthat::test_that("missing documentation metrics are correct", {
-  seqic_14_result <- test_data |>
+
+testthat::test_that("missing door-to-antibiotic metrics are correct", {
+  out <- test_data |>
     seqic_indicator_14(
       level = level,
       unique_incident_id = id,
@@ -710,44 +791,31 @@ testthat::test_that("missing documentation metrics are correct", {
       door_to_antibiotics_time = abx_time
     )
 
-  supplemental <- seqic_14_result$seqic_14_supplemental
-
-  # No qualifying records have missing antibiotic documentation.
-  testthat::expect_equal(
-    supplemental$total_missing_antibiotics_documentation,
-    0
-  )
+  supplemental <- out$seqic_14_supplemental
 
   testthat::expect_equal(
-    supplemental$pct_missing_antibiotics_documentation,
-    0
-  )
-
-  # One qualifying record has a missing door-to-antibiotic time.
-  testthat::expect_equal(
-    supplemental$total_missing_door_to_abx,
+    supplemental$door_to_abx_missing_qualifying,
     1
   )
 
-  # That record does not have documented antibiotic administration.
   testthat::expect_equal(
-    supplemental$missing_door_to_abx_documented,
-    0
-  )
-
-  testthat::expect_equal(
-    supplemental$pct_missing_door_to_abx,
+    supplemental$pct_door_to_abx_missing_qualifying,
     1 / 5
   )
 
   testthat::expect_equal(
-    supplemental$pct_missing_door_to_abx_documented,
+    supplemental$door_to_abx_missing_documented_qualifying,
+    0
+  )
+
+  testthat::expect_equal(
+    supplemental$pct_door_to_abx_missing_among_documented_qualifying,
     0
   )
 })
 
 
-testthat::test_that("documented door time resolves missing antibiotic therapy documentation", {
+testthat::test_that("missing antibiotic documentation remains a separate category", {
   missing_abx_data <- tibble::tibble(
     id = 1:3,
     level = rep("I", 3),
@@ -779,70 +847,159 @@ testthat::test_that("documented door time resolves missing antibiotic therapy do
 
   supplemental <- out$seqic_14_supplemental
 
-  # Only the record with both antibiotic therapy and door-to-antibiotic
-  # time missing remains classified as missing antibiotic documentation.
   testthat::expect_equal(
-    supplemental$total_missing_antibiotics_documentation,
+    supplemental$total_qualifying_injuries,
+    3
+  )
+
+  # The two records with documented times establish antibiotic
+  # administration.
+  testthat::expect_equal(
+    supplemental$antibiotics_documented_all_records,
+    2
+  )
+
+  testthat::expect_equal(
+    supplemental$antibiotics_documented_qualifying,
+    2
+  )
+
+  testthat::expect_equal(
+    supplemental$pct_antibiotics_documented_qualifying,
+    2 / 3
+  )
+
+  # Missing documentation is not treated as an explicit negative.
+  testthat::expect_equal(
+    supplemental$antibiotics_not_documented_qualifying,
+    0
+  )
+
+  testthat::expect_equal(
+    supplemental$pct_antibiotics_not_documented_qualifying,
+    0
+  )
+
+  # Only the record with both therapy and time missing remains missing.
+  testthat::expect_equal(
+    supplemental$antibiotics_missing_qualifying,
     1
   )
 
   testthat::expect_equal(
-    supplemental$pct_missing_antibiotics_documentation,
+    supplemental$pct_antibiotics_missing_qualifying,
     1 / 3
   )
 
-  # All three records have qualifying injuries.
+  testthat::expect_equal(
+    supplemental$door_to_abx_missing_qualifying,
+    1
+  )
+
+  testthat::expect_equal(
+    supplemental$pct_door_to_abx_missing_qualifying,
+    1 / 3
+  )
+
+  testthat::expect_equal(
+    supplemental$door_to_abx_missing_documented_qualifying,
+    0
+  )
+
+  testthat::expect_equal(
+    supplemental$pct_door_to_abx_missing_among_documented_qualifying,
+    0
+  )
+
+  classified_qualifying_injuries <-
+    supplemental$antibiotics_documented_qualifying +
+    supplemental$antibiotics_not_documented_qualifying +
+    supplemental$antibiotics_missing_qualifying
+
+  testthat::expect_equal(
+    classified_qualifying_injuries,
+    supplemental$total_qualifying_injuries
+  )
+
   testthat::expect_equal(
     out$seqic_14$denominator_14,
     3
   )
 
-  # The documented times of 30 and 45 minutes establish antibiotic
-  # administration within 60 minutes.
   testthat::expect_equal(
     out$seqic_14$numerator_14,
     2
   )
+})
+
+
+testthat::test_that("all-record and qualifying antibiotic counts are distinct", {
+  population_data <- tibble::tibble(
+    id = 1:4,
+    level = rep("I", 4),
+
+    dx1 = c(
+      "S42301B",
+      "S42301B",
+      "S92501A",
+      "S92501A"
+    ),
+
+    ais1 = rep("000000.1", 4),
+
+    abx = c(
+      "Yes",
+      "No",
+      "Yes",
+      "Yes"
+    ),
+
+    abx_time = c(
+      30,
+      NA_real_,
+      20,
+      25
+    )
+  )
+
+  out <- seqic_indicator_14(
+    data = population_data,
+    level = level,
+    unique_incident_id = id,
+    icd10_dx_cols = c(dx1),
+    ais_code_cols = c(ais1),
+    antibiotic_therapy = abx,
+    door_to_antibiotics_time = abx_time
+  )
+
+  supplemental <- out$seqic_14_supplemental
 
   testthat::expect_equal(
-    supplemental$antibiotics_documented,
+    supplemental$total_qualifying_injuries,
     2
   )
 
-  # Missing documentation is measured separately and is not classified
-  # as an explicit lack of documented antibiotic administration.
   testthat::expect_equal(
-    supplemental$antibiotics_not_documented,
-    0
+    supplemental$antibiotics_documented_all_records,
+    3
   )
 
   testthat::expect_equal(
-    supplemental$pct_antibiotics_not_documented,
-    0
-  )
-
-  testthat::expect_equal(
-    supplemental$total_missing_door_to_abx,
+    supplemental$antibiotics_documented_qualifying,
     1
   )
 
   testthat::expect_equal(
-    supplemental$pct_missing_door_to_abx,
-    1 / 3
-  )
-
-  # The record with missing door time does not have independently
-  # documented antibiotic administration.
-  testthat::expect_equal(
-    supplemental$missing_door_to_abx_documented,
-    0
+    supplemental$antibiotics_not_documented_qualifying,
+    1
   )
 
   testthat::expect_equal(
-    supplemental$pct_missing_door_to_abx_documented,
+    supplemental$antibiotics_missing_qualifying,
     0
   )
 })
+
 
 ###___________________________________________________________________________
 # Grouping tests ----
@@ -892,6 +1049,11 @@ testthat::test_that("grouped output works", {
   testthat::expect_equal(
     out$seqic_14$numerator_14,
     c(1, 2)
+  )
+
+  testthat::expect_equal(
+    out$seqic_14_supplemental$total_qualifying_injuries,
+    c(2, 3)
   )
 })
 
@@ -971,6 +1133,11 @@ testthat::test_that("duplicate incident ids are deduplicated", {
     duplicated_result$seqic_14$numerator_14,
     original_result$seqic_14$numerator_14
   )
+
+  testthat::expect_equal(
+    duplicated_result$seqic_14_supplemental$total_qualifying_injuries,
+    original_result$seqic_14_supplemental$total_qualifying_injuries
+  )
 })
 
 
@@ -999,11 +1166,16 @@ testthat::test_that("included_levels filters correctly", {
     out$seqic_14$numerator_14,
     1
   )
+
+  testthat::expect_equal(
+    out$seqic_14_supplemental$total_qualifying_injuries,
+    2
+  )
 })
 
 
 testthat::test_that("level V records are excluded by default", {
-  out <- seqic_indicator_14(
+  default_levels <- seqic_indicator_14(
     data = test_data,
     level = level,
     unique_incident_id = id,
@@ -1013,7 +1185,7 @@ testthat::test_that("level V records are excluded by default", {
     door_to_antibiotics_time = abx_time
   )
 
-  out_with_level_v <- seqic_indicator_14(
+  all_levels <- seqic_indicator_14(
     data = test_data,
     level = level,
     included_levels = c("I", "II", "III", "IV", "V"),
@@ -1025,12 +1197,12 @@ testthat::test_that("level V records are excluded by default", {
   )
 
   testthat::expect_equal(
-    out$seqic_14$denominator_14,
+    default_levels$seqic_14$denominator_14,
     5
   )
 
   testthat::expect_equal(
-    out_with_level_v$seqic_14$denominator_14,
+    all_levels$seqic_14$denominator_14,
     6
   )
 })
@@ -1097,6 +1269,7 @@ testthat::test_that("fails when icd10_dx_cols is missing", {
   )
 })
 
+
 testthat::test_that("fails when icd10_dx_cols is NULL", {
   testthat::expect_error(
     seqic_indicator_14(
@@ -1113,6 +1286,7 @@ testthat::test_that("fails when icd10_dx_cols is NULL", {
   )
 })
 
+
 testthat::test_that("fails when ais_code_cols is missing", {
   testthat::expect_error(
     seqic_indicator_14(
@@ -1127,6 +1301,7 @@ testthat::test_that("fails when ais_code_cols is missing", {
     fixed = TRUE
   )
 })
+
 
 testthat::test_that("fails when ais_code_cols is NULL", {
   testthat::expect_error(
@@ -1143,6 +1318,7 @@ testthat::test_that("fails when ais_code_cols is NULL", {
     fixed = TRUE
   )
 })
+
 
 testthat::test_that("fails when diagnosis column does not exist", {
   testthat::expect_error(
@@ -1281,39 +1457,6 @@ testthat::test_that("fails for unsupported confidence interval method", {
       antibiotic_therapy = abx,
       door_to_antibiotics_time = abx_time,
       calculate_ci = "unsupported"
-    )
-  )
-})
-
-testthat::test_that("supplemental output contains expected measures", {
-  out <- test_data |>
-    seqic_indicator_14(
-      level = level,
-      unique_incident_id = id,
-      icd10_dx_cols = c(dx1, dx2),
-      ais_code_cols = c(ais1, ais2),
-      antibiotic_therapy = abx,
-      door_to_antibiotics_time = abx_time
-    )
-
-  testthat::expect_named(
-    out$seqic_14_supplemental,
-    c(
-      "data",
-      "total_included_injuries",
-      "total_antibiotics",
-      "antibiotics_documented",
-      "pct_antibiotics_documented",
-      "antibiotics_not_documented",
-      "pct_antibiotics_not_documented",
-      "abx_le_60_documented",
-      "pct_abx_le_60_documented",
-      "total_missing_antibiotics_documentation",
-      "pct_missing_antibiotics_documentation",
-      "total_missing_door_to_abx",
-      "pct_missing_door_to_abx",
-      "missing_door_to_abx_documented",
-      "pct_missing_door_to_abx_documented"
     )
   )
 })

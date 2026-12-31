@@ -22,14 +22,17 @@
 #' x <- c("apple", "banana", "cherry")
 #' y <- c("banana", "grape")
 #'
+#' # The `%not_in%` operator is deprecated in traumar as of v1.2.7
+#' # Use `%notin%` from base instead
+#'
 #' # Check which elements in `x` are not in `y`
-#' x %not_in% y
+#' x %notin% y
 #'
 #' # Example with numeric values
 #' a <- c(1, 2, 3, 4, 5)
 #' b <- c(2, 4, 6)
 #'
-#' a %not_in% b
+#' a %notin% b
 #'
 #' @author Nicolas Foss, Ed.D., MS
 #'

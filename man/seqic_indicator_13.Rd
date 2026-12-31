@@ -73,10 +73,10 @@ This function:
 \item Filters to include only records identifying patients treated at
 trauma centers with levels specified in \code{included_levels} (default: Levels
 I–IV).
-\item Deduplicates the dataset using \code{unique_incident_id} to ensure each
+\item De-duplicates the dataset using \code{unique_incident_id} to ensure each
 incident is counted only once.
 \item The denominator consists of all eligible trauma records remaining
-after trauma-level filtering and incident deduplication.
+after trauma-level filtering and incident de-duplication.
 \item Flags records with a \code{validity_score} greater than or equal to the
 specified \code{validity_threshold} threshold (default: 85).
 \item Calculates the proportion of valid records among all included

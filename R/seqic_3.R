@@ -17,7 +17,7 @@
 #' @details
 #'
 #' Data may contain multiple rows associated with the same trauma record.
-#' Because Indicator 3 is a record-level measure, records are deduplicated
+#' Because Indicator 3 is a record-level measure, records are de-duplicated
 #' using `unique_incident_id` before calculating the numerator and
 #' denominator. Each eligible record contributes only once to the measure.
 #'
@@ -25,7 +25,7 @@
 #' \itemize{
 #'   \item Filters trauma records to those with a trauma center level of I–IV.
 #'   \item Excludes records with a trauma type of "Burn".
-#'   \item Deduplicates by `unique_incident_id` to ensure one record per
+#'   \item De-duplicates by `unique_incident_id` to ensure one record per
 #'   `unique_incident_id`.
 #'   \item Calculates the proportion of eligible trauma records with a
 #'   documented (non-missing) `probability_of_survival` value.

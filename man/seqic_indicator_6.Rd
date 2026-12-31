@@ -80,7 +80,7 @@ measures delayed arrival among eligible trauma patient records.
 }
 \details{
 Data may contain multiple rows associated with the same trauma record.
-Because Indicator 6 is a record-level measure, records are deduplicated
+Because Indicator 6 is a record-level measure, records are de-duplicated
 using \code{unique_incident_id} prior to calculation. Each eligible trauma
 record contributes only once to the numerator and denominator for each
 sub-measure.
@@ -89,7 +89,7 @@ This function:
 \itemize{
 \item Filters to trauma center records from facilities at trauma levels
 I–IV.
-\item Deduplicates records using \code{unique_incident_id}.
+\item De-duplicates records using \code{unique_incident_id}.
 \item Calculates:
 \itemize{
 \item {Numerator:} Eligible trauma records involving patients with a

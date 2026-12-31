@@ -32,10 +32,10 @@
 #'   I–IV trauma centers.
 #'   \item Excludes records from facilities specified by the user, if
 #'   applicable.
-#'   \item Deduplicates by `unique_incident_id` to ensure each incident is
+#'   \item De-duplicates by `unique_incident_id` to ensure each incident is
 #'   counted once.
 #'   \item The denominator consists of all eligible trauma records remaining
-#'   after level restrictions, facility exclusions, and deduplication.
+#'   after level restrictions, facility exclusions, and de-duplication.
 #'   \item Optionally calculates confidence intervals using methods from
 #'   `nemsqa_binomial_confint()`.
 #'   \item Returns a tibble with numerator,
@@ -225,7 +225,7 @@ seqic_indicator_12 <-
       # Exclude any user-specified facilities from the analysis
       dplyr::filter(!{{ facility_id }} %in% exclude_facility_list) |>
 
-      # Deduplicate based on incident ID
+      # De-duplicate based on incident ID
       dplyr::distinct({{ unique_incident_id }}, .keep_all = TRUE) |>
 
       # Compute numerator, denominator, and proportion of timely records ----
